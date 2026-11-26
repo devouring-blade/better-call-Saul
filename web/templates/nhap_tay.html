@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+<p><a href="/chi-dan?nguon={{ cd.so_hieu_nguon }}">← Chỉ dẫn của {{ cd.so_hieu_nguon }}</a></p>
+{% if loi %}<div class="thong-bao loi">{{ loi }}</div>{% endif %}
+<h1>Nhập tay lệnh cho chỉ dẫn #{{ cd.id }}</h1>
+<div class="the">
+  <b>{{ cd.vi_tri }}</b> ({{ cd.so_hieu_nguon }} → {{ cd.so_hieu_dich }}), hiệu lực {{ cd.ngay_hieu_luc }}
+  <div class="trich">{{ cd.cau_dan }}</div>
+  {% if cd.noi_dung_trich %}<details><summary>nội dung trích</summary><div class="trich">{{ cd.noi_dung_trich }}</div></details>{% endif %}
+  {% for e in cd.loi %}<div class="mo" style="color:var(--do)">! {{ e.ma }}: {{ e.chi_tiet }}</div>{% endfor %}
+</div>
+<form method="post" class="the">
+  <p class="mo">Lệnh nhập tay đi qua đúng các bước B6–B9 như lệnh do parser sinh ra; đề xuất sinh ra có cảnh báo W01_NHAP_TAY.</p>
+  <div class="hai-cot">
+    <div>
+      <p>Loại lệnh<br><select name="loai_lenh">
+        {% for l in ['thay_cum_tu','bo_cum_tu','bo_sung_cum_tu','sua_doi','bo_sung','bai_bo','doi_ten'] %}<option>{{ l }}</option>{% endfor %}
+      </select></p>
+      <p>Đích (cụm vị trí trong bộ luật)<br><input type="text" name="dich" size="45" required placeholder="ví dụ: điểm b khoản 2 Điều 74"></p>
+      <p>Cụm từ cũ (thay/bỏ)<br><input type="text" name="cum_tu_cu" size="45"></p>
+      <p>Cụm từ mới (thay/bổ sung)<br><input type="text" name="cum_tu_moi" size="45"></p>
+    </div>
+    <div>
+      <p>Ngữ cảnh (tùy chọn)<br><select name="ngu_canh_vi_tri"><option value="">— không —</option><option>trước</option><option>sau</option><option>đầu</option><option>cuối</option></select>
+         cụm từ <input type="text" name="ngu_canh_cum_tu" size="24"></p>
+      <p>Neo (chỉ cho bo_sung, ví dụ "khoản 3 Điều 33"; bỏ trống = thêm vào cuối)<br><input type="text" name="neo" size="45"></p>
+      <p>Người nhập: <b>{{ nguoi_duyet }}</b><input type="hidden" name="nguoi" value="{{ nguoi_duyet }}"></p>
+    </div>
+  </div>
+  <p>Nội dung (cho sua_doi / bo_sung / doi_ten, đã bỏ ngoặc kép)<br><textarea name="noi_dung">{{ cd.noi_dung_trich or '' }}</textarea></p>
+  <button class="chinh">Lưu lệnh & sinh đề xuất</button>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Bảng {{ ten }}</h1>
+<p>{% for b in ds_bang %}<a class="nut {{ 'chinh' if b == ten }}" href="/bang?ten={{ b }}">{{ b }}</a> {% endfor %}</p>
+<form class="the">
+  <input type="hidden" name="ten" value="{{ ten }}">
+  Lọc (tìm trong mọi cột) <input type="text" name="loc" value="{{ loc }}" size="30" placeholder="ví dụ: 86/2025/QH15 hoặc 256a">
+  <button class="chinh">Lọc</button>
+  <span class="mo">&nbsp; {{ tong }} dòng · trang {{ trang }}/{{ so_trang }} · 50 dòng/trang · chữ dài bị cắt, file gốc chỉ hiện dung lượng</span>
+</form>
+{% macro phan_trang() %}
+<p>
+  {% if trang > 1 %}<a class="nut" href="/bang?ten={{ ten }}&loc={{ loc }}&trang=1">« đầu</a> <a class="nut" href="/bang?ten={{ ten }}&loc={{ loc }}&trang={{ trang - 1 }}">‹ trước</a>{% endif %}
+  {% if trang < so_trang %}<a class="nut" href="/bang?ten={{ ten }}&loc={{ loc }}&trang={{ trang + 1 }}">sau ›</a> <a class="nut" href="/bang?ten={{ ten }}&loc={{ loc }}&trang={{ so_trang }}">cuối »</a>{% endif %}
+</p>
+{% endmacro %}
+{% if not cot %}<div class="thong-bao loi">Bảng chưa được tạo.</div>{% else %}
+{{ phan_trang() }}
+<div style="overflow-x:auto">
+<table>
+  <tr>{% for c in cot %}<th>{{ c }}</th>{% endfor %}</tr>
+  {% for h in hang %}<tr>{% for v in h %}<td style="font-size:13px;min-width:{{ '260px' if v|length > 60 else 'auto' }}">{{ v }}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ cot|length }}">Bảng trống.</td></tr>{% endfor %}
+</table>
+</div>
+{{ phan_trang() }}
+{% endif %}
+{% endblock %}

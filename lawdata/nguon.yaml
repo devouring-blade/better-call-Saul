@@ -1,0 +1,166 @@
+# Khai báo mọi văn bản module xử lý (đặc tả mục 1.2).
+# Đường dẫn tương đối với thư mục gốc dự án; được dùng ký tự đại diện (*) nhưng phải khớp đúng 1 file.
+# Ngày hiệu lực của văn bản sửa đổi KHÔNG khai báo ở đây: parser đọc từ chính văn bản (mục 5.5).
+
+bo_luat:
+  - so_hieu: "100/2015/QH13"
+    ten: "Bộ luật Hình sự"
+    ten_ngan: "BLHS"
+    ngay_ban_hanh: 2015-11-27
+    # Bản gốc ghi 01/7/2016, nhưng bị lùi bởi NQ 144/2016/QH13 và Luật 12/2017/QH14 -> 01/01/2018.
+    ngay_hieu_luc: 2018-01-01
+    file: data_raw/01_Bo_luat_goc/Bộ-luật-100-2015-QH13.docx
+  - so_hieu: "101/2015/QH13"
+    ten: "Bộ luật Tố tụng hình sự"
+    ten_ngan: "BLTTHS"
+    ngay_ban_hanh: 2015-11-27
+    # Lùi hiệu lực theo NQ 144/2016/QH13, NQ 41/2017/QH14 -> 01/01/2018.
+    ngay_hieu_luc: 2018-01-01
+    file: data_raw/01_Bo_luat_goc/Bộ-luật-101-2015-QH13.docx
+  - so_hieu: "91/2015/QH13"
+    ten: "Bộ luật Dân sự"
+    ten_ngan: "BLDS"
+    ngay_ban_hanh: 2015-11-24
+    ngay_hieu_luc: 2017-01-01
+    file: data_raw/01_Bo_luat_goc/Bộ-luật-91-2015-QH13.docx
+  - so_hieu: "92/2015/QH13"
+    ten: "Bộ luật Tố tụng dân sự"
+    ten_ngan: "BLTTDS"
+    ngay_ban_hanh: 2015-11-25
+    ngay_hieu_luc: 2016-07-01
+    file: data_raw/01_Bo_luat_goc/Bộ-luật-92-2015-QH13.docx
+
+# bo_luat: bộ luật đích, dùng để xếp thứ tự xử lý (B0). Bộ luật đích thật sự vẫn do parser tìm (B2).
+van_ban_sua_doi:
+  # --- Bộ luật Hình sự ---
+  - so_hieu: "12/2017/QH14"
+    loai: luat_sua_doi
+    bo_luat: ["100/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/12-2017-QH14__*.docx
+  - so_hieu: "59/2024/QH15"
+    loai: luat_khac
+    bo_luat: ["100/2015/QH13", "101/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/59-2024-QH15__*.docx
+  - so_hieu: "86/2025/QH15"
+    loai: luat_sua_doi
+    bo_luat: ["100/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/86-2025-QH15__*.docx
+  # --- Bộ luật Tố tụng hình sự ---
+  - so_hieu: "02/2021/QH15"
+    loai: luat_sua_doi
+    bo_luat: ["101/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/02-2021-QH15__*.docx
+  - so_hieu: "34/2024/QH15"
+    loai: luat_khac
+    bo_luat: ["101/2015/QH13", "92/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/34-2024-QH15__*.docx
+  - so_hieu: "99/2025/QH15"
+    loai: luat_sua_doi
+    bo_luat: ["101/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/99-2025-QH15__*.docx
+  - so_hieu: "103/2025/QH15"
+    loai: luat_khac
+    bo_luat: ["101/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/103-2025-QH15__*.docx
+  - so_hieu: "106/2025/QH15"
+    loai: luat_khac
+    bo_luat: ["101/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/106-2025-QH15__*.docx
+  - so_hieu: "128/2025/QH15"
+    loai: luat_khac
+    bo_luat: ["101/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/128-2025-QH15__*.docx
+  # Hai luật dưới được phát hiện nhờ danh sách hợp nhất của VBHN 17 và 172 (BLTTHS)
+  - so_hieu: "105/2025/QH15"
+    loai: luat_khac
+    bo_luat: ["101/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/105-2025-QH15__*.docx
+  - so_hieu: "11/2026/QH16"
+    loai: luat_khac
+    bo_luat: ["101/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/11-2026-QH16__*.docx
+  # --- Bộ luật Tố tụng dân sự ---
+  - so_hieu: "45/2019/QH14"
+    loai: luat_khac
+    bo_luat: ["92/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/bo_luat/45-2019-QH14__*.docx
+  - so_hieu: "59/2020/QH14"
+    loai: luat_khac
+    bo_luat: ["92/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/59-2020-QH14__*.docx
+  - so_hieu: "13/2022/QH15"
+    loai: luat_khac
+    bo_luat: ["92/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/13-2022-QH15__*.docx
+  - so_hieu: "19/2023/QH15"
+    loai: luat_khac
+    bo_luat: ["92/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/19-2023-QH15__*.docx
+  - so_hieu: "46/2024/QH15"
+    loai: luat_khac
+    bo_luat: ["92/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/46-2024-QH15__*.docx
+  - so_hieu: "85/2025/QH15"
+    loai: luat_sua_doi
+    bo_luat: ["92/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/85-2025-QH15__*.docx
+  - so_hieu: "142/2025/QH15"
+    loai: luat_khac
+    bo_luat: ["92/2015/QH13"]
+    file: data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/142-2025-QH15__*.docx
+
+nghi_quyet_hdtp:
+  - {so_hieu: "01/2016/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/01-2016-NQ-HĐTP__*.docx"}
+  - {so_hieu: "01/2018/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/01-2018-NQ-HĐTP__*.docx"}
+  - {so_hieu: "01/2019/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/01-2019-NQ-HĐTP__*.docx"}
+  - {so_hieu: "01/2020/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/01-2020-NQ-HĐTP__*.docx"}
+  - {so_hieu: "01/2021/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/01-2021-NQ-HĐTP__*.docx"}
+  - {so_hieu: "01/2024/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/01-2024-NQ-HĐTP__*.docx"}
+  - {so_hieu: "01/2025/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/01-2025-NQ-HĐTP__*.docx"}
+  - {so_hieu: "02/2016/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/02-2016-NQ-HĐTP__*.docx"}
+  - {so_hieu: "02/2018/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/02-2018-NQ-HĐTP__*.docx"}
+  - {so_hieu: "02/2019/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/02-2019-NQ-HĐTP__*.docx"}
+  - {so_hieu: "02/2020/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/02-2020-NQ-HĐTP__*.docx"}
+  - {so_hieu: "02/2022/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/02-2022-NQ-HĐTP__*.docx"}
+  - {so_hieu: "02/2024/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/02-2024-NQ-HĐTP__*.docx"}
+  - {so_hieu: "03/2018/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/03-2018-NQ-HĐTP__*.docx"}
+  - {so_hieu: "03/2019/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/03-2019-NQ-HĐTP__*.docx"}
+  - {so_hieu: "03/2020/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/03-2020-NQ-HĐTP__*.docx"}
+  - {so_hieu: "03/2022/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/03-2022-NQ-HĐTP__*.docx"}
+  - {so_hieu: "03/2024/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/03-2024-NQ-HĐTP__*.docx"}
+  - {so_hieu: "03/2025/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/03-2025-NQ-HĐTP__*.docx"}
+  - {so_hieu: "04/2016/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/04-2016-NQ-HĐTP__*.docx"}
+  - {so_hieu: "04/2017/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/04-2017-NQ-HĐTP__*.docx"}
+  - {so_hieu: "04/2024/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/04-2024-NQ-HĐTP__*.docx"}
+  - {so_hieu: "05/2018/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/05-2018-NQ-HĐTP__*.docx"}
+  - {so_hieu: "06/2019/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/06-2019-NQ-HĐTP__*.docx"}
+  - {so_hieu: "07/2019/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/07-2019-NQ-HĐTP__*.docx"}
+  # Bản thay thế (20/11/2026): bản tải trước đó hỏng câu hiệu lực
+  - {so_hieu: "05/2019/NQ-HĐTP", file: "data_raw/03_Van_ban_huong_dan/nghi_quyet/05-2019-NQ-HĐTP__*.docx"}
+
+# Nghị quyết HĐTP sửa nghị quyết HĐTP: chạy pipeline B với bảng đích huong_dan (đặc tả 6.2).
+nghi_quyet_hdtp_sua_doi:
+  - {so_hieu: "01/2022/NQ-HĐTP", nghi_quyet: ["02/2018/NQ-HĐTP"], file: "data_raw/02_Van_ban_tac_dong/02_Thay_doi_van_ban_huong_dan/nghi_quyet/01-2022-NQ-HĐTP__*.docx"}
+  - {so_hieu: "02/2025/NQ-HĐTP", nghi_quyet: ["04/2016/NQ-HĐTP", "02/2018/NQ-HĐTP", "03/2024/NQ-HĐTP"], file: "data_raw/02_Van_ban_tac_dong/02_Thay_doi_van_ban_huong_dan/nghi_quyet/02-2025-NQ-HĐTP__*.docx"}
+
+# Chưa có file án lệ trong data_raw. Khi có, khai báo dạng:
+# an_le:
+#   - {so_hieu: "76/2025/AL", ngay_ap_dung: 2025-xx-xx, file: "data_raw/05_an_le/..."}
+an_le: []
+
+van_ban_hop_nhat:
+  - {so_hieu: "01/VBHN-VPQH", bo_luat: "100/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/hinh_su/Văn-bản-hợp-nhất-01-VBHN-VPQH.docx"}
+  - {so_hieu: "11/VBHN-VPQH", bo_luat: "100/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/hinh_su/Văn-bản-hợp-nhất-11-VBHN-VPQH.docx"}
+  - {so_hieu: "135/VBHN-VPQH", bo_luat: "100/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/hinh_su/Văn-bản-hợp-nhất-135-VBHN-VPQH.docx"}
+  - {so_hieu: "05/VBHN-VPQH", bo_luat: "101/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_hinh_su/Văn-bản-hợp-nhất-05-VBHN-VPQH.docx"}
+  - {so_hieu: "10/VBHN-VPQH", bo_luat: "101/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_hinh_su/Văn-bản-hợp-nhất-10-VBHN-VPQH.docx"}
+  - {so_hieu: "17/VBHN-VPQH", bo_luat: "101/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_hinh_su/Văn-bản-hợp-nhất-17-VBHN-VPQH.docx"}
+  - {so_hieu: "46/VBHN-VPQH", bo_luat: "101/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_hinh_su/Văn-bản-hợp-nhất-46-VBHN-VPQH.docx"}
+  - {so_hieu: "104/VBHN-VPQH", bo_luat: "101/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_hinh_su/Văn-bản-hợp-nhất-104-VBHN-VPQH.docx"}
+  - {so_hieu: "172/2026/VBHN-VPQH", bo_luat: "101/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_hinh_su/Văn-bản-hợp-nhất-172-2026-VBHN-LQ-VPQH.docx"}
+  - {so_hieu: "24/VBHN-VPQH (2022)", bo_luat: "92/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_dan_su/Văn-bản-hợp-nhất-24-VBHN-VPQH__2022.docx"}
+  - {so_hieu: "24/VBHN-VPQH", bo_luat: "92/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_dan_su/Văn-bản-hợp-nhất-24-VBHN-VPQH.docx"}
+  - {so_hieu: "11/VBHN-VPQH (BLTTDS)", bo_luat: "92/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_dan_su/Văn-bản-hợp-nhất-11-VBHN-VPQH.docx"}
+  - {so_hieu: "12/VBHN-VPQH", bo_luat: "92/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_dan_su/Văn-bản-hợp-nhất-12-VBHN-VPQH.docx"}
+  - {so_hieu: "99/VBHN-VPQH", bo_luat: "92/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_dan_su/Văn-bản-hợp-nhất-99-VBHN-VPQH.docx"}
+  - {so_hieu: "21/VBHN-VPQH", bo_luat: "92/2015/QH13", file: "data_raw/04_van_ban_hop_nhat/to_tung_dan_su/Văn-bản-hợp-nhất-21-VBHN-VPQH.docx"}

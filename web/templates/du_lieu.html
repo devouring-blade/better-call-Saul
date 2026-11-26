@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Xem dữ liệu bộ luật</h1>
+<form class="the">
+  <select name="so_hieu">{% for b in bo_luat %}<option value="{{ b.so_hieu }}" {{ 'selected' if b.so_hieu == so_hieu }}>{{ b.ten_ngan }} · {{ b.so_hieu }}</option>{% endfor %}</select>
+  tại ngày <input type="date" name="ngay" value="{{ ngay }}">
+  tìm chữ <input type="text" name="tim" value="{{ tim }}" placeholder="ví dụ: án treo" size="18">
+  <label><input type="checkbox" name="chi_sua" value="1" {{ 'checked' if chi_sua }}> chỉ Điều đã bị sửa</label>
+  <button class="chinh">Xem</button>
+  <a class="nut" href="/bang?ten=dieu_luat">Xem dạng bảng thô →</a>
+</form>
+
+{% if not da_nap %}
+<div class="thong-bao loi">Bộ luật {{ so_hieu }} chưa được nạp. Nạp ở trang Tổng quan (Bước 1).</div>
+{% else %}
+<div class="luoi" style="margin-bottom:14px">
+  <div class="so"><b>{{ tk.tong }}</b><span>Điều (kể cả Điều mới)</span></div>
+  <div class="so"><b>{{ tk.da_sua }}</b><span>Điều có &gt; 1 phiên bản</span></div>
+  <div class="so"><b>{{ tk.bai_bo }}</b><span>Điều đã bãi bỏ tại ngày</span></div>
+  <div class="so"><b>{{ tk.hien }}</b><span>Điều đang hiển thị</span></div>
+</div>
+<p>
+  <button type="button" onclick="document.querySelectorAll('details.dieu').forEach(d => d.open = true)">Mở tất cả</button>
+  <button type="button" onclick="document.querySelectorAll('details.dieu').forEach(d => d.open = false)">Thu gọn tất cả</button>
+</p>
+<p class="mo">Mỗi Điều hiển thị phiên bản <b>có hiệu lực tại ngày đã chọn</b> (nếu tại ngày đó Điều đã hết hiệu lực / bãi bỏ / chưa có thì hiện phiên bản gần nhất kèm nhãn). Bấm vào Điều để mở nội dung; bấm "lịch sử" để xem mọi phiên bản.</p>
+
+{% set ns = namespace(phan=None, chuong=None) %}
+{% for g in nhom %}
+  {% if g.phan != ns.phan %}{% set ns.phan = g.phan %}<h2 style="margin-top:28px">{{ g.phan or '(không thuộc Phần)' }}</h2>{% endif %}
+  {% if g.chuong != ns.chuong %}{% set ns.chuong = g.chuong %}<h3>{{ g.chuong or '' }}</h3>{% endif %}
+  {% if g.muc %}<div class="mo" style="margin:4px 0 6px 2px"><b>{{ g.muc }}</b></div>{% endif %}
+  {% for r in g.dieu %}
+  <details class="the dieu" style="padding:8px 14px;margin-bottom:6px">
+    <summary>
+      <b>Điều {{ r.so_dieu }}.</b> {{ r.tieu_de }}
+      {% if not r.hl_tai_ngay %}
+        {% if r.lenh_ket_thuc and r.lenh_ket_thuc.loai_lenh == 'bai_bo' %}<span class="nhan do">đã bãi bỏ</span>
+        {% elif r.valid_from.isoformat() > ngay %}<span class="nhan vang">chưa có hiệu lực tại ngày này</span>
+        {% else %}<span class="nhan">hết hiệu lực</span>{% endif %}
+      {% endif %}
+      {% if r.so_pb > 1 %}<span class="nhan lam">{{ r.so_pb }} phiên bản</span>{% endif %}
+      {% if r.loai == 'sua_doi' %}<span class="nhan xanh">bản SAU KHI SỬA theo {{ (r.nguon_thay_doi|map(attribute='so_hieu')|unique|list)|join(', ') }}</span>
+      {% else %}<span class="nhan">bản gốc 2015</span>{% endif %}
+    </summary>
+    <div class="mo" style="margin:6px 0">
+      hiệu lực [{{ r.valid_from }}, {{ r.valid_to or '…' }}) · loại {{ r.loai }} · trạng thái {{ r.trang_thai }} · hash <code>{{ r.hash[:12] }}…</code>
+      · tạo bởi {% for l in r.nguon_thay_doi %}{{ l.loai_lenh }} {{ l.vi_tri }} {{ l.so_hieu }}{{ '; ' if not loop.last }}{% endfor %}
+      · <a href="/tra-cuu?so_hieu={{ so_hieu }}&dieu={{ r.so_dieu }}&ngay={{ ngay }}">lịch sử →</a>
+      · <a href="/goc?so_hieu={{ so_hieu|qs }}&dieu={{ r.so_dieu|qs }}">📄 văn bản gốc</a>
+    </div>
+    <div class="noi-dung">{{ r.noi_dung }}</div>
+  </details>
+  {% endfor %}
+{% else %}
+<div class="the">Không có Điều nào khớp bộ lọc.</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

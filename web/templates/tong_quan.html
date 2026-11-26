@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Tổng quan</h1>
+
+{% if chua_tao %}
+<div class="the">
+  <p><b>DB chưa có bảng.</b> Bước đầu tiên: tạo bảng theo DDL của đặc tả.</p>
+  <form method="post" action="/chay"><input type="hidden" name="lenh" value="tao_bang"><button class="chinh">Tạo bảng</button></form>
+</div>
+{% else %}
+<div class="luoi">
+  {% for b, n in so_dong.items() %}<div class="so"><b>{{ n }}</b><span>{{ b }}</span></div>{% endfor %}
+</div>
+
+<h2>Bước 1 · Nạp 4 bộ luật gốc (pipeline A)</h2>
+<table>
+  <tr><th>Số hiệu</th><th>Tên</th><th>Hiệu lực (khai báo)</th><th>Trạng thái</th><th></th></tr>
+  {% for b in cfg_bo_luat %}
+  <tr>
+    <td>{{ b.so_hieu }}</td><td>{{ b.ten }}</td><td>{{ b.ngay_hieu_luc }}</td>
+    <td>{% if b.so_hieu in bo_luat %}<span class="nhan xanh">đã nạp {{ bo_luat[b.so_hieu].n }} phiên bản Điều</span>{% else %}<span class="nhan">chưa nạp</span>{% endif %}</td>
+    <td>
+      {% if b.so_hieu not in bo_luat %}
+      <form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="nap_bo_luat"><input type="hidden" name="so_hieu" value="{{ b.so_hieu }}"><input type="hidden" name="xem_truoc" value="1"><button>Xem trước</button></form>
+      <form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="nap_bo_luat"><input type="hidden" name="so_hieu" value="{{ b.so_hieu }}"><button class="chinh">Nạp</button></form>
+      {% else %}<a href="/tra-cuu?so_hieu={{ b.so_hieu }}&dieu=1">Tra cứu</a>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Bước 2 · Văn bản sửa đổi (pipeline B) — xử lý đúng thứ tự từ trên xuống</h2>
+<p class="mo">Mỗi văn bản: <b>Xem trước</b> (chỉ phân tích, không ghi) → <b>Xử lý</b> (ghi chỉ dẫn + sinh đề xuất) → duyệt ở hàng chờ. Văn bản sau chỉ chạy được khi văn bản trước (cùng bộ luật) đã <span class="nhan xanh">da_xu_ly</span>.</p>
+<table>
+  <tr><th>#</th><th>Số hiệu</th><th>Hiệu lực</th><th>Bộ luật đích</th><th>Trạng thái</th><th>Chỉ dẫn</th><th>Chờ duyệt</th><th></th></tr>
+  {% for x in ds_vb %}{% set v = vb.get(x.so_hieu) %}
+  <tr>
+    <td>{{ loop.index }}</td><td><b>{{ x.so_hieu }}</b></td><td>{{ x.ngay or '?' }}</td><td class="mo">{{ x.bo_luat|join(', ') }}</td>
+    <td>{% if v %}<span class="nhan {{ 'xanh' if v.trang_thai_xu_ly == 'da_xu_ly' else 'vang' }}">{{ v.trang_thai_xu_ly }}</span>{% else %}<span class="nhan">chưa nạp</span>{% endif %}</td>
+    <td>{% if v %}<a href="/chi-dan?nguon={{ x.so_hieu }}">{{ v.n_cd }}</a>{% if v.n_loi %} <a href="/chi-dan?nguon={{ x.so_hieu }}&trang_thai=khong_nhan_dien"><span class="nhan do">{{ v.n_loi }} cần nhập tay</span></a>{% endif %}{% endif %}</td>
+    <td>{% if v and v.n_cho %}<a href="/hang-cho?nguon={{ x.so_hieu }}"><span class="nhan lam">{{ v.n_cho }}</span></a>{% endif %}</td>
+    <td>
+      {% if not v or v.trang_thai_xu_ly != 'da_xu_ly' %}
+      <form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="xu_ly_sua_doi"><input type="hidden" name="so_hieu" value="{{ x.so_hieu }}"><input type="hidden" name="xem_truoc" value="1"><button>Xem trước</button></form>
+      {% if not v %}<form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="xu_ly_sua_doi"><input type="hidden" name="so_hieu" value="{{ x.so_hieu }}"><button class="chinh">Xử lý</button></form>{% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Bước 3 · Nghị quyết HĐTP (pipeline C)</h2>
+<table>
+  <tr><th>Số hiệu</th><th>Trạng thái</th><th>Chờ duyệt</th><th></th></tr>
+  {% for x in cfg_nq %}{% set v = nq.get(x.so_hieu) %}
+  <tr>
+    <td>{{ x.so_hieu }}</td>
+    <td>{% if v %}<span class="nhan {{ 'xanh' if v.trang_thai_xu_ly == 'da_xu_ly' else 'vang' }}">{{ v.trang_thai_xu_ly }}</span>{% else %}<span class="nhan">chưa nạp</span>{% endif %}</td>
+    <td>{% if v and v.n_cho %}<a href="/hang-cho?nguon={{ x.so_hieu }}"><span class="nhan lam">{{ v.n_cho }}</span></a>{% endif %}</td>
+    <td>{% if not v %}
+      <form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="nap_hdtp"><input type="hidden" name="so_hieu" value="{{ x.so_hieu }}"><input type="hidden" name="xem_truoc" value="1"><button>Xem trước</button></form>
+      <form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="nap_hdtp"><input type="hidden" name="so_hieu" value="{{ x.so_hieu }}"><button class="chinh">Nạp</button></form>
+    {% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Bước 3b · Nghị quyết HĐTP sửa nghị quyết HĐTP</h2>
+<p class="mo">Cùng các bước như văn bản sửa đổi (pipeline B), nhưng ghi vào bảng hướng dẫn. Chỉ chạy được khi nghị quyết bị sửa đã nạp và duyệt xong ở bước 3.
+Chỉ dẫn chỉ sửa biểu mẫu kèm theo được từ chối sẵn (biểu mẫu không lưu trong hệ thống).</p>
+<table>
+  <tr><th>Số hiệu</th><th>Hiệu lực</th><th>Sửa nghị quyết</th><th>Trạng thái</th><th>Chỉ dẫn</th><th>Chờ duyệt</th><th></th></tr>
+  {% for x in ds_nq_sua %}{% set v = vb.get(x.so_hieu) %}
+  <tr>
+    <td><b>{{ x.so_hieu }}</b></td><td>{{ x.ngay or '?' }}</td><td class="mo">{{ x.nghi_quyet|join(', ') }}</td>
+    <td>{% if v %}<span class="nhan {{ 'xanh' if v.trang_thai_xu_ly == 'da_xu_ly' else 'vang' }}">{{ v.trang_thai_xu_ly }}</span>{% else %}<span class="nhan">chưa nạp</span>{% endif %}</td>
+    <td>{% if v %}<a href="/chi-dan?nguon={{ x.so_hieu }}">{{ v.n_cd }}</a>{% if v.n_loi %} <a href="/chi-dan?nguon={{ x.so_hieu }}&trang_thai=khong_nhan_dien"><span class="nhan do">{{ v.n_loi }} cần nhập tay</span></a>{% endif %}{% endif %}</td>
+    <td>{% if v and v.n_cho %}<a href="/hang-cho?nguon={{ x.so_hieu }}"><span class="nhan lam">{{ v.n_cho }}</span></a>{% endif %}</td>
+    <td>
+      {% if not v or v.trang_thai_xu_ly != 'da_xu_ly' %}
+      <form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="xu_ly_sua_doi"><input type="hidden" name="so_hieu" value="{{ x.so_hieu }}"><input type="hidden" name="xem_truoc" value="1"><button>Xem trước</button></form>
+      {% if not v %}<form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="xu_ly_sua_doi"><input type="hidden" name="so_hieu" value="{{ x.so_hieu }}"><button class="chinh">Xử lý</button></form>{% endif %}
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h2>Bước 4 · Đối chiếu văn bản hợp nhất (pipeline E)</h2>
+<p>{{ cfg_vbhn | length }} văn bản hợp nhất dùng làm benchmark. Đối chiếu và xem từng Điều ở trang
+  <a href="/benchmark">Benchmark VBHN</a>.</p>
+
+<h2>Job hằng ngày</h2>
+<form method="post" action="/chay"><input type="hidden" name="lenh" value="job_trang_thai"><button>Chạy job cập nhật trạng thái (7.1)</button></form>
+
+<h2>Dựng lại kho (sau khi sửa code hoặc sửa file nguồn)</h2>
+<p class="mo">Lưu mọi quyết định duyệt hiện có, xóa tầng 1, rồi nạp và xử lý lại từ đầu. Đề xuất nào có nội dung y hệt lần trước
+thì tự áp lại đúng quyết định cũ (giữ người duyệt, ngày duyệt); chỉ đề xuất có nội dung khác mới vào hàng chờ.
+Duyệt xong các đề xuất đó thì bấm <b>Chạy tiếp</b>. Mất khoảng 3 phút.</p>
+<form class="dong" method="post" action="/chay" onsubmit="return confirm('Dựng lại toàn bộ tầng 1 trên DB {{ ten_db() }}?')">
+  <input type="hidden" name="lenh" value="dung_lai">
+  <label><input type="checkbox" name="dong_y" value="1" required> Tôi hiểu tầng 1 sẽ được dựng lại</label>
+  <button class="chinh">Dựng lại kho</button>
+</form>
+<form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="dung_lai_tiep"><button>Chạy tiếp</button></form>
+{% endif %}
+{% endblock %}

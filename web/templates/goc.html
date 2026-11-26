@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+{% if not vb %}
+<h1>Văn bản gốc · {{ so_hieu }}</h1>
+<div class="thong-bao loi">Văn bản {{ so_hieu }} chưa có trong DB này (chưa nạp). Văn bản gốc chỉ hiển thị sau khi đã nạp, vì trang này đọc đúng file đã lưu trong DB.</div>
+{% else %}
+<div class="the" style="position:sticky;top:0;z-index:5">
+  <span class="nhan lam">{{ vb.loai }}</span> <b>{{ vb.so_hieu }}</b> — {{ vb.ten }}<br>
+  <span class="mo">File gốc lưu trong DB (cột <code>{{ vb.bang }}.file_goc</code>): <b>{{ vb.ten_file }}</b>, {{ kich_thuoc }} KB, {{ doan|length }} đoạn.</span>
+  &nbsp;<a class="nut chinh" href="/goc/tai?so_hieu={{ vb.so_hieu|qs }}">⬇ Tải file Word gốc</a>
+  {% if vung %}
+    &nbsp;<a class="nut" href="#p-{{ vung[0] }}">Đến chỗ đánh dấu: {{ mo_ta }} (đoạn {{ vung[0] + 1 }}–{{ vung[1] }})</a>
+  {% elif khong_thay %}
+    <div class="thong-bao loi" style="margin:8px 0 0">Không tìm thấy {{ mo_ta }} trong văn bản này.</div>
+  {% endif %}
+</div>
+<div class="giay">
+  {% for d in doan %}
+  <p id="p-{{ d.i }}" class="{{ 'hl' if d.i in hl }} {{ 'giua' if d.giua }} {{ 'dam' if d.dam and d.chu|length < 160 }} {{ 'nghieng' if d.nghieng and not d.dam }}"><span class="so-doan">{{ d.i + 1 }}</span>{{ d.chu }}</p>
+  {% endfor %}
+</div>
+{% if vung %}<script>document.getElementById("p-{{ vung[0] }}").scrollIntoView({block: "center"});</script>{% endif %}
+{% endif %}
+{% endblock %}

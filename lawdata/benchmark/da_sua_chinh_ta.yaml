@@ -1,0 +1,110 @@
+# Đính chính lỗi CHÉP trong file nguồn (.docx trong data_raw không bị sửa).
+# Áp khi ĐỌC văn bản, trước khi tách Điều (pipeline A cho bộ luật, pipeline B cho luật sửa đổi).
+#
+# Chỉ ghi vào đây khi đã xem trực tiếp và có căn cứ: chữ trong file nguồn khác bản hợp nhất chính thức ở dòng
+# KHÔNG mang chú thích sửa đổi (tức Văn phòng Quốc hội coi đó là chữ gốc), và các VBHN của cùng bộ luật thống nhất.
+#
+#   so_hieu   văn bản có file cần đính chính
+#   dieu      (bộ luật) chỉ tìm trong Điều này; (luật sửa đổi) bỏ trống = tìm trong cả văn bản
+#   sai/dung  cụm chữ trong file nguồn -> cụm chữ đúng
+#   so_lan    số lần "sai" phải xuất hiện trong phạm vi (mặc định 1). Khác số này -> pipeline DỪNG (A05 / B04).
+#   can_cu    vì sao biết là đúng
+#
+# Lập ngày 20/11/2026 từ đối chiếu 13 VBHN (báo cáo tổng hợp, mục "Đánh giá hiệu quả cập nhật").
+
+- {so_hieu: "100/2015/QH13", dieu: "82", sai: "hành vi phạm phạm tội", dung: "hành vi phạm tội", can_cu: "lặp chữ; VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "136", sai: "sức khỏe cho 02 người trở", dung: "sức khỏe của 02 người trở", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "154", sai: "của người khác với tỷ lệ tổn", dung: "của người khác mà tỷ lệ tổn", so_lan: 2, can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "188", sai: "phạt tù từ 7 năm đến", dung: "phạt tù từ 07 năm đến", can_cu: "cách ghi số của BLHS; VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "202", sai: "từ 15.000 đến dưới 30.000", dung: "từ 15.000 đơn vị đến dưới 30.000", can_cu: "thiếu chữ; VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "216", sai: "từ 06 tháng năm đến 03 năm", dung: "từ 06 tháng đến 03 năm", can_cu: "thừa chữ; VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "216", sai: "dưới 200 người;", dung: "dưới 200 người lao động;", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "216", sai: "cho 200 người trở lên;", dung: "cho 200 người lao động trở lên;", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "229", sai: "giá trị quyền dụng đất", dung: "giá trị quyền sử dụng đất", so_lan: 2, can_cu: "thiếu chữ; VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "240", sai: "200.000.000 đồng hoặc bị phạt tù từ", dung: "200.000.000 đồng hoặc phạt tù từ", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "240", sai: "ban nhân dân tỉnh hoặc Bộ", dung: "ban nhân dân cấp tỉnh hoặc Bộ", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "255", sai: "sức khỏe cho 02 người trở", dung: "sức khỏe của 02 người trở", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "340", sai: "hoặc tội đặc biệt nghiêm", dung: "hoặc tội phạm đặc biệt nghiêm", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "341", sai: "Làm từ 02 đến 05 con dấu", dung: "Làm từ 02 con dấu, tài liệu hoặc giấy tờ khác đến 05 con dấu", can_cu: "VBHN 01/2017, 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "348", sai: "bị phạt từ từ 01 năm", dung: "bị phạt tù từ 01 năm", can_cu: "lỗi gõ; VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "364", sai: "bị phạt từ tù 12 năm", dung: "bị phạt tù từ 12 năm", can_cu: "đảo chữ; VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "368", sai: "b) Đối với 02 người đến", dung: "b) Đối với từ 02 người đến", can_cu: "VBHN 01/2017, 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "373", sai: "hoặc gây thiệt hại về sức", dung: "hoặc gây tổn hại về sức", so_lan: 2, can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "375", sai: "nhiệm chức vụ, làm công việc", dung: "nhiệm chức vụ, cấm làm công việc", can_cu: "VBHN 01/2017, 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "377", sai: "trái pháp luật bị tổn hại về", dung: "trái pháp luật tổn hại về", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "380", sai: "Người phạm tội có thể bị", dung: "Người phạm tội còn có thể bị", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "403", sai: "bị phạt từ từ 05 năm", dung: "bị phạt tù từ 05 năm", can_cu: "lỗi gõ; VBHN 11, 135"}
+- {so_hieu: "101/2015/QH13", dieu: "75", sai: "24 giờ kể khi nhận được", dung: "24 giờ kể từ khi nhận được", can_cu: "thiếu chữ; VBHN 05 đến 172"}
+- {so_hieu: "101/2015/QH13", dieu: "125", sai: "biện pháp ngặn chặn này", dung: "biện pháp ngăn chặn này", can_cu: "lỗi gõ; VBHN 05 đến 172"}
+- {so_hieu: "101/2015/QH13", dieu: "339", sai: "cho Tòa áp cấp phúc thẩm", dung: "cho Tòa án cấp phúc thẩm", can_cu: "lỗi gõ; VBHN 05 đến 172"}
+- {so_hieu: "101/2015/QH13", dieu: "354", sai: "và thủ tụng tranh tụng tại", dung: "và thủ tục tranh tụng tại", can_cu: "lỗi gõ; VBHN 05 đến 172"}
+- {so_hieu: "101/2015/QH13", dieu: "368", sai: "khoản này được hiện theo quy", dung: "khoản này được thực hiện theo quy", can_cu: "thiếu chữ; VBHN 05 đến 172"}
+- {so_hieu: "92/2015/QH13", dieu: "67", sai: "5 Điều 31, khoản 2, 3", dung: "5 Điều 31, các khoản 2, 3", can_cu: "VBHN 24/2022 đến 99"}
+# Luật sửa đổi: lỗi chép trong nội dung trích
+- {so_hieu: "12/2017/QH14", sai: "c) Ngà voi có khối lượng từ 02 kilôgam đến dưới 20 kilôgam", dung: "c) Tàng trữ, vận chuyển, buôn bán trái phép ngà voi có khối lượng từ 02 kilôgam đến dưới 20 kilôgam", can_cu: "khoản 1 Điều 244 (điểm c) sau sửa đổi; VBHN 01/2017, 11, 135"}
+- {so_hieu: "12/2017/QH14", sai: "Làm từ 02 đến 05 con dấu", dung: "Làm từ 02 con dấu, tài liệu hoặc giấy tờ khác đến 05 con dấu", can_cu: "Điều 341 sau sửa đổi; VBHN 01/2017, 11, 135"}
+
+# Văn bản hợp nhất thiếu chữ so với luật sửa đổi (sửa trực tiếp vào file VBHN, 20/11/2026):
+#   VBHN 17, 104, 172 (BLTTHS) Điều 119: "có thẩm quyền chuẩn trước khi" -> "có thẩm quyền phê chuẩn trước khi"
+#   VBHN 17, 104, 172 (BLTTHS) Điều 197: "thông báo ngay cho bằng văn bản" -> "thông báo ngay cho Viện kiểm sát có thẩm quyền bằng văn bản" (Luật 99/2025)
+#   VBHN 99 (BLTTDS) Điều 177: "tổ dân phố Công an xã" -> "tổ dân phố hoặc Công an xã" (Luật 85/2025)
+# Lỗi gõ trong VBHN đã sửa: xem danh sách trong lawdata/benchmark/sua_chinh_ta.py (hàm danh_sach, phần 2).
+
+# --- Đợt 2 (20/11/2026): bản gốc BLHS (Điều 106, 107, 238), VBHN 01/2017 mới (lỗi nhận dạng chữ), VBHN 21 mới ---
+- {so_hieu: 01/VBHN-VPQH, dieu: '5', sai: Hình sự áp dụng, dung: Hình sự được áp dụng, so_lan: 1, can_cu: VBHN 135 ghi 'được áp dụng'}
+- {so_hieu: 01/VBHN-VPQH, dieu: '56', sai: hợp với phân hình phạt, dung: hợp với phần hình phạt, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '62', sai: hình phạt nêu đã lập, dung: hình phạt nếu đã lập, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '62', sai: 'hình phạt, nêu trong thời', dung: 'hình phạt, nếu trong thời', so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '85', sai: d) Lợi dụng, dung: đ) Lợi dụng, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '136', sai: cơ thể 61 % trở lên., dung: cơ thể 61% trở lên., so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '137', sai: mỗi người 31 % trở lên;, dung: mỗi người 31% trở lên;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '141', sai: cơ thể 61 % trở lên;, dung: cơ thể 61% trở lên;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '143', sai: thể từ 31 % đến 60%;, dung: thể từ 31% đến 60%;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '144', sai: thể từ 3 1% đến 60%;, dung: thể từ 31% đến 60%;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '153', sai: thể từ 31 % đến 60%., dung: thể từ 31% đến 60%., so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '160', sai: c) Dần đến hoãn, dung: c) Dẫn đến hoãn, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '169', sai: thể từ 11 % đến 30%;, dung: thể từ 11% đến 30%;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '171', sai: cơ thể 61 % trở lên, dung: cơ thể 61% trở lên, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '176', sai: tài sản tộ giá 200.000.000, dung: tài sản trị giá 200.000.000, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '193', sai: cơ thể 61 % trở lên;, dung: cơ thể 61% trở lên;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '205', sai: tiền từ 100.000. 000 đồng đến, dung: tiền từ 100.000.000 đồng đến, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '215', sai: d) Dùng thủ, dung: đ) Dùng thủ, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '230', sai: một trong nhũng trường hợp, dung: một trong những trường hợp, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '231', sai: cứu trợ 3 00.000.000 đồng trở, dung: cứu trợ 300.000.000 đồng trở, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '232', sai: hiếm Nhóm 1A từ 01, dung: hiếm Nhóm IA từ 01, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '232', sai: đến điểm 1 khoản này, dung: đến điểm l khoản này, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '233', sai: đến điểm 1 khoản 1, dung: đến điểm l khoản 1, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '233', sai: đến điểm 1 khoản 2, dung: đến điểm l khoản 2, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '237', sai: tiền từ 500.000. 000 đồng đến, dung: tiền từ 500.000.000 đồng đến, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '237', sai: 'đồng đến 500.000. 000 đồng, cấm', dung: 'đồng đến 500.000.000 đồng, cấm', so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '244', sai: 'thể gấu, hố trở lên;', dung: 'thể gấu, hổ trở lên;', so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '245', sai: đ) Sử dụng, dung: d) Sử dụng, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '245', sai: đ) Pháp nhân, dung: d) Pháp nhân, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '249', sai: khối lượng tù 50 kilôgam, dung: khối lượng từ 50 kilôgam, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '260', sai: tổn thương có thể 61%, dung: tổn thương cơ thể 61%, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '274', sai: người này 201 % trở lên;, dung: người này 201% trở lên;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '275', sai: này từ 61 % đến 121%;, dung: này từ 61% đến 121%;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '305', sai: này từ 61 % đến 121%;, dung: này từ 61% đến 121%;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '310', sai: phạt tù tù 15 năm, dung: phạt tù từ 15 năm, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '310', sai: người này 201 % trở lên;, dung: người này 201% trở lên;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '370', sai: cơ thể 61 % trở lên;, dung: cơ thể 61% trở lên;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '371', sai: tổn thương có thể từ, dung: tổn thương cơ thể từ, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '372', sai: tội hoặc bở lọt tội, dung: tội hoặc bỏ lọt tội, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '374', sai: 'kết quả khỏi tố, điều', dung: 'kết quả khởi tố, điều', so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '389', sai: '110, 111, 1 12, 113, 1', dung: '110, 111, 112, 113, 1', so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '389', sai: '12, 113, 1 14, 115, 116,', dung: '12, 113, 114, 115, 116,', so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '316', sai: tổn thương có thể 61 % trở lên;, dung: tổn thương cơ thể 61% trở lên;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '316', sai: 61% đến 121 %;, dung: 61% đến 121%;, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '134', sai: thể từ 31 % đến 60%, dung: thể từ 31% đến 60%, so_lan: 2, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '134', sai: cơ thể 61 % trở lên, dung: cơ thể 61% trở lên, so_lan: 1, can_cu: lỗi nhận dạng chữ của VBHN 01; dòng của dữ liệu trùng nguyên văn VBHN 11/135}
+- {so_hieu: 01/VBHN-VPQH, dieu: '238', sai: mà tong tỷ lệ, dung: mà tổng tỷ lệ, so_lan: 1, can_cu: lỗi gõ của VBHN 01}
+- {so_hieu: 21/VBHN-VPQH, dieu: '132', sai: biện pháp khẩn tạm thời, dung: biện pháp khẩn cấp tạm thời, so_lan: 1, can_cu: 'cùng lỗi đã sửa ở VBHN 24, 11, 12, 99'}
+- {so_hieu: 21/VBHN-VPQH, dieu: '217', sai: yêu cần độc lập, dung: yêu cầu độc lập, so_lan: 1, can_cu: 'cùng lỗi đã sửa ở VBHN 24, 11, 12, 99'}
+- {so_hieu: 21/VBHN-VPQH, dieu: '177', sai: tổ dân phố Công an xã, dung: tổ dân phố hoặc Công an xã, so_lan: 1, can_cu: 'cùng lỗi đã sửa ở VBHN 24, 11, 12, 99; Luật 85/2025 ghi ''hoặc'''}
+- {so_hieu: 100/2015/QH13, dieu: '106', sai: Tha tù trước hạn có điều kiện, dung: Tha tù trước thời hạn có điều kiện, so_lan: 1, can_cu: NQ 01/2018/NQ-HĐTP và VBHN 01/2017 ghi 'tha tù trước thời hạn có điều kiện'}
+- {so_hieu: 100/2015/QH13, dieu: '106', sai: được tha tù trước hạn khi, dung: được tha tù trước thời hạn khi, so_lan: 1, can_cu: NQ 01/2018/NQ-HĐTP và VBHN 01/2017 ghi 'tha tù trước thời hạn có điều kiện'}
+- {so_hieu: 100/2015/QH13, dieu: '107', sai: a) Người từ đủ 14 đến dưới 16 tuổi;, dung: a) Người từ đủ 14 tuổi đến dưới 16 tuổi;, so_lan: 1, can_cu: VBHN 01/2017 ghi 'từ đủ 14 tuổi đến dưới 16 tuổi'}
+- {so_hieu: 100/2015/QH13, dieu: '238', sai: 500.000.000 đồng cấm kinh doanh, dung: '500.000.000 đồng, cấm kinh doanh', so_lan: 1, can_cu: 'VBHN 01, 11, 135 và Luật 12/2017 đều có dấu phẩy'}
+- {so_hieu: 01/VBHN-VPQH, dieu: '304', sai: đ) Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác, dung: d) Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác, so_lan: 1, can_cu: 'VBHN 01 ghi thứ tự điểm c), đ), đ) — thiếu d); dữ liệu và VBHN 11/135 ghi d)'}
+- {so_hieu: 01/VBHN-VPQH, dieu: '304', sai: đ) Vật phạm pháp, dung: d) Vật phạm pháp, so_lan: 2, can_cu: 'như trên, khoản 3 và khoản 4'}
+- {so_hieu: 01/VBHN-VPQH, dieu: '238', sai: 'cơ thể 61 % trở lên hoặc', dung: 'cơ thể 61% trở lên hoặc', so_lan: 1, can_cu: 'lỗi nhận dạng chữ của VBHN 01 (dấu cách trước %)'}

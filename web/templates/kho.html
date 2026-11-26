@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Kho dữ liệu</h1>
+{% if chua_tao %}
+<div class="thong-bao loi">DB chưa có bảng. Tạo bảng ở trang Tổng quan.</div>
+{% else %}
+<p class="mo">Trang này cho thấy <b>toàn bộ kho</b> và <b>nó thay đổi thế nào</b> sau mỗi lần nạp / duyệt. Tải lại trang sau mỗi thao tác để thấy kho đổi.</p>
+
+<h2>1 · Ảnh chụp kho hiện tại (tầng 1 — bảng dieu_luat)</h2>
+{% if not bo_luat %}<div class="the">Chưa nạp bộ luật nào.</div>{% else %}
+<table>
+  <tr><th>Bộ luật</th><th>Số Điều</th><th>Tổng phiên bản</th><th>Bản gốc</th><th>Bản sửa đổi</th><th>Điều đã bị sửa</th>
+      <th>Đã bãi bỏ</th><th>Khoảng rỗng</th><th>Chưa có hiệu lực</th><th>Đang hiệu lực hôm nay</th><th></th></tr>
+  {% for b in bo_luat %}
+  <tr>
+    <td><b>{{ b.ten_ngan }}</b><br><span class="mo">{{ b.so_hieu }}</span></td>
+    <td><b>{{ b.so_dieu }}</b></td><td><b>{{ b.phien_ban }}</b></td><td>{{ b.goc }}</td>
+    <td>{% if b.sua_doi %}<span class="nhan xanh">{{ b.sua_doi }}</span>{% else %}0{% endif %}</td>
+    <td>{% if b.dieu_da_sua %}<a href="/du-lieu?so_hieu={{ b.so_hieu }}&chi_sua=1">{{ b.dieu_da_sua }}</a>{% else %}0{% endif %}</td>
+    <td>{% if b.bai_bo %}<span class="nhan do">{{ b.bai_bo }}</span>{% else %}0{% endif %}</td>
+    <td>{{ b.khoang_rong }}</td>
+    <td>{% if b.chua_hieu_luc %}<span class="nhan vang">{{ b.chua_hieu_luc }}</span>{% else %}0{% endif %}</td>
+    <td>{{ b.hieu_luc_hom_nay }}</td>
+    <td><a href="/du-lieu?so_hieu={{ b.so_hieu }}">xem cả bộ →</a></td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="mo">Bản gốc = phiên bản nạp từ bộ luật 2015 · Bản sửa đổi = phiên bản mới sinh ra khi duyệt đề xuất · Khoảng rỗng = bản bị sửa ngay ngày có hiệu lực (giữ để xem lại) · Chưa có hiệu lực = đã ban hành, hiệu lực trong tương lai.</p>
+{% endif %}
+
+<h3>Các bảng khác</h3>
+<div class="luoi">
+  {% for ten, d in khac.items() %}
+  <div class="so"><span>{{ ten }}</span>
+    {% if d %}{% for k, n in d.items() %}<div><b style="display:inline;font-size:18px">{{ n }}</b> <span class="mo">{{ k }}</span></div>{% endfor %}
+    {% else %}<div><b style="display:inline;font-size:18px">0</b></div>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<h2>2 · Nhật ký thay đổi của kho (mới nhất trên cùng)</h2>
+<p class="mo">Mỗi dòng là một lần thao tác (nạp bộ luật, duyệt một đề xuất, chạy job): kho được <span class="nhan xanh">thêm</span> phiên bản mới, <span class="nhan">đóng</span> phiên bản cũ (đặt valid_to) hoặc <span class="nhan do">bãi bỏ</span>. Lấy từ bảng su_kien.</p>
+{% if not nhat_ky %}<div class="the">Chưa có thay đổi nào.</div>{% else %}
+<table>
+  <tr><th>Lúc</th><th>Bảng</th><th>Bộ luật / NQ</th><th>Do văn bản</th><th>Thay đổi</th><th>Điều</th><th>Người</th></tr>
+  {% for e in nhat_ky %}
+  <tr>
+    <td class="mo">{{ e.luc.strftime('%d/%m %H:%M:%S') }}</td>
+    <td><span class="nhan">{{ e.bang }}</span></td>
+    <td>{{ ten_ngan.get(e.dich, e.dich) }}</td>
+    <td>{{ e.nguon or '—' }}{% if e.nguon == e.dich %} <span class="mo">(bản gốc)</span>{% endif %}</td>
+    <td>{% if e.them %}<span class="nhan xanh">+{{ e.them }} thêm</span> {% endif %}{% if e.dong %}<span class="nhan">{{ e.dong }} đóng</span> {% endif %}{% if e.bai_bo %}<span class="nhan do">{{ e.bai_bo }} bãi bỏ</span>{% endif %}</td>
+    <td>{% if e.so_dieu > 12 %}{{ e.so_dieu }} Điều{% else %}{% for d in e.mau_dieu %}{% if e.bang == 'dieu_luat' %}<a href="/tra-cuu?so_hieu={{ e.dich }}&dieu={{ d }}">{{ d }}</a>{% else %}{{ d }}{% endif %}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</td>
+    <td class="mo">{{ e.nguoi or '' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p>{% if trang > 1 %}<a class="nut" href="/kho?trang={{ trang - 1 }}">‹ mới hơn</a>{% endif %}
+   {% if con_trang_sau %}<a class="nut" href="/kho?trang={{ trang + 1 }}">cũ hơn ›</a>{% endif %}</p>
+{% endif %}
+
+<h2>3 · Dòng thời gian của luật (theo ngày hiệu lực)</h2>
+<p class="mo">Luật đổi thế nào theo thời gian: ở mỗi mốc ngày, văn bản nào làm bao nhiêu Điều có phiên bản mới hoặc bị bãi bỏ. Mốc sau hôm nay ({{ hom_nay_s }}) là thay đổi <b>sắp có hiệu lực</b>.</p>
+{% if not dong_tg %}<div class="the">Chưa có dữ liệu.</div>{% else %}
+<table>
+  <tr><th>Ngày hiệu lực</th><th>Bộ luật</th><th>Văn bản</th><th>Phiên bản mới</th><th>Bãi bỏ</th></tr>
+  {% for t in dong_tg %}
+  <tr style="{{ 'background:var(--vang-nhat)' if t.ngay.isoformat() > hom_nay_s }}">
+    <td><b>{{ t.ngay.strftime('%d/%m/%Y') }}</b>{% if t.ngay.isoformat() > hom_nay_s %} <span class="nhan vang">sắp có hiệu lực</span>{% endif %}</td>
+    <td>{{ ten_ngan.get(t.so_hieu, t.so_hieu) }}</td>
+    <td>{{ t.nguon }}</td>
+    <td>{% if t.nguon == 'bản gốc' %}<span class="mo">nạp bản gốc</span>{% elif t.mo %}<span class="nhan xanh">{{ t.mo }}</span>{% endif %}</td>
+    <td>{% if t.bai_bo %}<span class="nhan do">{{ t.bai_bo }}</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+{% if thong_bao %}<div class="thong-bao {{ 'loi' if 'Lỗi' in thong_bao or 'LỖI' in thong_bao }}">{{ thong_bao }}</div>{% endif %}
+<h1>Hàng chờ duyệt {% if nguon %}· {{ nguon }}{% endif %}</h1>
+
+<div class="the">
+  <span class="mo">Lọc theo văn bản:</span>
+  <a class="loc {{ 'on' if not nguon }}" href="/hang-cho">Tất cả</a>
+  {% for n in nguon_ds %}<a class="loc {{ 'on' if nguon == n.so_hieu_nguon }}" href="/hang-cho?nguon={{ n.so_hieu_nguon|qs }}">{{ n.so_hieu_nguon }} · {{ n.n }}</a>{% endfor %}
+  <span class="mo">&nbsp;· Người duyệt: <b>{{ nguoi_duyet }}</b></span>
+</div>
+
+{% if not ds %}<div class="the">Không có đề xuất nào đang chờ duyệt.</div>{% else %}
+<form method="post" action="/hang-cho/duyet">
+  <input type="hidden" name="nguon" value="{{ nguon }}">
+  <div class="the" style="position:sticky;top:0;z-index:5">
+    <label><input type="checkbox" onclick="document.querySelectorAll('input[name=id]').forEach(c => c.checked = this.checked); dem()"> Chọn tất cả ({{ ds|length }})</label>
+    &nbsp; Đã chọn: <b id="so-chon">0</b> &nbsp;
+    <button class="xanh" onclick="return xacNhan()">✔ Duyệt các mục đã chọn</button>
+    <span class="mo">&nbsp; Muốn xem kỹ hoặc từ chối: bấm vào tên Điều.</span>
+  </div>
+  <table>
+    <tr><th style="width:36px"></th><th>#</th><th>Thay đổi</th><th>Điều</th><th>Hiệu lực từ</th><th>Nguồn</th><th>Cảnh báo</th></tr>
+    {% for dx in ds %}
+    <tr>
+      <td><input type="checkbox" name="id" value="{{ dx.id }}" onclick="dem()"></td>
+      <td><a href="/de-xuat/{{ dx.id }}">#{{ dx.id }}</a></td>
+      <td><span class="nhan {{ 'do' if dx.hanh_dong == 'bai_bo' else 'lam' }}">{{ 'bãi bỏ Điều' if dx.hanh_dong == 'bai_bo' else ('thêm hướng dẫn' if dx.bang_dich == 'huong_dan' else ('Điều mới' if not dx.hash_phien_ban_hien_tai else 'sửa Điều')) }}</span></td>
+      <td><a href="/de-xuat/{{ dx.id }}">Điều {{ dx.so_dieu }}</a> <span class="mo">{{ dx.so_hieu }}</span></td>
+      <td>{{ dx.valid_from }}</td><td>{{ dx.so_hieu_nguon }}</td>
+      <td>{% for c in dx.canh_bao %}<span class="nhan vang" title="{{ c.chi_tiet }}">{{ c.ma.split('_')[0] }}</span> {% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</form>
+<script>
+function dem() { document.getElementById('so-chon').textContent = document.querySelectorAll('input[name=id]:checked').length; }
+function xacNhan() {
+  const n = document.querySelectorAll('input[name=id]:checked').length;
+  if (!n) { alert('Chưa chọn đề xuất nào.'); return false; }
+  return confirm('Duyệt ' + n + ' đề xuất? Tầng 1 sẽ thay đổi (đóng phiên bản cũ, thêm phiên bản mới).');
+}
+</script>
+{% endif %}
+{% endblock %}

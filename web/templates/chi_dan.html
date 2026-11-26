@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block body %}
+<p><a href="/">← Tổng quan</a> · <a href="/hang-cho?nguon={{ nguon }}">Hàng chờ của {{ nguon }}</a></p>
+{% if thong_bao %}<div class="thong-bao">{{ thong_bao }}</div>{% endif %}
+<h1>Chỉ dẫn của {{ nguon }}</h1>
+{% if vb %}<div class="the">
+  {{ vb.ten }} · cơ quan {{ vb.co_quan }} · hiệu lực chung {{ vb.ngay_hieu_luc }} · tác động đến {{ vb.tac_dong_den|join(', ') }}
+  · <span class="nhan {{ 'xanh' if vb.trang_thai_xu_ly == 'da_xu_ly' else 'vang' }}">{{ vb.trang_thai_xu_ly }}</span><br>
+  {% for t in tk %}<a href="/chi-dan?nguon={{ nguon }}&trang_thai={{ t.trang_thai }}"><span class="nhan">{{ t.trang_thai }}: {{ t.n }}</span></a> {% endfor %}
+  <a href="/chi-dan?nguon={{ nguon }}"><span class="nhan lam">tất cả</span></a>
+</div>{% endif %}
+<table>
+  <tr><th>#</th><th>Trạng thái</th><th>Vị trí (trong VB sửa đổi)</th><th>Câu dẫn</th><th>Ngày</th><th></th></tr>
+  {% for cd in ds %}
+  <tr>
+    <td>{{ cd.id }}</td>
+    <td><span class="nhan {{ 'xanh' if cd.trang_thai == 'da_ap_dung' else ('do' if cd.trang_thai in ('loi','khong_nhan_dien') else ('vang' if cd.trang_thai == 'nhap_tay' else 'lam')) }}">{{ cd.trang_thai }}</span>{% if cd.la_cha %} <span class="nhan">cha</span>{% endif %}</td>
+    <td>{{ cd.vi_tri }}<br><span class="mo">{{ cd.so_hieu_dich }}</span></td>
+    <td>{{ cd.cau_dan }} <a href="/goc?so_hieu={{ cd.so_hieu_nguon|qs }}&vt={{ cd.vi_tri|qs }}&tim={{ cd.cau_dan|qs }}" title="Xem trong văn bản gốc">📄</a>
+      {% if cd.lenh %}<div class="mo">→ {% for l in cd.lenh %}<b>{{ l.loai_lenh }}</b> {% for x in l.dich %}{{ mo_ta(x) or x }}{{ ', ' if not loop.last }}{% endfor %}{{ '; ' if not loop.last }}{% endfor %}</div>{% endif %}
+      {% for e in cd.loi %}<div class="mo" style="color:var(--do)">! {{ e.ma }}: {{ e.chi_tiet }}</div>{% endfor %}
+      {% if cd.ly_do %}<div class="mo">Lý do từ chối: {{ cd.ly_do }}</div>{% endif %}
+      {% if cd.noi_dung_trich %}<details><summary class="mo">nội dung trích</summary><div class="trich">{{ cd.noi_dung_trich }}</div></details>{% endif %}
+    </td>
+    <td class="mo">{{ cd.ngay_hieu_luc }}</td>
+    <td>{% if cd.trang_thai in ('khong_nhan_dien', 'loi') %}
+      <a class="nut chinh" href="/chi-dan/{{ cd.id }}/nhap-tay">Nhập tay</a>
+      <form method="post" action="/chi-dan/{{ cd.id }}/tu-choi" style="margin-top:6px"><input type="text" name="ly_do" required placeholder="lý do" size="12"><button class="do">Từ chối</button></form>
+    {% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

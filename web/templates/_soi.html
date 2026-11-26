@@ -1,0 +1,84 @@
+{% if gop and hien_pb %}
+<div class="thong-bao" style="background:var(--nhan-nhat);color:var(--chu)">
+  Tab này cho thấy <b>bản gốc 2015</b> được tách từ file Bộ luật vào tầng 1.
+  {% if hien_pb.loai == 'sua_doi' %}
+  Điều {{ dieu }} <b>đã bị sửa</b>: bản đang hiệu lực ({{ khoang(hien_pb) }}) được dựng từ bản gốc + nội dung trong
+  {% for l in hien_pb.nguon_thay_doi %}<a href="/goc?so_hieu={{ l.so_hieu|qs }}&vt={{ l.vi_tri|qs }}&tim={{ cau_tu_trich(l.trich_doan)|qs }}">{{ l.vi_tri }} {{ l.so_hieu }}</a>{{ '; ' if not loop.last }}{% endfor %}
+  — xem cây của bản đó ở mục <a href="#cay-hien">③b</a> bên dưới.
+  {% else %}Điều {{ dieu }} chưa bị sửa: bản đang hiệu lực chính là bản gốc này.{% endif %}
+</div>
+{% endif %}
+
+{% if not gop %}<h1>Soi một Điều: từ file Word đến tầng 1</h1>{% endif %}
+{% if not gop %}<form class="the">
+  <select name="so_hieu">{% for b in bo_luat %}<option value="{{ b.so_hieu }}" {{ 'selected' if b.so_hieu == so_hieu }}>{{ b.ten_ngan }} · {{ b.so_hieu }}{{ '' if b.so_hieu in da_nap else ' (chưa nạp)' }}</option>{% endfor %}</select>
+  Điều <input type="text" name="dieu" value="{{ dieu }}" size="6">
+  <button class="chinh">Soi</button>
+  {% if dieu_truoc %}<a class="nut" href="/soi?so_hieu={{ so_hieu }}&dieu={{ dieu_truoc }}">‹ Điều {{ dieu_truoc }}</a>{% endif %}
+  {% if dieu_sau %}<a class="nut" href="/soi?so_hieu={{ so_hieu }}&dieu={{ dieu_sau }}">Điều {{ dieu_sau }} ›</a>{% endif %}
+  <span class="mo">&nbsp; Gợi ý: Điều 1 (không chia khoản), 2 (có khoản), 3 (khoản + điểm + dòng tiếp), 136 (tiêu đề dài), 426</span>
+</form>{% endif %}
+
+{% if loi %}<div class="thong-bao loi">{{ loi }}{% if chua_nap %} <a class="nut" href="/">Đến trang Tổng quan</a>{% endif %}</div>{% else %}
+
+<h2>① File nguồn</h2>
+<div class="the">
+  <b>{{ file }}</b> ({{ kich_thuoc }} KB) — khai báo trong <code>lawdata/nguon.yaml</code>.
+  Sau khi đọc và chuẩn hóa: <b>{{ tong_dong }}</b> dòng; tách được <b>{{ tong_dieu }}</b> Điều.
+  <div style="margin-top:8px"><a class="nut chinh" href="/goc?so_hieu={{ so_hieu|qs }}&dieu={{ dieu|qs }}">📄 Mở văn bản gốc, đánh dấu Điều {{ dieu }}</a>
+    <a class="nut" href="/goc/tai?so_hieu={{ so_hieu|qs }}">⬇ Tải file Word gốc</a></div>
+  {% if tho_mau %}
+  <details style="margin-top:8px"><summary>Paragraph thô trong file Word (trước chuẩn hóa)</summary>
+    <p class="mo">Bước chuẩn hóa (đặc tả 3.1): Unicode NFC, đổi Ð→Đ, bỏ khoảng trắng đặc biệt, gộp khoảng trắng, cắt hai đầu, bỏ dòng rỗng và dòng rác.</p>
+    {% for t in tho_mau %}<div class="trich">{{ t }}</div>{% endfor %}
+  </details>
+  {% endif %}
+</div>
+
+<h2>③ Cây Điều của bản gốc 2015, dựng từ file (đặc tả 3.3)</h2>
+<div class="the">
+  <div class="mo">Vị trí: {{ phan or '—' }} / {{ chuong or '—' }}{% if muc %} / {{ muc }}{% endif %}</div>
+  {% with c = cay %}{% include "_cay.html" %}{% endwith %}
+</div>
+
+
+{% if gop and cay_hien %}
+<h2 id="cay-hien">③b Cây Điều của phiên bản ĐANG HIỆU LỰC (sau khi sửa)</h2>
+<div class="the" style="border-color:var(--xanh)">
+  <div class="mo">Hiệu lực: <b>{{ khoang(hien_pb) }}</b> · tạo bởi {% for l in hien_pb.nguon_thay_doi %}{{ l.vi_tri }} {{ l.so_hieu }}{{ '; ' if not loop.last }}{% endfor %}</div>
+  {% with c = cay_hien %}{% include "_cay.html" %}{% endwith %}
+</div>
+{% endif %}
+
+<h2>④ noi_dung sẽ lưu + hash (đặc tả 3.4 và mục 2)</h2>
+<div class="hai-cot">
+  <div>
+    <p class="mo">noi_dung = cây được <b>tuần tự hóa lại</b> (không phải chữ cắt thẳng từ file), nên bản gốc và bản sau sửa đổi có cùng cách trình bày.</p>
+    <div class="noi-dung">{{ noi_dung }}</div>
+  </div>
+  <div>
+    <p class="mo">hash = SHA-256 của chuỗi <code>so_hieu | so_dieu | loai | valid_from | chuan_hoa(noi_dung)</code>:</p>
+    <div class="trich">{{ chuoi_hash[:600] }}{% if chuoi_hash|length > 600 %}…{% endif %}</div>
+    <p>→ <code>{{ hash_tinh }}</code></p>
+    <p class="mo">valid_from = <b>{{ hl }}</b> (ngày hiệu lực khai báo của bộ luật), loai = goc, valid_to = rỗng, nguon_thay_doi = [{loai_lenh: ban_goc}].</p>
+  </div>
+</div>
+
+<h2>⑤ Dòng thật trong bảng dieu_luat (tầng 1)</h2>
+{% if not hang_db %}
+<div class="thong-bao loi">Chưa có trong DB này — bộ luật chưa được nạp. Bấm “Nạp” ở trang Tổng quan rồi tải lại trang này.</div>
+{% else %}
+<table>
+  <tr><th>hash</th><th>loai</th><th>valid_from</th><th>valid_to</th><th>trang_thai</th><th>tạo bởi</th><th>khớp bước ④?</th></tr>
+  {% for r in hang_db %}
+  <tr>
+    <td><code>{{ r.hash[:16] }}…</code></td><td>{{ r.loai }}</td><td>{{ r.valid_from }}</td><td>{{ r.valid_to or '∅' }}</td>
+    <td>{{ r.trang_thai }}</td>
+    <td class="mo">{% for l in r.nguon_thay_doi %}{{ l.loai_lenh }} {{ l.vi_tri }} {{ l.so_hieu }}{{ '; ' if not loop.last }}{% endfor %}</td>
+    <td>{% if r.hash == hash_tinh %}<span class="nhan xanh">✔ cùng hash</span>{% elif r.loai == 'sua_doi' %}<span class="nhan lam">phiên bản sửa đổi (sinh khi duyệt)</span>{% else %}<span class="nhan do">khác</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p class="mo">Dòng loai=goc phải có <b>cùng hash</b> với bước ④: chứng tỏ dữ liệu trong DB đúng là thứ được tách từ file, và chạy lại bao nhiêu lần cũng ra cùng kết quả (tất định). <a href="/tra-cuu?so_hieu={{ so_hieu }}&dieu={{ dieu }}">Xem lịch sử phiên bản →</a></p>
+{% endif %}
+{% endif %}
