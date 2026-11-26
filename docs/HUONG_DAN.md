@@ -200,6 +200,14 @@ Tính lại `trang_thai` từ `valid_from/valid_to` và ghi `su_kien(doi_hieu_lu
 
 ---
 
+## Lệnh thay thế cho câu dẫn hiểu được nhiều cách
+
+Khi một câu dẫn máy hiểu đúng câu chữ nhưng người quản trị chọn một cách hiểu khác (ví dụ BLTTHS Điều 496 theo
+Luật 103/2025: áp theo cách hiểu của văn bản hợp nhất), khai báo lệnh thay thế kèm căn cứ trong
+`lawdata/amendments/lenh_thay_the.yaml`. Pipeline B dùng lệnh đó thay cho lệnh máy hiểu (chỉ dẫn ghi là nhập tay,
+đề xuất có cảnh báo W01), chỉ khi nguyên văn câu dẫn trong văn bản vẫn đúng như đã khai báo. Sau khi thêm, dựng lại kho
+(mục dưới) để đề xuất mới vào hàng chờ.
+
 ## Dựng lại kho mà không phải duyệt lại (sau khi sửa code hoặc sửa file nguồn)
 
 ```powershell

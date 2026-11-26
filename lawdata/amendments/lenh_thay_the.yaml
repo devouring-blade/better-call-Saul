@@ -1,0 +1,23 @@
+# Lệnh thay cho lệnh máy hiểu: dùng khi câu dẫn hiểu được nhiều cách và người quản trị đã chọn một cách.
+# Pipeline B dùng lệnh ở đây thay cho lệnh tự phân tích (chỉ dẫn mang trạng thái nhap_tay, đề xuất có cảnh báo W01).
+# Chỉ áp khi nguyên văn câu dẫn trong văn bản vẫn đúng như "cau_dan" (văn bản đổi thì không áp, chỉ dẫn quay về lệnh máy).
+#
+# Mỗi mục: so_hieu_nguon, vi_tri (vị trí chỉ dẫn trong văn bản sửa đổi), cau_dan, quyet_dinh (ngày, ai), can_cu, lenh.
+
+- so_hieu_nguon: "103/2025/QH15"
+  vi_tri: "điểm g khoản 1 Điều 40"
+  cau_dan: "Bổ sung cụm từ “người đang bị tạm giam,” vào sau cụm từ “người giám định,” tại Điều 496."
+  quyet_dinh: "26/11/2026, người quản trị: theo cách hiểu của văn bản hợp nhất"
+  can_cu: >-
+    Cụm "người giám định," xuất hiện 2 lần trong tên Điều 496 BLTTHS. Văn bản hợp nhất 17/VBHN-VPQH và
+    172/2026/VBHN-VPQH của Văn phòng Quốc hội chỉ bổ sung ở lần thứ hai của tên Điều (đoạn "... tại nước ngoài
+    ở Việt Nam") và ở khoản 1, khoản 2. Hệ thống làm theo cách hiểu đó.
+  lenh:
+    - loai_lenh: bo_sung_cum_tu
+      dich: [{so_dieu: "496", khoan: "1", diem: null}, {so_dieu: "496", khoan: "2", diem: null}]
+      cum_tu_moi: "người đang bị tạm giam,"
+      ngu_canh: {vi_tri: sau, cum_tu: "người giám định,"}
+    - loai_lenh: thay_cum_tu
+      dich: [{so_dieu: "496", khoan: null, diem: null, ten: true}]
+      cum_tu_cu: "người giám định, người đang chấp hành án phạt tù tại nước ngoài ở Việt Nam"
+      cum_tu_moi: "người giám định, người đang bị tạm giam, người đang chấp hành án phạt tù tại nước ngoài ở Việt Nam"

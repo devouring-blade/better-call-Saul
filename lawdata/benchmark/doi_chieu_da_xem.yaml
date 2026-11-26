@@ -6,9 +6,9 @@
 #   vbhn_trinh_bay  khác cách trình bày của VBHN (viết hoa tiêu đề, ký hiệu "/." cuối văn bản, ghi chú chèn vào thân Điều)
 #   chinh_ta        chỉ khác chính tả, không đổi nghĩa; tầng 1 giữ chữ đúng chính tả
 #   can_chuyen_gia  câu chữ luật sửa đổi có thể hiểu hai cách; tầng 1 làm theo đúng câu chữ, cần người có chuyên môn xác nhận
+#   (BLTTHS Điều 496 trước đây ở mục này; đã áp theo VBHN qua lawdata/amendments/lenh_thay_the.yaml)
 
 - {bo_luat: "100/2015/QH13", dieu: "36", ket_luan: chinh_ta, ghi_chu: "hàng tháng / hằng tháng; luật Thi hành án viết hoa"}
 - {bo_luat: "100/2015/QH13", dieu: "235", ket_luan: vbhn_trinh_bay, ghi_chu: "VBHN 135 chèn câu 'Điều này được sửa đổi, bổ sung lần thứ hai…' vào thân Điều"}
 - {bo_luat: "92/2015/QH13", dieu: "517", ket_luan: vbhn_trinh_bay, ghi_chu: "viết hoa tên Bộ luật; ký hiệu '/.' kết thúc văn bản"}
-- {bo_luat: "101/2015/QH13", dieu: "496", ket_luan: can_chuyen_gia, ghi_chu: "Luật 103/2025: bổ sung 'người đang bị tạm giam,' vào sau 'người giám định,' tại Điều 496; tầng 1 bổ sung ở mọi chỗ, VBHN 17, 172 chỉ bổ sung ở chỗ thứ hai"}
 - {bo_luat: "101/2015/QH13", dieu: "510", ket_luan: vbhn_trinh_bay, ghi_chu: "ký hiệu '/.' kết thúc văn bản"}

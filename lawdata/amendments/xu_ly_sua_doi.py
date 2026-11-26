@@ -35,6 +35,16 @@ RE_BIEU_MAU = re.compile(r"^(?:Bãi bỏ|Thay thế)\s+(?:một số\s+|các\s+)
 LY_DO_BIEU_MAU = "Ngoài phạm vi: biểu mẫu kèm theo nghị quyết không lưu trong hệ thống"
 
 
+@lru_cache(maxsize=1)
+def lenh_thay_the() -> dict[tuple[str, str], dict]:
+    """Lệnh người quản trị chọn thay cho lệnh máy hiểu (lenh_thay_the.yaml), theo (văn bản, vị trí chỉ dẫn)."""
+    import yaml
+    from pathlib import Path
+    f = Path(__file__).resolve().parent / "lenh_thay_the.yaml"
+    ds = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []
+    return {(x["so_hieu_nguon"], x["vi_tri"]): x for x in ds or []}
+
+
 def nhom_cua(so_hieu: str) -> str:
     for nhom in NHOM:
         if any(v["so_hieu"] == so_hieu for v in config.doc_nguon().get(nhom) or []):
@@ -113,6 +123,16 @@ def phan_tich_van_ban(so_hieu: str) -> dict:
         except VT.LoiViTri as e:
             r.update(trang_thai="loi")
             r["loi"].append({"ma": "B02_VI_TRI_THIEU_DIEU", "chi_tiet": str(e)})
+        tt = lenh_thay_the().get((so_hieu, c.vi_tri))
+        if tt and tt["cau_dan"] == c.cau_dan:
+            trich = c.cau_dan + (f" “{c.noi_dung_trich}”" if c.noi_dung_trich else "")
+            lenh = []
+            for l in tt["lenh"]:
+                lenh.append({"neo": None, "cum_tu_cu": None, "cum_tu_moi": None, "ngu_canh": None, "noi_dung": None,
+                             **l, "so_hieu": so_hieu, "vi_tri": c.vi_tri, "mau": "nhap_tay", "trich_doan": trich,
+                             "nguoi_nhap": tt["quyet_dinh"], "can_cu": tt["can_cu"],
+                             "ngay_hieu_luc": bd.isoformat(), "ngay_het_hieu_luc": kt.isoformat() if kt else None})
+            r.update(lenh=lenh, trang_thai="nhap_tay", mau="nhap_tay", loi=[])
         hang.append(r)
     return {
         "cfg": cfg, "path": path, "dong": dong, "co_quan": ten_cq, "tac_dong_den": tac_dong, "hieu_luc": hl,
