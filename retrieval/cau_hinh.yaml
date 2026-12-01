@@ -1,0 +1,28 @@
+# Cấu hình thí nghiệm truy xuất: python -m retrieval.thi_nghiem --bo <tệp> [--cau-hinh retrieval/cau_hinh.yaml]
+#
+# cot: các cột in ra, dạng <chỉ số>@<k>; chỉ số: hit, recall, mrr, ndcg (giải thích trong retrieval/chi_so.py)
+# chi_so_chinh: cột dùng để kiểm định so với hệ thống mốc
+# loc_thoi_gian: chỉ tìm trong các phiên bản có hiệu lực tại ngày của câu hỏi; đặt false ở từng hệ thống để đo
+#   xem bỏ lọc thì kém đi bao nhiêu
+# Hệ thống loai=embedding cần khóa API (OPENAI_API_KEY / GEMINI_API_KEY / COHERE_API_KEY); thiếu khóa thì bỏ qua.
+# Hệ thống ket_hop chỉ dùng tên của hệ thống khai báo phía trên nó.
+
+cot: [hit@1, hit@5, recall@10, recall@50, mrr@10, ndcg@10]
+chi_so_chinh: recall@10
+moc_so_sanh: bm25
+loc_thoi_gian: true
+
+he_thong:
+  - {ten: bm25, loai: bm25}
+  - {ten: bm25_2gram, loai: bm25, ngram: 2}
+  - {ten: bm25_khong_loc, loai: bm25, loc_thoi_gian: false}
+
+  - {ten: openai_3large, loai: embedding, nha_cung_cap: openai, model: text-embedding-3-large, chia: khoan}
+  - {ten: gemini_001, loai: embedding, nha_cung_cap: gemini, model: gemini-embedding-001, chia: khoan}
+  - {ten: cohere_multi_v3, loai: embedding, nha_cung_cap: cohere, model: embed-multilingual-v3.0, chia: khoan}
+
+  - {ten: bm25+openai_rrf, loai: ket_hop, cach: rrf, thanh_phan: [bm25_2gram, openai_3large]}
+  - {ten: bm25+gemini_rrf, loai: ket_hop, cach: rrf, thanh_phan: [bm25_2gram, gemini_001]}
+  - {ten: bm25+openai_ts, loai: ket_hop, cach: trong_so, trong_so: [0.3, 0.7], thanh_phan: [bm25_2gram, openai_3large]}
+  - {ten: ca_ba_rrf, loai: ket_hop, cach: rrf, thanh_phan: [bm25_2gram, openai_3large, gemini_001]}
+  # Model local tinh chỉnh luật Việt và reranker: thêm sau (loai: embedding_local / xep_lai)
