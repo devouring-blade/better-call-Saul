@@ -271,6 +271,25 @@ class TruyNguon:
         return {0: "khop_bien_tap", 1: "lech_ban_goc", 2: "lech_van_ban_sua_doi", 3: "lech"}[muc]
 
 
+def nho_sua_theo_vbhn(bo_luat: str, sd: str, nguon: list[str], tieu_de: str, noi_dung: str,
+                      td_a: str, a: str, ds_sua: list[dict]) -> list[str]:
+    """Điều đang khớp có khớp NHỜ một chỗ sửa file nguồn chỉ căn cứ vào VBHN không?
+
+    Hoàn lại từng chỗ sửa áp được cho Điều này (chữ đúng -> chữ sai trong bản kho) rồi so lại với VBHN.
+    Trả danh sách mô tả các chỗ sửa mà khi hoàn lại thì Điều không còn khớp nội dung (rỗng = khớp độc lập)."""
+    out = []
+    for x in ds_sua:
+        ap_duoc = (x["so_hieu"] == bo_luat and x["dieu"] == sd) or (x["so_hieu"] in nguon and x["dieu"] in (None, sd))
+        if not ap_duoc or x["dung"] not in tieu_de + "\n" + noi_dung:
+            continue
+        td = tieu_de.replace(x["dung"], x["sai"], x["so_lan"])
+        nd = noi_dung.replace(x["dung"], x["sai"], x["so_lan"])
+        c, td_c = chuan_hoa_so_sanh(nd), chuan_hoa_so_sanh(td)
+        if khoa_bien_tap(a) != khoa_bien_tap(c) or khoa_bien_tap(td_a) != khoa_bien_tap(td_c):
+            out.append(f"{x['so_hieu']}: “{x['sai']}” → “{x['dung']}”")
+    return out
+
+
 def _la_bai_bo(tieu_de: str, noi_dung: str) -> bool:
     return bool(RE_BAI_BO.match(tieu_de.strip()) or (noi_dung.strip() and RE_BAI_BO.match(noi_dung.strip())))
 
@@ -295,6 +314,8 @@ def doi_chieu(conn, cfg: dict) -> dict:
     tang1, bai_bo_truoc, bi_cat = phien_ban_theo_tap(conn, bo_luat, {x["so_hieu"] for x in vb["ds_hop_nhat"]})
 
     nguon = TruyNguon(conn, bo_luat)
+    from lawdata.benchmark.sua_chinh_ta import sua_chi_theo_vbhn
+    ds_sua = sua_chi_theo_vbhn()
     vbhn = {}
     for x in vb["cac_dieu"]:
         vbhn.setdefault(x.dieu.so, x.dieu)  # VBHN có thể lặp Điều (ví dụ Điều 426): lấy lần đầu
@@ -334,6 +355,10 @@ def doi_chieu(conn, cfg: dict) -> dict:
                 kq = "khong_tuong_ung"
             else:
                 kq = nguon.phan_loai(sd, t, c, a, td_c, td_a, vb["dong_co_chu_thich"])
+            if kq in ("khop", "khop_bien_tap"):
+                nho = nho_sua_theo_vbhn(bo_luat, sd, h.get("nguon", []), t["tieu_de"], t["noi_dung"], td_a, a, ds_sua)
+                if nho:
+                    h["nho_sua_theo_vbhn"] = nho
         h["ket_qua"] = kq
         if kq not in ("khop", "khop_bai_bo"):  # lưu nguyên văn hai bên để trang web hiện cạnh nhau
             h["kho"], h["vbhn"] = ban_kho, ban_vbhn
@@ -348,6 +373,8 @@ def doi_chieu(conn, cfg: dict) -> dict:
     tong = len(hang)
     ti_le = (tk["khop"] + tk["khop_bai_bo"]) / tong if tong else 0
     ti_le_noi_dung = (tk["khop"] + tk["khop_bai_bo"] + tk["khop_bien_tap"]) / tong if tong else 0
+    nho_vbhn = [h["so_dieu"] for h in hang if h.get("nho_sua_theo_vbhn")]
+    ti_le_doc_lap = (tk["khop"] + tk["khop_bai_bo"] + tk["khop_bien_tap"] - len(nho_vbhn)) / tong if tong else 0
     with conn.transaction():
         conn.execute("DELETE FROM van_ban_hop_nhat WHERE so_hieu=%s", (so_hieu,))
         conn.execute(
@@ -356,7 +383,8 @@ def doi_chieu(conn, cfg: dict) -> dict:
             (so_hieu, bo_luat, vb["ngay_ky"], db.Jsonb(vb["ds_hop_nhat"]), moc, "\n".join(vb["dong"]), path.read_bytes(),
              db.Jsonb(hang)))
     return {"so_hieu": so_hieu, "moc": moc, "thong_ke": dict(tk), "tong": tong, "ti_le": ti_le,
-            "chua_giai_thich": chua_giai_thich, "ti_le_noi_dung": ti_le_noi_dung, "hang": hang}
+            "chua_giai_thich": chua_giai_thich, "ti_le_noi_dung": ti_le_noi_dung, "hang": hang,
+            "nho_sua_theo_vbhn": nho_vbhn, "ti_le_doc_lap": ti_le_doc_lap}
 
 
 def main(argv=None) -> int:
@@ -382,7 +410,9 @@ def main(argv=None) -> int:
                 continue
             print(f"[{db.ten_db()}] {kq['so_hieu']} (bộ luật {cfg['bo_luat']}, mốc {kq['moc']}): "
                   f"{kq['thong_ke']}\n   -> khớp tuyệt đối {kq['ti_le']:.2%}, khớp nội dung {kq['ti_le_noi_dung']:.2%}"
-                  f" trên {kq['tong']} Điều; lệch chưa giải thích: {len(kq['chua_giai_thich'])}"
+                  f" trên {kq['tong']} Điều; khớp không nhờ sửa nguồn theo VBHN {kq['ti_le_doc_lap']:.2%}"
+                  f" (khớp nhờ sửa: {kq['nho_sua_theo_vbhn'] or 'không'})"
+                  f"; lệch chưa giải thích: {len(kq['chua_giai_thich'])}"
                   f" {kq['chua_giai_thich'] or ''}. Chi tiết từng Điều: trang web Benchmark VBHN")
     return ma
 

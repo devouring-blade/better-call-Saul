@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+{% if thong_bao %}<div class="thong-bao {{ 'loi' if 'LỖI' in thong_bao }}">{{ thong_bao }}</div>{% endif %}
+<h1>Chấm liên kết hướng dẫn → Điều luật</h1>
+<p class="mo">VBHN không chấm được việc một Điều của nghị quyết HĐTP hướng dẫn đúng Điều luật nào, nên phần này cần người xem.
+Mẫu dưới đây lấy cố định (cùng dữ liệu thì cùng mẫu), mỗi nguồn {{ ds | length // 2 }} liên kết. Đọc Điều hướng dẫn và Điều luật
+rồi bấm <b>Đúng</b> nếu Điều hướng dẫn thật sự hướng dẫn Điều luật đó, <b>Sai</b> nếu không. Kết quả ghi vào
+<code>lawdata/benchmark/lien_ket_da_xem.yaml</code>; xem lại bằng <code>python -m lawdata.benchmark.lien_ket</code>.</p>
+
+<table>
+  <tr><th>Nguồn liên kết</th><th>Liên kết</th><th>Điều hướng dẫn</th><th>Mẫu đã xem</th><th>Đúng / Sai</th><th>Độ chính xác (KTC 95%)</th></tr>
+  {% for ten, x in kq.nguon.items() %}
+  <tr><td><b>{{ 'tự nêu trong Điều' if ten == 'tu_neu' else 'lấy theo phạm vi nghị quyết (C04)' }}</b></td>
+    <td>{{ x.lien_ket }}</td><td>{{ x.dieu_hd }}</td><td>{{ x.mau_da_xem }}/{{ x.mau }}</td><td>{{ x.dung }} / {{ x.sai }}</td>
+    <td>{% if x.da_xem %}{{ '%.0f' | format(100 * x.do_chinh_xac) }}% ({{ '%.0f' | format(100 * x.ktc95[0]) }}–{{ '%.0f' | format(100 * x.ktc95[1]) }}%){% else %}—{% endif %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Mẫu cần xem</h2>
+{% for x in ds %}
+<details class="the" id="k-{{ x.khoa | qs }}" style="padding:8px 12px">
+  <summary>
+    {% if x.kl %}<span class="nhan {{ 'xanh' if x.kl.ket_luan == 'dung' else 'do' }}">{{ 'đúng' if x.kl.ket_luan == 'dung' else 'sai' }}</span>
+    {% else %}<span class="nhan">chưa xem</span>{% endif %}
+    <span class="nhan {{ 'vang' if x.nguon == 'pham_vi' else '' }}">{{ 'theo phạm vi' if x.nguon == 'pham_vi' else 'tự nêu' }}</span>
+    <b>Điều {{ x.huong_dan.so_dieu }} {{ x.huong_dan.so_hieu }}</b> {{ x.huong_dan.tieu_de[:80] }} → <b>{{ x.mo_ta }}</b>
+  </summary>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
+    <div><h3>Điều hướng dẫn</h3><div class="trich" style="max-height:360px;overflow:auto">{{ x.noi_dung_hd }}</div></div>
+    <div><h3>{{ x.mo_ta }}</h3>
+      {% if x.dieu_luat %}<p><b>Điều {{ x.dieu_luat.so_dieu }}. {{ x.dieu_luat.tieu_de }}</b></p>
+      <div class="trich" style="max-height:330px;overflow:auto">{{ x.dieu_luat.noi_dung }}</div>
+      {% else %}<p class="mo">Không có phiên bản Điều luật này trong kho.</p>{% endif %}</div>
+  </div>
+  <form method="post" action="/lien-ket" style="margin-top:8px">
+    <input type="hidden" name="khoa" value="{{ x.khoa }}">
+    <input type="text" name="ghi_chu" placeholder="ghi chú (không bắt buộc)" size="50" value="{{ x.kl.ghi_chu if x.kl else '' }}">
+    <button name="ket_luan" value="dung" class="xanh">✔ Đúng</button>
+    <button name="ket_luan" value="sai" class="do">✖ Sai</button>
+    {% if x.kl %}<button name="ket_luan" value="">Xóa kết luận</button>
+    <span class="mo">{{ x.kl.nguoi }} lúc {{ x.kl.luc }}</span>{% endif %}
+  </form>
+</details>
+{% endfor %}
+{% endblock %}

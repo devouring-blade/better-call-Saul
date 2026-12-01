@@ -9,40 +9,43 @@
 #   sai/dung  cụm chữ trong file nguồn -> cụm chữ đúng
 #   so_lan    số lần "sai" phải xuất hiện trong phạm vi (mặc định 1). Khác số này -> pipeline DỪNG (A05 / B04).
 #   can_cu    vì sao biết là đúng
+#   chi_theo_vbhn  true = chỗ sửa BỘ LUẬT / LUẬT SỬA ĐỔI mà căn cứ duy nhất là VBHN (không phải lỗi gõ hiển nhiên, không có
+#             văn bản khác xác nhận). Benchmark chấm thêm chỉ số "khớp không nhờ sửa theo VBHN": hoàn lại các chỗ này
+#             rồi so lại, để điểm số không tự nâng lên nhờ sửa nguồn theo chính đáp án.
 #
 # Lập ngày 20/11/2026 từ đối chiếu 13 VBHN (báo cáo tổng hợp, mục "Đánh giá hiệu quả cập nhật").
 
 - {so_hieu: "100/2015/QH13", dieu: "82", sai: "hành vi phạm phạm tội", dung: "hành vi phạm tội", can_cu: "lặp chữ; VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "136", sai: "sức khỏe cho 02 người trở", dung: "sức khỏe của 02 người trở", can_cu: "VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "154", sai: "của người khác với tỷ lệ tổn", dung: "của người khác mà tỷ lệ tổn", so_lan: 2, can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "136", sai: "sức khỏe cho 02 người trở", dung: "sức khỏe của 02 người trở", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "154", sai: "của người khác với tỷ lệ tổn", dung: "của người khác mà tỷ lệ tổn", so_lan: 2, can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
 - {so_hieu: "100/2015/QH13", dieu: "188", sai: "phạt tù từ 7 năm đến", dung: "phạt tù từ 07 năm đến", can_cu: "cách ghi số của BLHS; VBHN 11, 135"}
 - {so_hieu: "100/2015/QH13", dieu: "202", sai: "từ 15.000 đến dưới 30.000", dung: "từ 15.000 đơn vị đến dưới 30.000", can_cu: "thiếu chữ; VBHN 11, 135"}
 - {so_hieu: "100/2015/QH13", dieu: "216", sai: "từ 06 tháng năm đến 03 năm", dung: "từ 06 tháng đến 03 năm", can_cu: "thừa chữ; VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "216", sai: "dưới 200 người;", dung: "dưới 200 người lao động;", can_cu: "VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "216", sai: "cho 200 người trở lên;", dung: "cho 200 người lao động trở lên;", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "216", sai: "dưới 200 người;", dung: "dưới 200 người lao động;", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "216", sai: "cho 200 người trở lên;", dung: "cho 200 người lao động trở lên;", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
 - {so_hieu: "100/2015/QH13", dieu: "229", sai: "giá trị quyền dụng đất", dung: "giá trị quyền sử dụng đất", so_lan: 2, can_cu: "thiếu chữ; VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "240", sai: "200.000.000 đồng hoặc bị phạt tù từ", dung: "200.000.000 đồng hoặc phạt tù từ", can_cu: "VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "240", sai: "ban nhân dân tỉnh hoặc Bộ", dung: "ban nhân dân cấp tỉnh hoặc Bộ", can_cu: "VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "255", sai: "sức khỏe cho 02 người trở", dung: "sức khỏe của 02 người trở", can_cu: "VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "340", sai: "hoặc tội đặc biệt nghiêm", dung: "hoặc tội phạm đặc biệt nghiêm", can_cu: "VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "341", sai: "Làm từ 02 đến 05 con dấu", dung: "Làm từ 02 con dấu, tài liệu hoặc giấy tờ khác đến 05 con dấu", can_cu: "VBHN 01/2017, 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "240", sai: "200.000.000 đồng hoặc bị phạt tù từ", dung: "200.000.000 đồng hoặc phạt tù từ", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "240", sai: "ban nhân dân tỉnh hoặc Bộ", dung: "ban nhân dân cấp tỉnh hoặc Bộ", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "255", sai: "sức khỏe cho 02 người trở", dung: "sức khỏe của 02 người trở", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "340", sai: "hoặc tội đặc biệt nghiêm", dung: "hoặc tội phạm đặc biệt nghiêm", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "341", sai: "Làm từ 02 đến 05 con dấu", dung: "Làm từ 02 con dấu, tài liệu hoặc giấy tờ khác đến 05 con dấu", can_cu: "VBHN 01/2017, 11, 135", chi_theo_vbhn: true}
 - {so_hieu: "100/2015/QH13", dieu: "348", sai: "bị phạt từ từ 01 năm", dung: "bị phạt tù từ 01 năm", can_cu: "lỗi gõ; VBHN 11, 135"}
 - {so_hieu: "100/2015/QH13", dieu: "364", sai: "bị phạt từ tù 12 năm", dung: "bị phạt tù từ 12 năm", can_cu: "đảo chữ; VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "368", sai: "b) Đối với 02 người đến", dung: "b) Đối với từ 02 người đến", can_cu: "VBHN 01/2017, 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "373", sai: "hoặc gây thiệt hại về sức", dung: "hoặc gây tổn hại về sức", so_lan: 2, can_cu: "VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "375", sai: "nhiệm chức vụ, làm công việc", dung: "nhiệm chức vụ, cấm làm công việc", can_cu: "VBHN 01/2017, 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "377", sai: "trái pháp luật bị tổn hại về", dung: "trái pháp luật tổn hại về", can_cu: "VBHN 11, 135"}
-- {so_hieu: "100/2015/QH13", dieu: "380", sai: "Người phạm tội có thể bị", dung: "Người phạm tội còn có thể bị", can_cu: "VBHN 11, 135"}
+- {so_hieu: "100/2015/QH13", dieu: "368", sai: "b) Đối với 02 người đến", dung: "b) Đối với từ 02 người đến", can_cu: "VBHN 01/2017, 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "373", sai: "hoặc gây thiệt hại về sức", dung: "hoặc gây tổn hại về sức", so_lan: 2, can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "375", sai: "nhiệm chức vụ, làm công việc", dung: "nhiệm chức vụ, cấm làm công việc", can_cu: "VBHN 01/2017, 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "377", sai: "trái pháp luật bị tổn hại về", dung: "trái pháp luật tổn hại về", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
+- {so_hieu: "100/2015/QH13", dieu: "380", sai: "Người phạm tội có thể bị", dung: "Người phạm tội còn có thể bị", can_cu: "VBHN 11, 135", chi_theo_vbhn: true}
 - {so_hieu: "100/2015/QH13", dieu: "403", sai: "bị phạt từ từ 05 năm", dung: "bị phạt tù từ 05 năm", can_cu: "lỗi gõ; VBHN 11, 135"}
 - {so_hieu: "101/2015/QH13", dieu: "75", sai: "24 giờ kể khi nhận được", dung: "24 giờ kể từ khi nhận được", can_cu: "thiếu chữ; VBHN 05 đến 172"}
 - {so_hieu: "101/2015/QH13", dieu: "125", sai: "biện pháp ngặn chặn này", dung: "biện pháp ngăn chặn này", can_cu: "lỗi gõ; VBHN 05 đến 172"}
 - {so_hieu: "101/2015/QH13", dieu: "339", sai: "cho Tòa áp cấp phúc thẩm", dung: "cho Tòa án cấp phúc thẩm", can_cu: "lỗi gõ; VBHN 05 đến 172"}
 - {so_hieu: "101/2015/QH13", dieu: "354", sai: "và thủ tụng tranh tụng tại", dung: "và thủ tục tranh tụng tại", can_cu: "lỗi gõ; VBHN 05 đến 172"}
 - {so_hieu: "101/2015/QH13", dieu: "368", sai: "khoản này được hiện theo quy", dung: "khoản này được thực hiện theo quy", can_cu: "thiếu chữ; VBHN 05 đến 172"}
-- {so_hieu: "92/2015/QH13", dieu: "67", sai: "5 Điều 31, khoản 2, 3", dung: "5 Điều 31, các khoản 2, 3", can_cu: "VBHN 24/2022 đến 99"}
+- {so_hieu: "92/2015/QH13", dieu: "67", sai: "5 Điều 31, khoản 2, 3", dung: "5 Điều 31, các khoản 2, 3", can_cu: "VBHN 24/2022 đến 99", chi_theo_vbhn: true}
 # Luật sửa đổi: lỗi chép trong nội dung trích
 - {so_hieu: "12/2017/QH14", sai: "c) Ngà voi có khối lượng từ 02 kilôgam đến dưới 20 kilôgam", dung: "c) Tàng trữ, vận chuyển, buôn bán trái phép ngà voi có khối lượng từ 02 kilôgam đến dưới 20 kilôgam", can_cu: "khoản 1 Điều 244 (điểm c) sau sửa đổi; VBHN 01/2017, 11, 135"}
-- {so_hieu: "12/2017/QH14", sai: "Làm từ 02 đến 05 con dấu", dung: "Làm từ 02 con dấu, tài liệu hoặc giấy tờ khác đến 05 con dấu", can_cu: "Điều 341 sau sửa đổi; VBHN 01/2017, 11, 135"}
+- {so_hieu: "12/2017/QH14", sai: "Làm từ 02 đến 05 con dấu", dung: "Làm từ 02 con dấu, tài liệu hoặc giấy tờ khác đến 05 con dấu", can_cu: "Điều 341 sau sửa đổi; VBHN 01/2017, 11, 135", chi_theo_vbhn: true}
 
 # Văn bản hợp nhất thiếu chữ so với luật sửa đổi (sửa trực tiếp vào file VBHN, 20/11/2026):
 #   VBHN 17, 104, 172 (BLTTHS) Điều 119: "có thẩm quyền chuẩn trước khi" -> "có thẩm quyền phê chuẩn trước khi"
@@ -103,7 +106,7 @@
 - {so_hieu: 21/VBHN-VPQH, dieu: '177', sai: tổ dân phố Công an xã, dung: tổ dân phố hoặc Công an xã, so_lan: 1, can_cu: 'cùng lỗi đã sửa ở VBHN 24, 11, 12, 99; Luật 85/2025 ghi ''hoặc'''}
 - {so_hieu: 100/2015/QH13, dieu: '106', sai: Tha tù trước hạn có điều kiện, dung: Tha tù trước thời hạn có điều kiện, so_lan: 1, can_cu: NQ 01/2018/NQ-HĐTP và VBHN 01/2017 ghi 'tha tù trước thời hạn có điều kiện'}
 - {so_hieu: 100/2015/QH13, dieu: '106', sai: được tha tù trước hạn khi, dung: được tha tù trước thời hạn khi, so_lan: 1, can_cu: NQ 01/2018/NQ-HĐTP và VBHN 01/2017 ghi 'tha tù trước thời hạn có điều kiện'}
-- {so_hieu: 100/2015/QH13, dieu: '107', sai: a) Người từ đủ 14 đến dưới 16 tuổi;, dung: a) Người từ đủ 14 tuổi đến dưới 16 tuổi;, so_lan: 1, can_cu: VBHN 01/2017 ghi 'từ đủ 14 tuổi đến dưới 16 tuổi'}
+- {so_hieu: 100/2015/QH13, dieu: '107', sai: a) Người từ đủ 14 đến dưới 16 tuổi;, dung: a) Người từ đủ 14 tuổi đến dưới 16 tuổi;, so_lan: 1, can_cu: VBHN 01/2017 ghi 'từ đủ 14 tuổi đến dưới 16 tuổi', chi_theo_vbhn: true}
 - {so_hieu: 100/2015/QH13, dieu: '238', sai: 500.000.000 đồng cấm kinh doanh, dung: '500.000.000 đồng, cấm kinh doanh', so_lan: 1, can_cu: 'VBHN 01, 11, 135 và Luật 12/2017 đều có dấu phẩy'}
 - {so_hieu: 01/VBHN-VPQH, dieu: '304', sai: đ) Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác, dung: d) Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác, so_lan: 1, can_cu: 'VBHN 01 ghi thứ tự điểm c), đ), đ) — thiếu d); dữ liệu và VBHN 11/135 ghi d)'}
 - {so_hieu: 01/VBHN-VPQH, dieu: '304', sai: đ) Vật phạm pháp, dung: d) Vật phạm pháp, so_lan: 2, can_cu: 'như trên, khoản 3 và khoản 4'}

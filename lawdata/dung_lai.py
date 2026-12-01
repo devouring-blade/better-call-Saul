@@ -61,7 +61,10 @@ def luu_ket_qua_duyet(conn) -> Counter:
     """Chép mọi quyết định của người duyệt vào duyet_da_luu (gộp với lần lưu trước, không xóa gì)."""
     n = Counter()
     with conn.transaction():
-        for dx in conn.execute("SELECT * FROM de_xuat WHERE trang_thai IN ('da_duyet','tu_choi')").fetchall():
+        # Bỏ qua đề xuất người duyệt "không đồng ý" (amendments/xac_nhan.py): quyết định mới của họ đã nằm sẵn trong
+        # duyet_da_luu, còn trạng thái trên de_xuat vẫn là quyết định cũ của máy cho tới khi dựng lại.
+        for dx in conn.execute("SELECT * FROM de_xuat WHERE trang_thai IN ('da_duyet','tu_choi')"
+                               " AND coalesce(ly_do, '') NOT LIKE 'KHÔNG ĐỒNG Ý%'").fetchall():
             _ghi_luu(conn, "de_xuat", dau_vet(dx), {
                 "trang_thai": dx["trang_thai"], "nguoi_duyet": dx["nguoi_duyet"], "ly_do": dx["ly_do"],
                 "ngay_duyet": dx["ngay_duyet"].isoformat() if dx["ngay_duyet"] else None,

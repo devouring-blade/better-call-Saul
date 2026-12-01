@@ -161,6 +161,25 @@ Sau khi mọi văn bản trong danh sách hợp nhất của một VBHN đã `da
 
 Hoặc trên web → **Benchmark VBHN** → bấm **Đối chiếu** ở dòng VBHN đó. Kết quả lưu vào DB (`van_ban_hop_nhat.ket_qua`). Bấm số VBHN để xem danh sách "Điều X" chưa khớp; mở từng Điều thấy bản kho và bản VBHN cạnh nhau, chỗ khác được tô màu, và ghi kết luận (lưu ở `lawdata/benchmark/doi_chieu_da_xem.yaml`). Khớp nội dung = khớp nguyên văn + chỉ khác cách viết + cùng bãi bỏ.
 
+**Khớp không nhờ sửa theo VBHN.** Một số lỗi chép trong file bộ luật / luật sửa đổi được sửa mà căn cứ duy nhất là chính
+VBHN (đánh dấu `chi_theo_vbhn: true` trong `lawdata/benchmark/da_sua_chinh_ta.yaml`). Nếu chỉ báo "khớp nội dung" thì điểm
+số tự nâng lên nhờ sửa nguồn theo đáp án. Cột *Khớp không nhờ sửa theo VBHN* hoàn lại các chỗ đó rồi so lại; đây là con số
+nên đưa vào báo cáo. Lần chạy 01/12/2026: 7.434/7.447 khớp nội dung, 7.391/7.447 (99,25%) khớp không nhờ sửa theo VBHN.
+
+## Bước 8b. Kiểm tra độ đầy đủ văn bản
+
+```powershell
+.venv\Scripts\python.exe -m lawdata.benchmark.do_day_du
+```
+
+Kho chỉ đúng khi `nguon.yaml` có đủ mọi văn bản sửa 4 bộ luật. Lệnh dò: (1) luật VBHN đã gộp mà chưa khai báo,
+(2) câu trong văn bản đã nạp nêu "… <bộ luật> đã được sửa đổi, bổ sung theo Luật số …" với số hiệu chưa khai báo (lưới phụ:
+chỉ bắt được 6/18 luật đã biết, vì phần lớn là luật khác sửa kèm), (3) file trong `data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat`
+chưa khai báo, (4) bộ luật chưa được tra lược đồ văn bản trong 30 ngày. Lưới (4) là lưới duy nhất cho văn bản ban hành sau
+VBHN mới nhất và cho BLDS: tra lược đồ trên vbpl.vn / Công báo rồi ghi ngày tra vào `lawdata/kiem_tra_du.yaml`
+(mục `tra_cuu`); file đã xem và kết luận không cần khai báo thì ghi vào mục `da_xem`. Trang **Tổng quan** hiện cảnh báo khi
+còn mục chưa xử lý.
+
 ## Bước 9. Nghị quyết HĐTP (pipeline C)
 
 ```powershell
@@ -188,6 +207,15 @@ so bản Điều luật trước/sau lần sửa và bấm *Đã rà soát* ở 
 
 ```powershell
 .venv\Scripts\python.exe -m lawdata.amendments.ra_soat_huong_dan
+```
+
+**Chấm liên kết hướng dẫn → Điều luật.** VBHN không chấm được phần này. Liên kết có hai nguồn: Điều hướng dẫn *tự nêu*
+Điều luật, hoặc *lấy theo phạm vi* cả nghị quyết khi Điều đó không nêu Điều luật nào (C04). Trang **Chấm liên kết HD** đưa
+ra một mẫu cố định 30 liên kết mỗi nguồn; đọc hai bên rồi bấm Đúng/Sai (ghi vào `lawdata/benchmark/lien_ket_da_xem.yaml`).
+Độ chính xác từng nguồn kèm khoảng tin cậy 95%:
+
+```powershell
+.venv\Scripts\python.exe -m lawdata.benchmark.lien_ket
 ```
 
 ## Bước 10. Job hằng ngày
@@ -240,6 +268,15 @@ Lần chạy thử của tôi (tự duyệt hết, chỉ trên DB thử) tái t�
 .venv\Scripts\python.exe -m lawdata.chay_thu
 ```
 
+**Đã nạp DB chính bằng `chay_thu --db chinh`?** Khi đó mọi đề xuất do máy tự duyệt (người duyệt `chay_thu`), nên
+nguyên tắc "mọi thay đổi qua người duyệt" chưa thành sự thật. Trang **Xác nhận tự duyệt** liệt kê từng quyết định đó; mở
+đề xuất để xem bản cũ/mới cạnh nhau rồi bấm *Xác nhận* hoặc *Không đồng ý* (kèm lý do). Không đồng ý thì dữ liệu chưa đổi
+ngay: quyết định ngược lại được lưu và áp ở lần dựng lại kho kế tiếp. Dòng lệnh:
+
+```powershell
+.venv\Scripts\python.exe -m lawdata.amendments.xac_nhan ds
+```
+
 Sau khi bạn tự làm xong trên DB chính, số dòng từng bảng và hash phiên bản phải trùng với DB thử (trừ cột `nguoi_duyet`, `ngay_duyet`). Kiểm tra nhanh:
 
 ```powershell
@@ -250,10 +287,67 @@ Sau khi bạn tự làm xong trên DB chính, số dòng từng bảng và hash 
 .venv\Scripts\python.exe -m lawdata.quan_tri --db thu trang_thai
 ```
 
+## Thí nghiệm truy xuất (tầng 2, thư mục `retrieval/`)
+
+Đo xem mỗi cách tìm (BM25, embedding của nhà cung cấp, kết hợp, sau này thêm model local và reranker) tìm đúng Điều luật đến đâu.
+
+### Định dạng bộ đánh giá
+
+Tệp `.jsonl` (mỗi dòng một câu) hoặc `.csv` UTF-8 (lưu từ Excel bằng "CSV UTF-8"). Mẫu: `eval/bo_mau.jsonl`.
+
+| Trường | Bắt buộc | Nội dung |
+|---|---|---|
+| `id` | có | Mã câu hỏi, không trùng |
+| `cau_hoi` | có | Nguyên văn câu hỏi |
+| `nhan` | có | Các Điều đúng. Mỗi nhãn dạng `BLDS Điều 623 khoản 1` (khoản, điểm có thể bỏ; nhiều khoản: `khoản 1,3`). Tên bộ luật: `BLHS`, `BLTTHS`, `BLDS`, `BLTTDS`. JSONL: một danh sách; CSV: ngăn bằng dấu `;` |
+| `ngay` | bộ thời điểm: có | Ngày cần áp luật, `YYYY-MM-DD` hoặc `dd/mm/yyyy`. Bộ vàng nên ghi ngày trả lời. Bỏ trống = luật hiện hành |
+| `loai` | không | `noi_dung` (mặc định) hoặc `thoi_diem` |
+| `bo` | không | `vang` (mặc định) hoặc `tong_hop` |
+| `tra_loi` | không | Câu trả lời của chuyên gia (giữ cho tầng 2 chấm câu trả lời) |
+| `nguon` | không | Nguồn câu hỏi |
+| `ngoai_kho` | không | Văn bản được trích nhưng ngoài 4 bộ luật (ví dụ nghị định), chỉ để thống kê |
+
+Ví dụ CSV:
+
+```
+id,cau_hoi,nhan,ngay,loai,tra_loi,nguon
+v001,"Ông bà mất không để lại di chúc...","BLDS Điều 623; BLDS Điều 236; BLDS Điều 651",2025-10-15,noi_dung,"Câu hỏi của độc giả...",Báo X
+```
+
+Khi chạy, mỗi nhãn được gắn với phiên bản Điều có hiệu lực tại `ngay`. Câu nào sai dạng, nhãn không có trong kho
+hoặc Điều không có hiệu lực tại ngày đó thì bị loại và ghi lý do vào `loi.txt`; hệ thống không tự đoán thay.
+
+### Bộ vàng
+
+File thô (agent trích từ hỏi–đáp thật) giữ nguyên ở `data_raw/05_Hoi_dap/HoiDap_PhapLuat_TongHop.csv`. Làm sạch ra
+`eval/bo_vang.csv` bằng:
+
+```powershell
+.venv\Scripts\python.exe -m retrieval.lam_sach_bo_vang --db thu
+```
+
+Các quy tắc (sửa nhãn đã kiểm tay, bỏ đề mục, bỏ câu trùng, bỏ câu quá 10 Điều, bỏ câu không khớp kho) nằm ở đầu
+`retrieval/lam_sach_bo_vang.py`; lệnh in ra từng câu bị sửa hoặc bỏ kèm lý do.
+
+### Chạy
+
+```powershell
+.venv\Scripts\python.exe -m retrieval.thi_nghiem --bo eval/bo_mau.jsonl --db thu
+```
+
+Danh sách hệ thống ở `retrieval/cau_hinh.yaml`. Embedding cần khóa API đặt trong biến môi trường
+(`OPENAI_API_KEY`, `GEMINI_API_KEY`, `COHERE_API_KEY`); thiếu khóa thì hệ thống đó bị bỏ qua. Vector được lưu đệm ở
+`eval/cache/`, chạy lại không tốn tiền. Kết quả ở `eval/ket_qua/<bộ>_<thời điểm>/`: `tong_hop.md` (bảng theo bộ, loại
+câu hỏi, bộ luật, kèm kiểm định so với hệ thống mốc), `chi_tiet.jsonl` (từng câu: nhãn, 10 Điều trả về, điểm).
+
+Chỉ số (giải thích trong `retrieval/chi_so.py`): hit@k, recall@k, mrr@k, ndcg@k. Bộ thời điểm có thêm cột `PB …`:
+phải đúng cả phiên bản Điều có hiệu lực tại ngày hỏi. Hệ thống `bm25_khong_loc` bỏ lọc thời gian để đo phần đóng góp
+của việc lọc.
+
 ## Kiểm thử đơn vị
 
 ```powershell
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-61 ca: T1–T12 của đặc tả + các mẫu mở rộng + áp lệnh (mỗi loại lệnh một ca đúng và ca lỗi) + cây Điều ổn định trên toàn bộ 4 bộ luật + 5 bài kiểm soát lỗi + benchmark toàn bộ 15 VBHN trên DB thử (cần chạy `lawdata.chay_thu` trước; mất vài phút).
+99 ca: T1–T12 của đặc tả + các mẫu mở rộng + áp lệnh (mỗi loại lệnh một ca đúng và ca lỗi) + cây Điều ổn định trên toàn bộ 4 bộ luật + 5 bài kiểm soát lỗi + benchmark toàn bộ 15 VBHN trên DB thử (cần chạy `lawdata.chay_thu` trước; mất vài phút) + khung thí nghiệm truy xuất (`tests/test_truy_xuat.py`) + chỉ số benchmark độc lập, xác nhận tự duyệt, độ đầy đủ, chấm liên kết hướng dẫn.

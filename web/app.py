@@ -135,7 +135,7 @@ def tong_quan(request: Request):
     from lawdata.amendments.thu_tu import danh_sach
     so_dong = quan_tri.dem_dong()
     chua_tao = any(v < 0 for v in so_dong.values())
-    bo_luat, vb, nq = {}, {}, {}
+    bo_luat, vb, nq, tk_xn, day_du = {}, {}, {}, None, None
     if not chua_tao:
         with db.ket_noi() as conn:
             bo_luat = {r["so_hieu"]: r for r in conn.execute(
@@ -151,11 +151,16 @@ def tong_quan(request: Request):
                 "SELECT n.so_hieu, n.trang_thai_xu_ly,"
                 " (SELECT count(*) FROM de_xuat x WHERE x.so_hieu_nguon=n.so_hieu AND x.trang_thai='cho_duyet') AS n_cho"
                 " FROM nghi_quyet_hdtp n").fetchall()}
+            from lawdata.amendments import xac_nhan as XN
+            from lawdata.benchmark import do_day_du as DD
+            tk_xn = XN.thong_ke(conn)
+            day_du = {"vbhn": DD.tu_vbhn(conn, DD._da_khai_bao()), "data_raw": DD.tu_data_raw(),
+                      "so_tra": DD.tu_so_tra(DD.hom_nay())}
     return tpl.TemplateResponse(request, "tong_quan.html", {
         "so_dong": so_dong, "chua_tao": chua_tao, "cfg_bo_luat": config.doc_nguon()["bo_luat"],
         "bo_luat": bo_luat, "ds_vb": danh_sach(), "ds_nq_sua": danh_sach("nghi_quyet_hdtp_sua_doi"), "vb": vb, "nq": nq,
         "cfg_nq": config.doc_nguon()["nghi_quyet_hdtp"], "cfg_vbhn": config.doc_nguon()["van_ban_hop_nhat"],
-        "nguoi": _nguoi(request)})
+        "nguoi": _nguoi(request), "tk_xn": tk_xn, "day_du": day_du})
 
 
 @app.post("/chay", response_class=HTMLResponse)
@@ -274,6 +279,92 @@ def tu_choi_de_xuat(id: int, ly_do: str = Form(...), tiep: str = Form("")):
     return _ve(id, tb, bool(tiep), ke)
 
 
+# ---------------- xác nhận quyết định máy tự đưa ra (chay_thu) ----------------
+@app.get("/xac-nhan", response_class=HTMLResponse)
+def trang_xac_nhan(request: Request, nguon: str = "", thong_bao: str = ""):
+    from lawdata.amendments import xac_nhan as XN
+    with db.ket_noi() as conn:
+        tk = XN.thong_ke(conn)
+        ds = XN.ds_de_xuat(conn, nguon)[:500]
+        nhap_tay = XN.ds_nhap_tay(conn)
+        nguon_ds = conn.execute("SELECT so_hieu_nguon, count(*) n FROM de_xuat WHERE trang_thai IN ('da_duyet','tu_choi')"
+                                " AND nguoi_duyet = ANY(%s) GROUP BY 1 ORDER BY 1", (list(XN.NGUOI_TU_DONG),)).fetchall()
+    return tpl.TemplateResponse(request, "xac_nhan.html", {"tk": tk, "ds": ds, "nhap_tay": nhap_tay, "nguon": nguon,
+                                                            "nguon_ds": nguon_ds, "thong_bao": thong_bao})
+
+
+@app.post("/xac-nhan")
+async def xac_nhan_hang_loat(request: Request):
+    from lawdata.amendments import xac_nhan as XN
+    form = await request.form()
+    ids = [int(x) for x in form.getlist("id")]
+    cds = [int(x) for x in form.getlist("chi_dan")]
+    ok, loi = 0, []
+    with db.ket_noi() as conn:
+        for i in ids:
+            try:
+                XN.xac_nhan(conn, i, NGUOI_DUYET); ok += 1
+            except XN.LoiXacNhan as e:
+                loi.append(f"#{i}: {e}")
+        for i in cds:
+            try:
+                XN.xac_nhan_nhap_tay(conn, i, NGUOI_DUYET); ok += 1
+            except XN.LoiXacNhan as e:
+                loi.append(f"chỉ dẫn #{i}: {e}")
+    tb = f"Đã xác nhận {ok} mục." + (f" LỖI {len(loi)}: " + "; ".join(loi[:5]) if loi else "")
+    return RedirectResponse(f"/xac-nhan?nguon={quote(form.get('nguon', ''))}&thong_bao={quote(tb)}", status_code=303)
+
+
+@app.post("/de-xuat/{id}/xac-nhan")
+def xac_nhan_mot(id: int, ly_do: str = Form(""), khong_dong_y: str = Form("")):
+    from lawdata.amendments import xac_nhan as XN
+    with db.ket_noi() as conn:
+        try:
+            if khong_dong_y:
+                XN.khong_dong_y(conn, id, NGUOI_DUYET, ly_do)
+                tb = f"Đã lưu ý kiến không đồng ý với #{id}. Dựng lại kho (trang Tổng quan) để áp quyết định mới."
+            else:
+                XN.xac_nhan(conn, id, NGUOI_DUYET)
+                tb = f"Đã xác nhận #{id}."
+        except XN.LoiXacNhan as e:
+            tb = f"LỖI: {e}"
+        ke = conn.execute("SELECT x.id FROM de_xuat x JOIN de_xuat y ON y.id=%s WHERE x.nguoi_duyet = ANY(%s)"
+                          " AND x.trang_thai IN ('da_duyet','tu_choi') AND x.so_hieu_nguon=y.so_hieu_nguon AND x.id<>y.id"
+                          " ORDER BY x.valid_from, x.id LIMIT 1", (id, list(XN.NGUOI_TU_DONG))).fetchone()
+    return _ve(id, tb, True, ke)
+
+
+# ---------------- chấm liên kết hướng dẫn -> Điều luật ----------------
+@app.get("/lien-ket", response_class=HTMLResponse)
+def trang_lien_ket(request: Request, thong_bao: str = ""):
+    from lawdata.benchmark import lien_ket as LK
+    from lawdata.query import truy_van as TV
+    da_xem = LK.doc_da_xem()
+    with db.ket_noi() as conn:
+        kq = LK.cham(conn)
+        ds = LK.mau(LK.tat_ca_lien_ket(conn))
+        noi_dung_hd = {}
+        for x in ds:
+            h, t = x["huong_dan"], x["dich"]
+            if h["hash"] not in noi_dung_hd:
+                noi_dung_hd[h["hash"]] = conn.execute("SELECT noi_dung FROM huong_dan WHERE hash=%s", (h["hash"],)).fetchone()["noi_dung"]
+            # bản Điều luật tại ngày hướng dẫn có hiệu lực; chưa có (C03) thì bản hiện hành
+            d = TV.lay_dieu(conn, t["so_hieu"], str(t["so_dieu"]), h["valid_from"])                 or TV.lay_dieu(conn, t["so_hieu"], str(t["so_dieu"]))
+            x["dieu_luat"] = d
+            x["noi_dung_hd"] = noi_dung_hd[h["hash"]]
+            x["mo_ta"] = LK.mo_ta_dich(t)
+            x["kl"] = da_xem.get(x["khoa"])
+    return tpl.TemplateResponse(request, "lien_ket.html", {"kq": kq, "ds": ds, "thong_bao": thong_bao})
+
+
+@app.post("/lien-ket")
+def ghi_lien_ket(khoa: str = Form(...), ket_luan: str = Form(""), ghi_chu: str = Form("")):
+    from lawdata.benchmark import lien_ket as LK
+    LK.ghi_ket_luan(khoa, ket_luan, NGUOI_DUYET, ghi_chu)
+    tb = "Đã lưu." if ket_luan else "Đã xóa kết luận."
+    return RedirectResponse(f"/lien-ket?thong_bao={quote(tb)}#k-{quote(khoa, safe='')}", status_code=303)
+
+
 @app.get("/ra-soat-huong-dan", response_class=HTMLResponse)
 def ra_soat_huong_dan(request: Request, thong_bao: str = ""):
     """Hướng dẫn / án lệ có Điều luật được trỏ tới đã bị sửa sau khi chúng ra đời: xem bản Điều luật trước và
@@ -336,7 +427,7 @@ def form_nhap_tay(request: Request, id: int, loi: str = ""):
 
 
 @app.post("/chi-dan/{id}/nhap-tay")
-def luu_nhap_tay(id: int, nguoi: str = Form(...), loai_lenh: str = Form(...), dich: str = Form(...),
+def luu_nhap_tay(id: int, loai_lenh: str = Form(...), dich: str = Form(...),
                  cum_tu_cu: str = Form(""), cum_tu_moi: str = Form(""), ngu_canh_vi_tri: str = Form(""),
                  ngu_canh_cum_tu: str = Form(""), neo: str = Form(""), noi_dung: str = Form("")):
     try:
@@ -353,13 +444,11 @@ def luu_nhap_tay(id: int, nguoi: str = Form(...), loai_lenh: str = Form(...), di
         if loai_lenh == "bo_sung":
             lenh["neo"] = VT.phan_tich(neo)[0] if neo.strip() else {"cuoi_cua": {}}
         with db.ket_noi() as conn:
-            tk = D.nhap_tay(conn, id, [lenh], nguoi)
+            tk = D.nhap_tay(conn, id, [lenh], NGUOI_DUYET)
             nguon = conn.execute("SELECT so_hieu_nguon FROM chi_dan WHERE id=%s", (id,)).fetchone()["so_hieu_nguon"]
     except (D.LoiDuyet, VT.LoiViTri, ValueError) as e:
         return RedirectResponse(f"/chi-dan/{id}/nhap-tay?loi={e}", status_code=303)
-    r = RedirectResponse(f"/chi-dan?nguon={nguon}&thong_bao=Đã lưu lệnh nhập tay; sinh đề xuất: {tk}", status_code=303)
-    r.set_cookie("nguoi_duyet", nguoi, max_age=3600 * 24 * 30)
-    return r
+    return RedirectResponse(f"/chi-dan?nguon={nguon}&thong_bao=Đã lưu lệnh nhập tay; sinh đề xuất: {tk}", status_code=303)
 
 
 @app.post("/chi-dan/{id}/tu-choi")

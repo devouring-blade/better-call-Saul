@@ -61,6 +61,8 @@ def tong_hop(conn) -> list[dict]:
             "ngay_ky": r.get("ngay_ky"), "gop": [x["so_hieu"] for x in (r.get("ds_hop_nhat") or [])],
             "ngay_doi_chieu": r.get("ngay_doi_chieu"), "da_chay": bool(hang), "tong": len(hang), **dem,
             "khop_noi_dung": sum(dem.values()), "khac": khac,
+            "nho_sua_vbhn": [h["so_dieu"] for h in hang if h.get("nho_sua_theo_vbhn")],
+            "khop_doc_lap": sum(dem.values()) - sum(1 for h in hang if h.get("nho_sua_theo_vbhn")),
             "chua_xem": [h["so_dieu"] for h in hang if h["ket_qua"] in LECH and (v["bo_luat"], h["so_dieu"]) not in da_xem],
         })
     return out

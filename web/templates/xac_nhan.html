@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block body %}
+{% if thong_bao %}<div class="thong-bao {{ 'loi' if 'LỖI' in thong_bao }}">{{ thong_bao }}</div>{% endif %}
+<h1>Xác nhận quyết định tự duyệt</h1>
+<p class="mo">Khi nạp sẵn bằng <code>python -m lawdata.chay_thu</code>, máy tự duyệt mọi đề xuất (người duyệt ghi là
+<code>chay_thu</code>) và chép lệnh nhập tay từ <code>examples/nhap_tay</code>. Nguyên tắc "mọi thay đổi qua người duyệt"
+chỉ thành sự thật khi một người xem lại từng quyết định đó. Mở từng đề xuất để xem bản cũ và bản mới cạnh nhau, rồi bấm
+<b>Xác nhận</b> hoặc <b>Không đồng ý</b>. Không đồng ý thì dữ liệu chưa đổi ngay: quyết định mới được lưu và áp ở lần
+<b>Dựng lại kho</b> kế tiếp. Kết quả xác nhận được giữ nguyên khi dựng lại kho.</p>
+
+<div class="luoi">
+  <div class="so"><b>{{ tk.de_xuat_may }}</b><span>đề xuất máy tự quyết, chưa xác nhận</span></div>
+  <div class="so"><b>{{ tk.de_xuat_nguoi }}</b><span>đề xuất đã có người duyệt / xác nhận</span></div>
+  <div class="so"><b>{{ tk.nhap_tay_may }}</b><span>lệnh nhập tay máy chép, chưa xác nhận</span></div>
+  <div class="so"><b>{{ tk.khong_dong_y }}</b><span>không đồng ý, chờ dựng lại kho</span></div>
+</div>
+
+<p>Lọc theo văn bản:
+  <a href="/xac-nhan" class="{{ 'nhan xanh' if not nguon }}">tất cả</a>
+  {% for n in nguon_ds %}· <a href="/xac-nhan?nguon={{ n.so_hieu_nguon | qs }}" class="{{ 'nhan xanh' if n.so_hieu_nguon == nguon }}">{{ n.so_hieu_nguon }} ({{ n.n }})</a> {% endfor %}</p>
+
+<form method="post" action="/xac-nhan">
+  <input type="hidden" name="nguon" value="{{ nguon }}">
+  {% if nhap_tay %}
+  <h2>Lệnh nhập tay chép từ examples/nhap_tay</h2>
+  <table>
+    <tr><th></th><th>Chỉ dẫn</th><th>Câu dẫn</th><th>Lệnh</th></tr>
+    {% for cd in nhap_tay %}
+    <tr><td><input type="checkbox" name="chi_dan" value="{{ cd.id }}"></td>
+      <td><a href="/chi-dan?nguon={{ cd.so_hieu_nguon | qs }}">#{{ cd.id }}</a> {{ cd.so_hieu_nguon }} {{ cd.vi_tri }}</td>
+      <td class="mo">{{ cd.cau_dan[:200] }}</td>
+      <td><code>{{ cd.lenh[0].loai_lenh }}</code> {% for d in cd.lenh[0].dich %}{{ d }} {% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h2>Đề xuất {% if nguon %}của {{ nguon }}{% endif %} ({{ ds | length }}{% if ds | length == 500 %}, hiện 500 đầu{% endif %})</h2>
+  {% if not ds %}<div class="the">Không còn đề xuất nào máy tự quyết mà chưa có người xác nhận.</div>{% else %}
+  <div class="the" style="position:sticky;top:0;z-index:5">
+    <label><input type="checkbox" onclick="document.querySelectorAll('input[name=id]').forEach(c => c.checked = this.checked)"> Chọn tất cả</label>
+    <button class="xanh">✔ Xác nhận các mục đã chọn</button>
+    <span class="mo">&nbsp;Người xác nhận: <b>{{ nguoi_duyet }}</b>. Chỉ chọn những mục bạn đã mở ra xem.</span>
+  </div>
+  <table>
+    <tr><th></th><th>#</th><th>Văn bản</th><th>Điều</th><th>Hành động</th><th>Hiệu lực từ</th><th>Máy đã</th><th>Cảnh báo</th></tr>
+    {% for dx in ds %}
+    <tr><td><input type="checkbox" name="id" value="{{ dx.id }}"></td>
+      <td><a href="/de-xuat/{{ dx.id }}">#{{ dx.id }}</a></td><td>{{ dx.so_hieu_nguon }}</td>
+      <td>Điều {{ dx.so_dieu }} <span class="mo">{{ dx.so_hieu }}</span></td><td>{{ dx.hanh_dong }}</td>
+      <td>{{ dx.valid_from.strftime('%d/%m/%Y') }}</td>
+      <td><span class="nhan {{ 'xanh' if dx.trang_thai == 'da_duyet' else 'do' }}">{{ 'duyệt' if dx.trang_thai == 'da_duyet' else 'từ chối' }}</span></td>
+      <td>{% for c in dx.canh_bao %}<span class="nhan vang">{{ c.ma if c.ma is defined else c }}</span> {% endfor %}{% if dx.co_nhap_tay %}<span class="nhan vang">nhập tay</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</form>
+{% endblock %}

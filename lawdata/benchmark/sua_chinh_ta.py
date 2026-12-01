@@ -77,6 +77,14 @@ def danh_sach() -> list[tuple]:
     return ds
 
 
+def sua_chi_theo_vbhn() -> list[dict]:
+    """Các chỗ sửa bộ luật / luật sửa đổi có căn cứ duy nhất là VBHN (chi_theo_vbhn: true trong da_sua_chinh_ta.yaml)."""
+    with open(Path(__file__).resolve().parent / "da_sua_chinh_ta.yaml", encoding="utf-8") as f:
+        return [{"so_hieu": x["so_hieu"], "dieu": str(x["dieu"]) if x.get("dieu") else None, "sai": x["sai"],
+                 "dung": x["dung"], "so_lan": x.get("so_lan", 1)}
+                for x in yaml.safe_load(f) or [] if x.get("chi_theo_vbhn")]
+
+
 def _loai_file(f: str) -> str:
     return "Văn bản hợp nhất" if "04_van_ban_hop_nhat" in f else ("Luật sửa đổi" if "02_Van_ban_tac_dong" in f else "Bộ luật gốc")
 

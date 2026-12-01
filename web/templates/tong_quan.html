@@ -11,6 +11,27 @@
 <div class="luoi">
   {% for b, n in so_dong.items() %}<div class="so"><b>{{ n }}</b><span>{{ b }}</span></div>{% endfor %}
 </div>
+{% if tk_xn and (tk_xn.de_xuat_may or tk_xn.nhap_tay_may or tk_xn.khong_dong_y) %}
+<div class="thong-bao" style="background:var(--vang-nhat);color:var(--vang)">
+  ⚠ <b>{{ tk_xn.de_xuat_may }}</b> đề xuất và <b>{{ tk_xn.nhap_tay_may }}</b> lệnh nhập tay do máy tự quyết (chay_thu), chưa có người
+  xác nhận — <a href="/xac-nhan">xác nhận</a>.
+  {% if tk_xn.khong_dong_y %}<b>{{ tk_xn.khong_dong_y }}</b> mục không đồng ý đang chờ <b>Dựng lại kho</b>.{% endif %}
+</div>
+{% endif %}
+{% if day_du and (day_du.vbhn or day_du.data_raw or day_du.so_tra) %}
+<details class="thong-bao" style="background:var(--vang-nhat);color:var(--vang)">
+  <summary>⚠ <b>Độ đầy đủ văn bản:</b>
+    {% if day_du.vbhn %}{{ day_du.vbhn | length }} luật VBHN đã gộp nhưng chưa khai báo ·{% endif %}
+    {{ day_du.so_tra | length }} bộ luật chưa tra / quá hạn tra lược đồ văn bản ·
+    {{ day_du.data_raw | length }} file văn bản tác động chưa khai báo hoặc chưa ghi kết luận.
+    Chi tiết: <code>python -m lawdata.benchmark.do_day_du</code></summary>
+  <ul>
+    {% for x in day_du.vbhn %}<li>{{ x.so_hieu }} (bộ luật {{ x.bo_luat }}, theo {{ x.nguon }})</li>{% endfor %}
+    {% for x in day_du.so_tra %}<li>{{ x.ten }}: {{ x.van_de }} — ghi vào <code>lawdata/kiem_tra_du.yaml</code></li>{% endfor %}
+    {% for f in day_du.data_raw %}<li class="mo">{{ f }}</li>{% endfor %}
+  </ul>
+</details>
+{% endif %}
 
 <h2>Bước 1 · Nạp 4 bộ luật gốc (pipeline A)</h2>
 <table>

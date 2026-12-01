@@ -23,7 +23,9 @@ dấu câu cuối dòng) + cùng bị bãi bỏ.</p>
 <h2>{{ hang[0].ten_bo_luat }} {{ bl }}</h2>
 <table>
   <tr><th>Văn bản hợp nhất</th><th>Đã gộp</th><th>Tổng Điều</th><th>Khớp nguyên văn</th><th>Chỉ khác cách viết</th>
-      <th>Cùng bãi bỏ</th><th>Khớp nội dung</th><th>Điều chưa khớp</th><th></th></tr>
+      <th>Cùng bãi bỏ</th><th>Khớp nội dung</th>
+      <th title="Hoàn lại các chỗ sửa bộ luật/luật sửa đổi mà căn cứ duy nhất là VBHN (chi_theo_vbhn trong da_sua_chinh_ta.yaml) rồi so lại">Khớp không nhờ sửa theo VBHN</th>
+      <th>Điều chưa khớp</th><th></th></tr>
   {% for v in hang %}
   <tr {% if v.so_hieu == vbhn %}style="background:var(--nhan-nhat)"{% endif %}>
     <td><a href="/benchmark?vbhn={{ v.so_hieu | qs }}"><b>{{ v.so_hieu }}</b></a>
@@ -32,9 +34,11 @@ dấu câu cuối dòng) + cùng bị bãi bỏ.</p>
     {% if v.da_chay %}
     <td>{{ v.tong }}</td><td>{{ v.khop }}</td><td>{{ v.khop_bien_tap }}</td><td>{{ v.khop_bai_bo }}</td>
     <td><span class="nhan {{ 'xanh' if v.khop_noi_dung == v.tong else 'vang' }}">{{ v.khop_noi_dung }}/{{ v.tong }} = {{ '%.2f' | format(100 * v.khop_noi_dung / v.tong) }}%</span></td>
+    <td>{{ v.khop_doc_lap }}/{{ v.tong }} = {{ '%.2f' | format(100 * v.khop_doc_lap / v.tong) }}%
+      {% if v.nho_sua_vbhn %}<div class="mo">nhờ sửa: Điều {{ v.nho_sua_vbhn | join(', ') }}</div>{% endif %}</td>
     <td>{% for d in v.khac %}<a href="/benchmark?vbhn={{ v.so_hieu | qs }}#d-{{ d }}">Điều {{ d }}</a>{% if d in v.chua_xem %} <span class="nhan do">chưa xem</span>{% endif %}{{ ', ' if not loop.last }}{% else %}—{% endfor %}</td>
     {% else %}
-    <td colspan="6" class="mo">Chưa đối chiếu trên DB này.</td>
+    <td colspan="7" class="mo">Chưa đối chiếu trên DB này.</td>
     {% endif %}
     <td><form class="dong" method="post" action="/benchmark/doi-chieu"><input type="hidden" name="so_hieu" value="{{ v.so_hieu }}"><button class="chinh">Đối chiếu</button></form></td>
   </tr>

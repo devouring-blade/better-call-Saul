@@ -33,6 +33,19 @@
   </form>
   <span class="mo">&nbsp; Người duyệt: <b>{{ nguoi_duyet }}</b> · Sau khi bấm sẽ tự sang đề xuất kế tiếp.</span>
 </div>
+{% elif dx.trang_thai in ('da_duyet', 'tu_choi') and dx.nguoi_duyet == 'chay_thu' %}
+<div class="the" style="border-color:var(--vang)">
+  <p><b>Máy đã tự {{ 'duyệt' if dx.trang_thai == 'da_duyet' else 'từ chối' }} đề xuất này</b> (chay_thu), chưa có người xác nhận.
+    <a href="/xac-nhan?nguon={{ dx.so_hieu_nguon | qs }}">Danh sách cần xác nhận</a></p>
+  <form method="post" action="/de-xuat/{{ dx.id }}/xac-nhan" class="dong">
+    <button class="xanh">✔ Xác nhận</button>
+  </form>
+  <form method="post" action="/de-xuat/{{ dx.id }}/xac-nhan" class="dong" onsubmit="const l = prompt('Vì sao không đồng ý? (bắt buộc)'); if (!l || !l.trim()) return false; this.ly_do.value = l.trim(); return true;">
+    <input type="hidden" name="ly_do" value=""><input type="hidden" name="khong_dong_y" value="1">
+    <button class="do">✖ Không đồng ý</button>
+  </form>
+  <span class="mo">&nbsp; Người xác nhận: <b>{{ nguoi_duyet }}</b> · Sau khi bấm sẽ sang đề xuất kế tiếp của cùng văn bản.</span>
+</div>
 {% endif %}
 
 <h2>Căn cứ (trích đoạn nguyên văn từng lệnh)</h2>

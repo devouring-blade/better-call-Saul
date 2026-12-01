@@ -48,6 +48,9 @@ Lệnh trên reset DB thử rồi chạy toàn chuỗi: nạp 4 bộ luật → 
 | Duyệt (B9–B10) | `python -m lawdata.amendments.duyet ds / xem --id N / duyet --id N --nguoi X / tu_choi ... / chi_dan ... / nhap_tay ... / tu_choi_chi_dan ...` |
 | C. Nghị quyết HĐTP | `python -m lawdata.ingest.nap_hdtp --so-hieu 02/2018/NQ-HĐTP [--xem-truoc]` |
 | E. Đối chiếu VBHN (benchmark) | `python -m lawdata.benchmark.doi_chieu_vbhn --so-hieu 135/VBHN-VPQH` · `--tat-ca`; xem: `python -m lawdata.benchmark.ra_soat [--chua]` hoặc trang `/benchmark` |
+| Xác nhận quyết định tự duyệt (chay_thu) | `python -m lawdata.amendments.xac_nhan ds / xac_nhan --id N / khong_dong_y --id N --ly-do ...` hoặc trang `/xac-nhan` |
+| Kiểm tra độ đầy đủ văn bản | `python -m lawdata.benchmark.do_day_du` (sổ tra tay: `lawdata/kiem_tra_du.yaml`) |
+| Chấm liên kết hướng dẫn → Điều | `python -m lawdata.benchmark.lien_ket [--mau]` hoặc trang `/lien-ket` |
 | Dựng lại kho, giữ kết quả đã duyệt | `python -m lawdata.dung_lai --dong-y` · sau khi duyệt đề xuất mới: `--tiep` (hoặc trang Tổng quan) |
 | Sửa lỗi gõ trong file nguồn | `python -m lawdata.benchmark.sua_chinh_ta [--ghi \| --xem]` (sổ ghi: `lawdata/benchmark/da_sua_chinh_ta.yaml`) |
 | Truy vấn chuẩn | `python -m lawdata.query.truy_van lay_dieu / lich_su / huong_dan / thay_doi_boi / sap_thay_doi` |
@@ -70,6 +73,8 @@ Lệnh trên reset DB thử rồi chạy toàn chuỗi: nạp 4 bộ luật → 
 | `lawdata/amendments/` | Pipeline B: luật sửa đổi, đề xuất, duyệt |
 | `lawdata/benchmark/` | Pipeline E: đối chiếu VBHN, sổ kết luận, sửa lỗi gõ file nguồn |
 | `lawdata/query/` | Truy vấn chuẩn cho tầng 2, job hằng ngày |
+| `retrieval/` | Tầng 2: thí nghiệm truy xuất (BM25, embedding, kết hợp, chấm điểm) |
+| `eval/` | Bộ đánh giá; kết quả và vector đệm (không đưa lên git) |
 | `web/` | Giao diện web |
 | `tests/` | Kiểm thử |
 | `examples/` | Lệnh nhập tay mẫu, câu truy vấn mẫu |
