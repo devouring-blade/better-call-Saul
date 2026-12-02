@@ -24,7 +24,7 @@ from collections import Counter
 from lawdata.nen import config, db
 from lawdata.duyet.duyet import LoiDuyet, duyet, nhap_tay, tu_choi, tu_choi_chi_dan
 from lawdata.duyet.luu_quyet_dinh import _ghi_luu, dau_vet, khoa_chi_dan, luu_ket_qua_duyet  # noqa: F401
-from lawdata.cong.thu_tu import danh_sach
+from lawdata.cong.chung import danh_sach
 from lawdata.cong.sua_doi import LoiPipelineB, ghi as ghi_sua_doi, phan_tich_van_ban
 from lawdata.kiem_chung.doi_chieu_vbhn import LoiVBHN, doi_chieu
 from lawdata.cong.bo_luat import chuan_bi, ghi as ghi_bo_luat

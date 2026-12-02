@@ -152,7 +152,7 @@ def _nguoi(request: Request | None = None) -> str:
 # ---------------- trang ----------------
 @app.get("/", response_class=HTMLResponse)
 def tong_quan(request: Request):
-    from lawdata.cong.thu_tu import danh_sach
+    from lawdata.cong.chung import danh_sach
     so_dong = quan_tri.dem_dong()
     chua_tao = any(v < 0 for v in so_dong.values())
     bo_luat, vb, nq, tk_xn, day_du = {}, {}, {}, None, None
@@ -187,18 +187,21 @@ def tong_quan(request: Request):
 def chay(request: Request, lenh: str = Form(...), so_hieu: str = Form(""), xem_truoc: str = Form(""),
          dong_y: str = Form("")):
     from lawdata import dung_lai
-    from lawdata.cong import bo_luat as nap_bo_luat, huong_dan as nap_hdtp
-    from lawdata.cong import sua_doi as xu_ly_sua_doi
+    from lawdata.cong import chung
     from lawdata.truy_van import job_trang_thai
-    tham = (["--so-hieu", so_hieu] if so_hieu else []) + (["--xem-truoc"] if xem_truoc else [])
+    # Nút nạp trên trang Tổng quan -> cổng nạp (lawdata/cong/chung.py), cùng hàm với lệnh python -m lawdata.cong
+    cong = {"nap_bo_luat": "bo_luat", "xu_ly_sua_doi": "sua_doi", "nap_hdtp": "huong_dan"}.get(lenh)
+    if cong == "sua_doi" and any(v["so_hieu"] == so_hieu for v in config.doc_nguon().get("nghi_quyet_hdtp_sua_doi") or []):
+        cong = "huong_dan"  # nghị quyết sửa nghị quyết đi qua cổng hướng dẫn
     if lenh == "tao_bang":
         out = _chay(quan_tri.main, "tao_bang")
-    elif lenh == "nap_bo_luat":
-        out = _chay(nap_bo_luat.main, *tham)
-    elif lenh == "xu_ly_sua_doi":
-        out = _chay(xu_ly_sua_doi.main, *tham)
-    elif lenh == "nap_hdtp":
-        out = _chay(nap_hdtp.main, *tham)
+    elif cong:
+        def _nap(_args):
+            try:
+                return chung.nap(cong, so_hieu, tat_ca=not so_hieu, xem_truoc=bool(xem_truoc))
+            except chung.LoiCong as e:
+                print(f"LỖI: {e}")
+        out = _chay(_nap)
     elif lenh == "job_trang_thai":
         out = _chay(job_trang_thai.main)
     elif lenh == "dung_lai":
