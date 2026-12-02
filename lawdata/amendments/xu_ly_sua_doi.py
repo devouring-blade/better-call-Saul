@@ -15,9 +15,9 @@ from collections import Counter
 from datetime import date
 from functools import lru_cache
 
-from lawdata import config, db
-from lawdata.parsing import vi_tri as VT
-from lawdata.parsing.doc_file import doc_dong
+from lawdata.nen import config, db
+from lawdata.doc import vi_tri as VT
+from lawdata.doc.doc_file import doc_dong
 from lawdata.amendments.cau_dan import KhongNhanDien, ngu_canh_tu_cau, phan_tich
 from lawdata.amendments.de_xuat import sinh_de_xuat
 from lawdata.amendments.hieu_luc import LoiNgayHieuLuc, doc_chuyen_tiep, doc_hieu_luc, doc_ngay_ban_hanh

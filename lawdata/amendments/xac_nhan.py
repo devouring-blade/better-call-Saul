@@ -19,7 +19,7 @@ import getpass
 import os
 import sys
 
-from lawdata import db
+from lawdata.nen import db
 from lawdata.dung_lai import _ghi_luu, dau_vet, khoa_chi_dan
 
 NGUOI_TU_DONG = ("chay_thu",)

@@ -25,11 +25,11 @@ from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from urllib.parse import quote
 
-from lawdata import config, db, quan_tri
+from lawdata.nen import config, db, quan_tri
 from lawdata.query import truy_van
-from lawdata.parsing import vi_tri as VT
+from lawdata.doc import vi_tri as VT
 from lawdata.amendments import duyet as D
-from lawdata.thoi_gian import hom_nay
+from lawdata.nen.thoi_gian import hom_nay
 
 GOC = Path(__file__).resolve().parent
 app = FastAPI(title="Hệ thống dữ liệu luật theo thời gian")
@@ -587,7 +587,7 @@ def du_lieu(request: Request, so_hieu: str = "100/2015/QH13", ngay: str = "", ti
                 " ORDER BY so_dieu, (valid_from <= %(n)s AND (valid_to IS NULL OR %(n)s < valid_to)) DESC,"
                 " valid_from DESC, valid_to DESC NULLS FIRST",
                 {"s": so_hieu, "n": ngay_d}).fetchall()
-            from lawdata.parsing.cay_dieu import khoa_so
+            from lawdata.doc.cay_dieu import khoa_so
             rows.sort(key=lambda r: khoa_so(r["so_dieu"]))
             hien = None
             m_so = _so_dieu_trong_tim(tim)
@@ -702,10 +702,10 @@ from functools import lru_cache
 @lru_cache(maxsize=8)
 def _phan_tich_file_bo_luat(so_hieu: str):
     """Đọc + tách một bộ luật từ file (giống hệt pipeline A), lưu đệm để trang Soi chạy nhanh."""
-    from lawdata.parsing.doc_file import _dong_docx
+    from lawdata.doc.doc_file import _dong_docx
     from lawdata.ingest.nap_bo_luat import cat_than
-    from lawdata.parsing.cay_dieu import phan_tich_van_ban
-    from lawdata.parsing.doc_file import doc_dong
+    from lawdata.doc.cay_dieu import phan_tich_van_ban
+    from lawdata.doc.doc_file import doc_dong
     cfg = config.tim("bo_luat", so_hieu)
     path = config.duong_dan(cfg["file"])
     tho = _dong_docx(path)                      # paragraph thô trong file Word, chưa chuẩn hóa
@@ -716,7 +716,7 @@ def _phan_tich_file_bo_luat(so_hieu: str):
 
 
 def _loai_dong(s: str, trong_dieu: bool, trong_khoan: bool) -> str:
-    from lawdata.parsing.cay_dieu import RE_CHUONG, RE_DIEM, RE_DIEU, RE_KHOAN, RE_MUC, RE_PHAN
+    from lawdata.doc.cay_dieu import RE_CHUONG, RE_DIEM, RE_DIEU, RE_KHOAN, RE_MUC, RE_PHAN
     if RE_PHAN.match(s):
         return "Phần"
     if RE_CHUONG.match(s):
@@ -735,8 +735,8 @@ def _loai_dong(s: str, trong_dieu: bool, trong_khoan: bool) -> str:
 @app.get("/soi", response_class=HTMLResponse)
 def soi(request: Request, so_hieu: str = "100/2015/QH13", dieu: str = "3"):
     """Hành trình của một Điều: file Word -> dòng -> nhận dạng -> cây -> noi_dung + hash -> dòng trong dieu_luat."""
-    from lawdata.parsing.cay_dieu import tuan_tu_hoa
-    from lawdata.parsing.chuan_hoa import chuan_hoa, tinh_hash
+    from lawdata.doc.cay_dieu import tuan_tu_hoa
+    from lawdata.doc.chuan_hoa import chuan_hoa, tinh_hash
     ctx = {"so_hieu": so_hieu, "dieu": dieu, "bo_luat": config.doc_nguon()["bo_luat"], "loi": "", "da_nap": set()}
     # Trang này soi dữ liệu ĐÃ NẠP: bộ luật chưa có trong DB thì không hiện kết quả.
     with db.ket_noi() as conn:
@@ -910,7 +910,7 @@ def dieu_luat(request: Request, so_hieu: str = "100/2015/QH13", dieu: str = "", 
             ctx.update({k: v for k, v in soi(request, so_hieu=so_hieu, dieu=dieu).context.items()
                         if k not in ("request", "bo_luat", "so_hieu", "dieu")})
             # phiên bản đang hiệu lực tại ngày chọn: nếu là bản sửa đổi thì vẽ thêm cây của nó
-            from lawdata.parsing.cay_dieu import phan_tich_dieu
+            from lawdata.doc.cay_dieu import phan_tich_dieu
             with db.ket_noi() as conn:
                 hien_pb = truy_van.lay_dieu(conn, so_hieu, dieu, date.fromisoformat(ctx["ngay"]))
             ctx["hien_pb"] = hien_pb

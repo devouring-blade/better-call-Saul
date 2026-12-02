@@ -7,7 +7,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from lawdata import config, db
+from lawdata.nen import config, db
 from lawdata.amendments.xu_ly_sua_doi import ngay_hieu_luc_som_nhat
 
 
@@ -35,7 +35,7 @@ def main(argv=None) -> int:
     db.ap_tham_so_db(a)
     with db.ket_noi() as conn:
         if not conn.execute("SELECT to_regclass('van_ban_sua_doi') AS t").fetchone()["t"]:
-            print(f"[{db.ten_db()}] Chưa có bảng. Chạy trước: python -m lawdata.quan_tri tao_bang")
+            print(f"[{db.ten_db()}] Chưa có bảng. Chạy trước: python -m lawdata.nen.quan_tri tao_bang")
             return 1
         tt = {r["so_hieu"]: r["trang_thai_xu_ly"] for r in conn.execute(
             "SELECT so_hieu, trang_thai_xu_ly FROM van_ban_sua_doi").fetchall()}

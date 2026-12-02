@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from lawdata.parsing.cay_dieu import RE_DIEU
+from lawdata.doc.cay_dieu import RE_DIEU
 
 DONG_TU = r"(?:Sửa đổi|Bổ sung|Bãi bỏ|Thay thế|Bỏ|Đính chính|Thay|Sửa)"
 RE_KHOAN_VB = re.compile(r"^(\d+)\.\s+(.+)$")

@@ -12,8 +12,8 @@ import argparse
 import sys
 from datetime import date
 
-from lawdata import db
-from lawdata.thoi_gian import hom_nay
+from lawdata.nen import db
+from lawdata.nen.thoi_gian import hom_nay
 
 
 def _ngay(ngay: date | None) -> date:

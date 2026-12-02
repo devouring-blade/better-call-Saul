@@ -21,10 +21,10 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from lawdata import config, db
-from lawdata.parsing.cay_dieu import RE_CHUONG, RE_PHAN, khoa_so, phan_tich_van_ban, tuan_tu_hoa
-from lawdata.parsing.chuan_hoa import bo_chu_thich, chuan_hoa_so_sanh, khoa_bien_tap
-from lawdata.parsing.doc_file import doc_dong
+from lawdata.nen import config, db
+from lawdata.doc.cay_dieu import RE_CHUONG, RE_PHAN, khoa_so, phan_tich_van_ban, tuan_tu_hoa
+from lawdata.doc.chuan_hoa import bo_chu_thich, chuan_hoa_so_sanh, khoa_bien_tap
+from lawdata.doc.doc_file import doc_dong
 
 NGAY = r"(?P<d>\d{1,2}) tháng (?P<m>\d{1,2}) năm (?P<y>\d{4})"
 # Tên luật có thể chứa dấu phẩy ("Luật Phòng, chống bạo lực gia đình số 13/2022/QH15") -> lấy cụm "số …/QH" đầu tiên.

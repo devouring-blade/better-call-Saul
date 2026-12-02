@@ -11,12 +11,12 @@ import re
 import sys
 from datetime import date
 
-from lawdata import config, db
-from lawdata.parsing.cay_dieu import (RE_CHUONG, RE_PHAN, DieuNguCanh, kiem_tra_thu_tu,
+from lawdata.nen import config, db
+from lawdata.doc.cay_dieu import (RE_CHUONG, RE_PHAN, DieuNguCanh, kiem_tra_thu_tu,
                        phan_tich_van_ban, tuan_tu_hoa)
-from lawdata.parsing.chuan_hoa import tinh_hash
-from lawdata.parsing.doc_file import doc_dong
-from lawdata.thoi_gian import hom_nay, trang_thai_tai
+from lawdata.doc.chuan_hoa import tinh_hash
+from lawdata.doc.doc_file import doc_dong
+from lawdata.nen.thoi_gian import hom_nay, trang_thai_tai
 
 RE_KET_THUC = re.compile(r"^(?:Bộ luật|Luật) này đã được Quốc hội|^CHỦ TỊCH QUỐC HỘI")
 

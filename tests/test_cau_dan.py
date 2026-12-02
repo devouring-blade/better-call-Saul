@@ -1,7 +1,7 @@
 """Kiểm thử ngữ pháp câu dẫn và cụm vị trí (đặc tả 9.2, ca T1-T12) + các mẫu mở rộng."""
 import pytest
 
-from lawdata.parsing import vi_tri as VT
+from lawdata.doc import vi_tri as VT
 from lawdata.amendments.cau_dan import KhongNhanDien, ngu_canh_tu_cau, phan_tich
 
 

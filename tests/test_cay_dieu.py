@@ -1,7 +1,7 @@
 """Kiểm thử cây Điều (đặc tả 9.2): nhận dạng dòng, tuần tự hóa ổn định trên toàn bộ 4 bộ luật gốc."""
 import pytest
 
-from lawdata.parsing.cay_dieu import (khoa_diem, khoa_so, phan_tich_dieu, phan_tich_van_ban, tuan_tu_hoa)
+from lawdata.doc.cay_dieu import (khoa_diem, khoa_so, phan_tich_dieu, phan_tich_van_ban, tuan_tu_hoa)
 from lawdata.ingest.nap_bo_luat import chuan_bi
 
 MAU = """Chương I

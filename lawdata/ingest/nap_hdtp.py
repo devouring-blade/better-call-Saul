@@ -14,10 +14,10 @@ import re
 import sys
 from datetime import date
 
-from lawdata import config, db
-from lawdata.parsing.cay_dieu import phan_tich_van_ban, tuan_tu_hoa
-from lawdata.parsing.doc_file import doc_dong
-from lawdata.parsing.tham_chieu import bat_tham_chieu
+from lawdata.nen import config, db
+from lawdata.doc.cay_dieu import phan_tich_van_ban, tuan_tu_hoa
+from lawdata.doc.doc_file import doc_dong
+from lawdata.doc.tham_chieu import bat_tham_chieu
 
 NGAY = r"(?P<d>\d{1,2}) tháng (?P<m>\d{1,2}) năm (?P<y>\d{4})"
 HL = re.compile(rf"(?:Nghị quyết này|và)\b.*?có hiệu lực (?:thi hành )?(?:kể )?từ ngày {NGAY}")

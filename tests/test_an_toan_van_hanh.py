@@ -5,7 +5,7 @@ from datetime import date
 import psycopg
 import pytest
 
-from lawdata import db, quan_tri, sao_luu
+from lawdata.nen import db, quan_tri, sao_luu
 from lawdata.query import job_trang_thai as J
 
 

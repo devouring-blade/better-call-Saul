@@ -1,8 +1,8 @@
 """Sao lưu và khôi phục DB (pg_dump / pg_restore chạy trong container phapluat_db).
 
-  python -m lawdata.sao_luu tao [--db thu] [--ghi-chu "trước khi sửa X"]   # tạo bản sao lưu
-  python -m lawdata.sao_luu ds                                               # liệt kê bản sao lưu
-  python -m lawdata.sao_luu khoi_phuc --file sao_luu/phapluat_20261202-0800.dump --db thu --dong-y
+  python -m lawdata.nen.sao_luu tao [--db thu] [--ghi-chu "trước khi sửa X"]   # tạo bản sao lưu
+  python -m lawdata.nen.sao_luu ds                                               # liệt kê bản sao lưu
+  python -m lawdata.nen.sao_luu khoi_phuc --file sao_luu/phapluat_20261202-0800.dump --db thu --dong-y
 
 Bản sao lưu nằm ở thư mục sao_luu/ (không đưa lên git), mỗi DB giữ GIU_LAI bản mới nhất.
 Các lệnh xóa / dựng lại DB chính (quan_tri reset, dung_lai --dong-y, chay_thu --db chinh) tự sao lưu trước khi chạy.
@@ -19,7 +19,7 @@ from pathlib import Path
 
 from psycopg.conninfo import conninfo_to_dict
 
-from lawdata import config, db
+from lawdata.nen import config, db
 
 THU_MUC = config.GOC_DU_AN / "sao_luu"
 CONTAINER = "phapluat_db"
@@ -96,7 +96,7 @@ def tu_sao_luu_neu_chinh(ly_do: str) -> Path | None:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.sao_luu", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.nen.sao_luu", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     sp = p.add_subparsers(dest="cmd", required=True)

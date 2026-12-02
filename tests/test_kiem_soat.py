@@ -14,7 +14,7 @@ import docx
 import psycopg
 import pytest
 
-from lawdata import config, db, quan_tri
+from lawdata.nen import config, db, quan_tri
 from lawdata.amendments import xu_ly_sua_doi as X
 from lawdata.ingest.nap_bo_luat import chuan_bi, ghi as ghi_bo_luat
 from lawdata.amendments.duyet import duyet

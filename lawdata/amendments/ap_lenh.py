@@ -10,7 +10,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from lawdata.parsing.cay_dieu import (RE_KHOAN, Diem, Dieu, Khoan, khoa_so, phan_tich_cac_dieu,
+from lawdata.doc.cay_dieu import (RE_KHOAN, Diem, Dieu, Khoan, khoa_so, phan_tich_cac_dieu,
                         phan_tich_diem, phan_tich_khoan, tuan_tu_hoa)
 
 

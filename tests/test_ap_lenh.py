@@ -1,7 +1,7 @@
 """Kiểm thử áp lệnh (đặc tả 9.2): mỗi loại lệnh một ca đúng và ca sai theo mã lỗi, trên Điều giả lập nhỏ."""
 import pytest
 
-from lawdata.parsing.cay_dieu import phan_tich_dieu
+from lawdata.doc.cay_dieu import phan_tich_dieu
 from lawdata.amendments.ap_lenh import (LoiLenh, TrangThaiDieu, ap_nhom, chen_trong_chuoi, thay_trong_chuoi)
 
 NOI_DUNG = """1. Khoản một gây thiệt hại về tài sản:

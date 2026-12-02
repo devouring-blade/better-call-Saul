@@ -17,9 +17,9 @@ import json
 import sys
 from pathlib import Path
 
-from lawdata import db
-from lawdata.parsing.chuan_hoa import tinh_hash
-from lawdata.thoi_gian import hom_nay, trang_thai_tai
+from lawdata.nen import db
+from lawdata.doc.chuan_hoa import tinh_hash
+from lawdata.nen.thoi_gian import hom_nay, trang_thai_tai
 from lawdata.amendments.de_xuat import sinh_de_xuat
 
 

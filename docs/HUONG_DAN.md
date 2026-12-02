@@ -26,7 +26,7 @@ Trang web: http://127.0.0.1:8000. Muốn xem DB thử: thêm `--db thu`. Mọi n
 ## Bước 1. Tạo bảng (DDL mục 2 của đặc tả)
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.quan_tri tao_bang
+.venv\Scripts\python.exe -m lawdata.nen.quan_tri tao_bang
 ```
 
 **Xem:** Adminer → 10 bảng trống: `bo_luat, dieu_luat, van_ban_sua_doi, nghi_quyet_hdtp, huong_dan, an_le, van_ban_hop_nhat, chi_dan, de_xuat, su_kien`.
@@ -228,7 +228,7 @@ Tính lại `trang_thai` từ `valid_from/valid_to` và ghi `su_kien(doi_hieu_lu
 
 Không lập lịch cũng không sao: trang web (lần mở đầu tiên mỗi ngày) và lệnh `truy_van` tự chạy job này khi sang ngày mới
 (bảng `job_lan_chay` ghi ngày chạy gần nhất), nên nhãn *hiệu lực / hết hiệu lực* trên web không bị cũ. DB tạo từ trước
-ngày 02/12/2026 cần chạy `python -m lawdata.quan_tri --db chinh tao_bang` một lần để có bảng này.
+ngày 02/12/2026 cần chạy `python -m lawdata.nen.quan_tri --db chinh tao_bang` một lần để có bảng này.
 
 ---
 
@@ -260,7 +260,7 @@ trước khi xóa (mục *Sao lưu và khôi phục*); không sao lưu được 
 ## Làm lại từ đầu
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.quan_tri reset --db chinh --dong-y
+.venv\Scripts\python.exe -m lawdata.nen.quan_tri reset --db chinh --dong-y
 ```
 
 Xóa sạch DB và tạo lại bảng trống. Phải ghi rõ `--db chinh` hoặc `--db thu` (không có mặc định, để không xóa nhầm DB
@@ -269,11 +269,11 @@ chính). Reset DB chính thì tự sao lưu trước.
 ## Sao lưu và khôi phục
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.sao_luu tao --ghi-chu "truoc khi duyet dot 2"
+.venv\Scripts\python.exe -m lawdata.nen.sao_luu tao --ghi-chu "truoc khi duyet dot 2"
 ```
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.sao_luu ds
+.venv\Scripts\python.exe -m lawdata.nen.sao_luu ds
 ```
 
 Bản sao lưu (pg_dump, khoảng 12 MB) nằm ở thư mục `sao_luu/`, không đưa lên git; mỗi DB giữ 10 bản mới nhất. Các lệnh
@@ -281,7 +281,7 @@ Bản sao lưu (pg_dump, khoảng 12 MB) nằm ở thư mục `sao_luu/`, không
 DB đích, DB đích được sao lưu trước):
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.sao_luu --db chinh khoi_phuc --file sao_luu\phapluat_YYYYMMDD-HHMMSS.dump --dong-y
+.venv\Scripts\python.exe -m lawdata.nen.sao_luu --db chinh khoi_phuc --file sao_luu\phapluat_YYYYMMDD-HHMMSS.dump --dong-y
 ```
 
 Thư mục `sao_luu/` vẫn nằm trên cùng ổ đĩa với dự án: thỉnh thoảng chép bản mới nhất sang nơi khác (USB, ổ mạng).
@@ -306,11 +306,11 @@ ngay: quyết định ngược lại được lưu và áp ở lần dựng lạ
 Sau khi bạn tự làm xong trên DB chính, số dòng từng bảng và hash phiên bản phải trùng với DB thử (trừ cột `nguoi_duyet`, `ngay_duyet`). Kiểm tra nhanh:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.quan_tri trang_thai
+.venv\Scripts\python.exe -m lawdata.nen.quan_tri trang_thai
 ```
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.quan_tri --db thu trang_thai
+.venv\Scripts\python.exe -m lawdata.nen.quan_tri --db thu trang_thai
 ```
 
 ## Thí nghiệm truy xuất (tầng 2, thư mục `retrieval/`)

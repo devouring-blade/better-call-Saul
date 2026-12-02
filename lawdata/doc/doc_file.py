@@ -9,7 +9,7 @@ import html
 import re
 from pathlib import Path
 
-from lawdata.parsing.chuan_hoa import bo_chu_thich, chuan_hoa_cac_dong
+from lawdata.doc.chuan_hoa import bo_chu_thich, chuan_hoa_cac_dong
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 

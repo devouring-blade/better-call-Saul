@@ -1,9 +1,9 @@
 """Quản trị DB: tạo bảng, xóa sạch làm lại, xem số dòng từng bảng.
 
-  python -m lawdata.quan_tri tao_bang
-  python -m lawdata.quan_tri reset --db thu --dong-y     # xóa SẠCH mọi bảng rồi tạo lại (bắt buộc ghi rõ --db;
-                                                        # DB chính được tự sao lưu trước, xem lawdata/sao_luu.py)
-  python -m lawdata.quan_tri trang_thai
+  python -m lawdata.nen.quan_tri tao_bang
+  python -m lawdata.nen.quan_tri reset --db thu --dong-y     # xóa SẠCH mọi bảng rồi tạo lại (bắt buộc ghi rõ --db;
+                                                        # DB chính được tự sao lưu trước, xem lawdata/nen/sao_luu.py)
+  python -m lawdata.nen.quan_tri trang_thai
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from lawdata import db
+from lawdata.nen import db
 
 BANG = ["job_lan_chay", "duyet_da_luu", "su_kien", "de_xuat", "chi_dan", "van_ban_hop_nhat", "an_le", "huong_dan",
         "nghi_quyet_hdtp", "van_ban_sua_doi", "dieu_luat", "bo_luat"]
@@ -40,7 +40,7 @@ def dem_dong() -> dict[str, int]:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.quan_tri")
+    p = argparse.ArgumentParser(prog="python -m lawdata.nen.quan_tri")
     db.them_tham_so_db(p)
     p.add_argument("lenh", choices=["tao_bang", "reset", "trang_thai"])
     p.add_argument("--dong-y", action="store_true", help="xác nhận xóa sạch khi reset")
@@ -57,7 +57,7 @@ def main(argv=None) -> int:
         if not a.dong_y:
             print(f"Reset sẽ XÓA SẠCH mọi dữ liệu của DB {db.ten_db()}. Chạy lại với --dong-y để xác nhận.")
             return 1
-        from lawdata.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
+        from lawdata.nen.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
         try:
             tu_sao_luu_neu_chinh("reset")
         except LoiSaoLuu as e:

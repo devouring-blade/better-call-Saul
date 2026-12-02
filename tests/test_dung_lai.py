@@ -13,7 +13,8 @@ import os
 import psycopg
 import pytest
 
-from lawdata import config, db, dung_lai, quan_tri
+from lawdata.nen import config, db, quan_tri
+from lawdata import dung_lai
 from lawdata.amendments import xu_ly_sua_doi as X
 from lawdata.amendments.duyet import duyet
 

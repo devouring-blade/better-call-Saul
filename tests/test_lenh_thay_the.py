@@ -1,7 +1,7 @@
 """Lệnh thay thế do người quản trị chọn (lawdata/amendments/lenh_thay_the.yaml): BLTTHS Điều 496 theo cách hiểu của VBHN."""
 from lawdata.amendments import xu_ly_sua_doi as X
 from lawdata.amendments.ap_lenh import ap_nhom, TrangThaiDieu
-from lawdata.parsing.cay_dieu import phan_tich_dieu
+from lawdata.doc.cay_dieu import phan_tich_dieu
 
 TEN_GOC = ("Sự có mặt của người làm chứng, người giám định, người đang chấp hành án phạt tù tại Việt Nam ở nước ngoài;"
            " người làm chứng, người giám định, người đang chấp hành án phạt tù tại nước ngoài ở Việt Nam")

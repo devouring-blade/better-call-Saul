@@ -22,7 +22,7 @@ import sys
 import time
 from collections import Counter
 
-from lawdata import config, db
+from lawdata.nen import config, db
 from lawdata.amendments.duyet import LoiDuyet, duyet, nhap_tay, tu_choi, tu_choi_chi_dan
 from lawdata.amendments.thu_tu import danh_sach
 from lawdata.amendments.xu_ly_sua_doi import LoiPipelineB, ghi as ghi_sua_doi, phan_tich_van_ban
@@ -334,7 +334,7 @@ def main(argv=None) -> int:
     t0 = time.time()
     with db.ket_noi() as conn:
         if a.dong_y:
-            from lawdata.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
+            from lawdata.nen.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
             try:
                 tu_sao_luu_neu_chinh("dung-lai")
             except LoiSaoLuu as e:

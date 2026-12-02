@@ -1,5 +1,5 @@
 """Ba lỗi phát hiện khi đối chiếu tầng 1 với VBHN (20/11/2026) — mỗi lỗi một ca kiểm thử."""
-from lawdata.parsing.cay_dieu import phan_tich_dieu, tach_diem_dinh_dong, tuan_tu_hoa
+from lawdata.doc.cay_dieu import phan_tich_dieu, tach_diem_dinh_dong, tuan_tu_hoa
 from lawdata.amendments.ap_lenh import TrangThaiDieu, ap_nhom
 from lawdata.amendments.cau_dan import phan_tich
 

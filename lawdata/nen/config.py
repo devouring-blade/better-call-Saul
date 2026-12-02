@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-GOC_DU_AN = Path(__file__).resolve().parent.parent
+GOC_DU_AN = Path(__file__).resolve().parents[2]
 FILE_NGUON = Path(__file__).resolve().parent / "nguon.yaml"
 
 

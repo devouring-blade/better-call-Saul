@@ -23,8 +23,8 @@ from pathlib import Path
 
 import yaml
 
-from lawdata import config, db
-from lawdata.thoi_gian import hom_nay
+from lawdata.nen import config, db
+from lawdata.nen.thoi_gian import hom_nay
 
 FILE_SO_TRA = Path(__file__).resolve().parents[1] / "kiem_tra_du.yaml"
 HAN_TRA_NGAY = 30

@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from lawdata import db
+from lawdata.nen import db
 
 # (bảng, khóa, cột liên kết, cột ngày bắt đầu, điều kiện "đang dùng")
 BANG = {

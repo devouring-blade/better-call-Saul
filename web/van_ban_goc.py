@@ -7,8 +7,8 @@ from __future__ import annotations
 import io
 import re
 
-from lawdata import config
-from lawdata.parsing.chuan_hoa import chuan_hoa_dong
+from lawdata.nen import config
+from lawdata.doc.chuan_hoa import chuan_hoa_dong
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 BANG_CO_FILE = [("bo_luat", "bo_luat"), ("van_ban_sua_doi", "van_ban_sua_doi"),

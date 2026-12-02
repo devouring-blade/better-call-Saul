@@ -14,7 +14,7 @@ import argparse
 import sys
 import time
 
-from lawdata import db, quan_tri
+from lawdata.nen import db, quan_tri
 from lawdata.dung_lai import DuyetTatCa, chay_chuoi, doi_chieu_tat_ca
 
 
@@ -34,7 +34,7 @@ def main(argv=None) -> int:
     db.chon_db(a.db)
     t0 = time.time()
     if not a.khong_reset:
-        from lawdata.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
+        from lawdata.nen.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
         try:
             tu_sao_luu_neu_chinh("chay-thu")
         except LoiSaoLuu as e:

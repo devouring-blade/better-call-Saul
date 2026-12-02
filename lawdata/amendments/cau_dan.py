@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import re
 
-from lawdata.parsing import vi_tri as VT
+from lawdata.doc import vi_tri as VT
 
 TACH_MENH_DE = re.compile(r"(?:\s+và|\s*;)\s+(?=(?:sửa đổi|bổ sung|bãi bỏ|thay thế|bỏ)\b)", re.IGNORECASE)
 RE_DICH_TUONG_MINH = re.compile(

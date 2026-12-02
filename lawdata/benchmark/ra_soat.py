@@ -13,7 +13,7 @@ import sys
 
 import yaml
 
-from lawdata import config, db
+from lawdata.nen import config, db
 from lawdata.benchmark.doi_chieu_vbhn import FILE_DA_XEM, LECH, doc_da_xem
 
 TEN_BO_LUAT = {"100/2015/QH13": "Bộ luật Hình sự", "101/2015/QH13": "Bộ luật Tố tụng hình sự",

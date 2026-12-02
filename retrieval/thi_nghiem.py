@@ -20,8 +20,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from lawdata import db
-from lawdata.thoi_gian import hom_nay
+from lawdata.nen import db
+from lawdata.nen.thoi_gian import hom_nay
 from retrieval import bo_danh_gia, chi_so, embedding
 from retrieval.bm25 import BM25
 from retrieval.kho import TEN_NGAN, Kho, tai_kho

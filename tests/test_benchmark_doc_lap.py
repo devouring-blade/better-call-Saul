@@ -1,7 +1,7 @@
 """Chỉ số "khớp không nhờ sửa theo VBHN": hoàn lại chỗ sửa nguồn chỉ căn cứ VBHN rồi so lại (không cần DB)."""
 from lawdata.benchmark.doi_chieu_vbhn import nho_sua_theo_vbhn
 from lawdata.benchmark.sua_chinh_ta import sua_chi_theo_vbhn
-from lawdata.parsing.chuan_hoa import chuan_hoa_so_sanh
+from lawdata.doc.chuan_hoa import chuan_hoa_so_sanh
 
 SUA = [{"so_hieu": "100/2015/QH13", "dieu": "136", "sai": "sức khỏe cho 02 người trở",
         "dung": "sức khỏe của 02 người trở", "so_lan": 1},

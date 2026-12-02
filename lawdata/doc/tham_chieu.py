@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from lawdata.parsing import vi_tri as VT
+from lawdata.doc import vi_tri as VT
 
 TEN_BO_LUAT = {
     "hình sự": "100/2015/QH13", "tố tụng hình sự": "101/2015/QH13",

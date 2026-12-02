@@ -10,9 +10,9 @@ import copy
 from collections import defaultdict
 from datetime import date
 
-from lawdata import db
-from lawdata.parsing.cay_dieu import khoa_so, phan_tich_dieu
-from lawdata.parsing.tham_chieu import bat_tham_chieu
+from lawdata.nen import db
+from lawdata.doc.cay_dieu import khoa_so, phan_tich_dieu
+from lawdata.doc.tham_chieu import bat_tham_chieu
 from lawdata.amendments.ap_lenh import LoiLenh, TrangThaiDieu, ap_nhom
 
 

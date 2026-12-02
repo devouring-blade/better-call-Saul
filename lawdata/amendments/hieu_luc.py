@@ -5,7 +5,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date
 
-from lawdata.parsing import vi_tri as VT
+from lawdata.doc import vi_tri as VT
 from lawdata.amendments.tach_chi_dan import Nut
 
 NGAY = r"(?P<d>\d{1,2}) tháng (?P<m>\d{1,2}) năm (?P<y>\d{4})"

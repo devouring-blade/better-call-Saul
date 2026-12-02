@@ -24,8 +24,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from lawdata import db
-from lawdata.thoi_gian import hom_nay
+from lawdata.nen import db
+from lawdata.nen.thoi_gian import hom_nay
 from retrieval import bo_danh_gia as B
 from retrieval.kho import tai_kho
 
