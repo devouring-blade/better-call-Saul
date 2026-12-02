@@ -1,10 +1,10 @@
 """Truy vấn chuẩn (đặc tả mục 8). Mọi thành phần khác (tầng 2, agent, web) chỉ đọc dữ liệu qua các hàm này.
 
-  python -m lawdata.query.truy_van lay_dieu --so-hieu 100/2015/QH13 --dieu 65 [--ngay 2025-03-15]
-  python -m lawdata.query.truy_van lich_su --so-hieu 100/2015/QH13 --dieu 9
-  python -m lawdata.query.truy_van thay_doi_boi --van-ban 86/2025/QH15
-  python -m lawdata.query.truy_van sap_thay_doi --tu 2026-01-01 --den 2026-12-31
-  python -m lawdata.query.truy_van huong_dan --so-hieu 100/2015/QH13 --dieu 65
+  python -m lawdata.truy_van.truy_van lay_dieu --so-hieu 100/2015/QH13 --dieu 65 [--ngay 2025-03-15]
+  python -m lawdata.truy_van.truy_van lich_su --so-hieu 100/2015/QH13 --dieu 9
+  python -m lawdata.truy_van.truy_van thay_doi_boi --van-ban 86/2025/QH15
+  python -m lawdata.truy_van.truy_van sap_thay_doi --tu 2026-01-01 --den 2026-12-31
+  python -m lawdata.truy_van.truy_van huong_dan --so-hieu 100/2015/QH13 --dieu 65
 """
 from __future__ import annotations
 
@@ -126,7 +126,7 @@ def _in_dieu(conn, r: dict, day_du: bool = True) -> None:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.query.truy_van", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.truy_van.truy_van", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     sp = p.add_subparsers(dest="cmd", required=True)
@@ -141,7 +141,7 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     db.ap_tham_so_db(a)
     with db.ket_noi() as conn:
-        from lawdata.query.job_trang_thai import dam_bao_hom_nay
+        from lawdata.truy_van.job_trang_thai import dam_bao_hom_nay
         dam_bao_hom_nay(conn)
         if a.cmd == "lay_dieu":
             r = lay_dieu(conn, a.so_hieu, a.dieu, a.ngay)

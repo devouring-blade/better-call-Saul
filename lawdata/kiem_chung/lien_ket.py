@@ -1,14 +1,14 @@
 """Chấm liên kết hướng dẫn -> Điều luật (pipeline C). VBHN không chấm được phần này nên cần người xem.
 
-  python -m lawdata.benchmark.lien_ket              # thống kê + độ chính xác trên mẫu đã xem
-  python -m lawdata.benchmark.lien_ket --mau        # in mẫu cần xem (hoặc trang web /lien-ket)
+  python -m lawdata.kiem_chung.lien_ket              # thống kê + độ chính xác trên mẫu đã xem
+  python -m lawdata.kiem_chung.lien_ket --mau        # in mẫu cần xem (hoặc trang web /lien-ket)
 
 Mỗi liên kết thuộc một trong hai nguồn:
   tu_neu    Điều hướng dẫn tự nêu Điều luật đó trong chữ của nó (bộ bắt tham chiếu)
   pham_vi   Điều hướng dẫn không nêu Điều luật nào, liên kết lấy theo phạm vi của cả nghị quyết (cảnh báo C04)
 
 Mẫu chấm: lấy cố định theo băm (cùng dữ liệu -> cùng mẫu), mỗi nguồn CO_MAU liên kết. Người xem ghi đúng/sai vào
-lawdata/benchmark/lien_ket_da_xem.yaml (trang /lien-ket ghi hộ). Độ chính xác = đúng / (đúng + sai) trên phần đã xem,
+lawdata/kiem_chung/lien_ket_da_xem.yaml (trang /lien-ket ghi hộ). Độ chính xác = đúng / (đúng + sai) trên phần đã xem,
 tính riêng từng nguồn; kèm khoảng tin cậy 95% (Wilson) vì mẫu nhỏ.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from lawdata.nen import db
 
 FILE_DA_XEM = Path(__file__).resolve().parent / "lien_ket_da_xem.yaml"
 CO_MAU = 30
-DAU_FILE = """# Kết luận của người xem về từng liên kết hướng dẫn -> Điều luật (lawdata/benchmark/lien_ket.py).
+DAU_FILE = """# Kết luận của người xem về từng liên kết hướng dẫn -> Điều luật (lawdata/kiem_chung/lien_ket.py).
 #   khoa      '<số hiệu nghị quyết>|<Điều hướng dẫn>|<bộ luật>|<Điều luật>|<khoản>|<điểm>'
 #   ket_luan  dung = Điều hướng dẫn thật sự hướng dẫn Điều luật này; sai = không
 #   nguoi, luc, ghi_chu
@@ -131,7 +131,7 @@ def cham(conn) -> dict:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.benchmark.lien_ket", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.kiem_chung.lien_ket", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     p.add_argument("--mau", action="store_true", help="in mẫu cần xem")

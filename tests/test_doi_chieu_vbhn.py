@@ -1,7 +1,7 @@
 """Đọc danh sách văn bản được hợp nhất ở phần đầu VBHN (pipeline E)."""
 import pytest
 
-from lawdata.benchmark.doi_chieu_vbhn import DS_HN
+from lawdata.kiem_chung.doi_chieu_vbhn import DS_HN
 
 
 @pytest.mark.parametrize("dong, so, ngay", [

@@ -1,9 +1,9 @@
 """Benchmark VBHN: đọc kết quả đối chiếu (van_ban_hop_nhat.ket_qua, do pipeline E ghi) và sổ kết luận.
 
-  python -m lawdata.benchmark.ra_soat            # mỗi VBHN một dòng + mọi Điều chưa khớp; Điều chưa kết luận ghi "CHƯA XEM"
-  python -m lawdata.benchmark.ra_soat --chua     # chỉ in Điều chưa có kết luận (thoát mã 1 nếu còn)
+  python -m lawdata.kiem_chung.ra_soat            # mỗi VBHN một dòng + mọi Điều chưa khớp; Điều chưa kết luận ghi "CHƯA XEM"
+  python -m lawdata.kiem_chung.ra_soat --chua     # chỉ in Điều chưa có kết luận (thoát mã 1 nếu còn)
 
-Kết luận lưu ở lawdata/benchmark/doi_chieu_da_xem.yaml; pipeline E đọc file đó để đếm "lệch chưa giải thích".
+Kết luận lưu ở lawdata/kiem_chung/doi_chieu_da_xem.yaml; pipeline E đọc file đó để đếm "lệch chưa giải thích".
 Trang web: /benchmark.
 """
 from __future__ import annotations
@@ -14,7 +14,7 @@ import sys
 import yaml
 
 from lawdata.nen import config, db
-from lawdata.benchmark.doi_chieu_vbhn import FILE_DA_XEM, LECH, doc_da_xem
+from lawdata.kiem_chung.doi_chieu_vbhn import FILE_DA_XEM, LECH, doc_da_xem
 
 TEN_BO_LUAT = {"100/2015/QH13": "Bộ luật Hình sự", "101/2015/QH13": "Bộ luật Tố tụng hình sự",
                "92/2015/QH13": "Bộ luật Tố tụng dân sự", "91/2015/QH13": "Bộ luật Dân sự"}

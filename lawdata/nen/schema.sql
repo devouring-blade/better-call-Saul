@@ -206,7 +206,7 @@ CREATE TABLE IF NOT EXISTS su_kien (
   da_xu_ly   boolean NOT NULL DEFAULT false
 );
 
--- Lần cuối job cập nhật trang_thai đã chạy (lawdata/query/job_trang_thai.py: dam_bao_hom_nay).
+-- Lần cuối job cập nhật trang_thai đã chạy (lawdata/truy_van/job_trang_thai.py: dam_bao_hom_nay).
 -- Web và truy vấn gọi dam_bao_hom_nay() nên trang_thai luôn đúng theo hôm nay, kể cả khi chưa lập lịch job.
 CREATE TABLE IF NOT EXISTS job_lan_chay (
   ten   text PRIMARY KEY,

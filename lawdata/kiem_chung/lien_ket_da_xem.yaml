@@ -1,4 +1,4 @@
-# Kết luận của người xem về từng liên kết hướng dẫn -> Điều luật (lawdata/benchmark/lien_ket.py).
+# Kết luận của người xem về từng liên kết hướng dẫn -> Điều luật (lawdata/kiem_chung/lien_ket.py).
 #   khoa      '<số hiệu nghị quyết>|<Điều hướng dẫn>|<bộ luật>|<Điều luật>|<khoản>|<điểm>'
 #   ket_luan  dung = Điều hướng dẫn thật sự hướng dẫn Điều luật này; sai = không
 #   nguoi, luc, ghi_chu

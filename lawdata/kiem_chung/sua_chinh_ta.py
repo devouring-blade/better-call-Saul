@@ -1,8 +1,8 @@
 """Sửa lỗi TRỰC TIẾP trong file .docx của data_raw (ngày 20/11/2026) và tra lại những gì đã sửa.
 
-  python -m lawdata.benchmark.sua_chinh_ta            # chạy thử: chỉ báo mỗi chỗ tìm thấy bao nhiêu lần
-  python -m lawdata.benchmark.sua_chinh_ta --ghi      # sao lưu file gốc vào data_raw/_sao_luu_truoc_sua_chinh_ta rồi sửa
-  python -m lawdata.benchmark.sua_chinh_ta --xem      # in nguyên đoạn văn TRƯỚC (bản sao lưu) và SAU (file hiện tại) của mọi chỗ đã sửa
+  python -m lawdata.kiem_chung.sua_chinh_ta            # chạy thử: chỉ báo mỗi chỗ tìm thấy bao nhiêu lần
+  python -m lawdata.kiem_chung.sua_chinh_ta --ghi      # sao lưu file gốc vào data_raw/_sao_luu_truoc_sua_chinh_ta rồi sửa
+  python -m lawdata.kiem_chung.sua_chinh_ta --xem      # in nguyên đoạn văn TRƯỚC (bản sao lưu) và SAU (file hiện tại) của mọi chỗ đã sửa
 
 Mỗi mục: (file, Điều chứa lỗi hoặc None, chữ sai, chữ đúng, số lần phải gặp). Gặp khác số lần -> không sửa file đó.
 Sửa ở mức đoạn văn (paragraph) của Word, giữ định dạng của đoạn chữ đầu tiên chứa lỗi.
@@ -45,7 +45,7 @@ VB_TTHS_MOI = [TTHS + f for f in ("Văn-bản-hợp-nhất-17-VBHN-VPQH.docx", "
 
 def danh_sach() -> list[tuple]:
     ds = []
-    # 1) 30 lỗi chép trong bộ luật gốc và Luật 12/2017 (danh sách kèm căn cứ: lawdata/benchmark/da_sua_chinh_ta.yaml)
+    # 1) 30 lỗi chép trong bộ luật gốc và Luật 12/2017 (danh sách kèm căn cứ: lawdata/kiem_chung/da_sua_chinh_ta.yaml)
     with open(Path(__file__).resolve().parent / "da_sua_chinh_ta.yaml", encoding="utf-8") as f:
         for x in yaml.safe_load(f) or []:
             ds.append((FILE_BO_LUAT[x["so_hieu"]], x.get("dieu"), x["sai"], x["dung"], x.get("so_lan", 1)))

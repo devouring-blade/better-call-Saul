@@ -144,11 +144,11 @@ Lặp bước 4–6 theo thứ tự của `lawdata.amendments.thu_tu` (18 văn b
 - Thử **tra cứu theo ngày**: Điều 256a tại 15/3/2025 → “chưa từng tồn tại”; tại hôm nay → có. Điều 292 → “bãi bỏ từ 01/01/2018”.
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.query.truy_van lay_dieu --so-hieu 100/2015/QH13 --dieu 63 --ngay 2025-03-15
+.venv\Scripts\python.exe -m lawdata.truy_van.truy_van lay_dieu --so-hieu 100/2015/QH13 --dieu 63 --ngay 2025-03-15
 ```
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.query.truy_van lich_su --so-hieu 100/2015/QH13 --dieu 63
+.venv\Scripts\python.exe -m lawdata.truy_van.truy_van lich_su --so-hieu 100/2015/QH13 --dieu 63
 ```
 
 ## Bước 8. Đối chiếu văn bản hợp nhất (pipeline E)
@@ -156,27 +156,27 @@ Lặp bước 4–6 theo thứ tự của `lawdata.amendments.thu_tu` (18 văn b
 Sau khi mọi văn bản trong danh sách hợp nhất của một VBHN đã `da_xu_ly`:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.benchmark.doi_chieu_vbhn --so-hieu 135/VBHN-VPQH
+.venv\Scripts\python.exe -m lawdata.kiem_chung.doi_chieu_vbhn --so-hieu 135/VBHN-VPQH
 ```
 
-Hoặc trên web → **Benchmark VBHN** → bấm **Đối chiếu** ở dòng VBHN đó. Kết quả lưu vào DB (`van_ban_hop_nhat.ket_qua`). Bấm số VBHN để xem danh sách "Điều X" chưa khớp; mở từng Điều thấy bản kho và bản VBHN cạnh nhau, chỗ khác được tô màu, và ghi kết luận (lưu ở `lawdata/benchmark/doi_chieu_da_xem.yaml`). Khớp nội dung = khớp nguyên văn + chỉ khác cách viết + cùng bãi bỏ.
+Hoặc trên web → **Benchmark VBHN** → bấm **Đối chiếu** ở dòng VBHN đó. Kết quả lưu vào DB (`van_ban_hop_nhat.ket_qua`). Bấm số VBHN để xem danh sách "Điều X" chưa khớp; mở từng Điều thấy bản kho và bản VBHN cạnh nhau, chỗ khác được tô màu, và ghi kết luận (lưu ở `lawdata/kiem_chung/doi_chieu_da_xem.yaml`). Khớp nội dung = khớp nguyên văn + chỉ khác cách viết + cùng bãi bỏ.
 
 **Khớp không nhờ sửa theo VBHN.** Một số lỗi chép trong file bộ luật / luật sửa đổi được sửa mà căn cứ duy nhất là chính
-VBHN (đánh dấu `chi_theo_vbhn: true` trong `lawdata/benchmark/da_sua_chinh_ta.yaml`). Nếu chỉ báo "khớp nội dung" thì điểm
+VBHN (đánh dấu `chi_theo_vbhn: true` trong `lawdata/kiem_chung/da_sua_chinh_ta.yaml`). Nếu chỉ báo "khớp nội dung" thì điểm
 số tự nâng lên nhờ sửa nguồn theo đáp án. Cột *Khớp không nhờ sửa theo VBHN* hoàn lại các chỗ đó rồi so lại; đây là con số
 nên đưa vào báo cáo. Lần chạy 01/12/2026: 7.434/7.447 khớp nội dung, 7.391/7.447 (99,25%) khớp không nhờ sửa theo VBHN.
 
 ## Bước 8b. Kiểm tra độ đầy đủ văn bản
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.benchmark.do_day_du
+.venv\Scripts\python.exe -m lawdata.kiem_chung.do_day_du
 ```
 
 Kho chỉ đúng khi `nguon.yaml` có đủ mọi văn bản sửa 4 bộ luật. Lệnh dò: (1) luật VBHN đã gộp mà chưa khai báo,
 (2) câu trong văn bản đã nạp nêu "… <bộ luật> đã được sửa đổi, bổ sung theo Luật số …" với số hiệu chưa khai báo (lưới phụ:
 chỉ bắt được 6/18 luật đã biết, vì phần lớn là luật khác sửa kèm), (3) file trong `data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat`
 chưa khai báo, (4) bộ luật chưa được tra lược đồ văn bản trong 30 ngày. Lưới (4) là lưới duy nhất cho văn bản ban hành sau
-VBHN mới nhất và cho BLDS: tra lược đồ trên vbpl.vn / Công báo rồi ghi ngày tra vào `lawdata/kiem_tra_du.yaml`
+VBHN mới nhất và cho BLDS: tra lược đồ trên vbpl.vn / Công báo rồi ghi ngày tra vào `lawdata/kiem_chung/kiem_tra_du.yaml`
 (mục `tra_cuu`); file đã xem và kết luận không cần khai báo thì ghi vào mục `da_xem`. Trang **Tổng quan** hiện cảnh báo khi
 còn mục chưa xử lý.
 
@@ -211,17 +211,17 @@ so bản Điều luật trước/sau lần sửa và bấm *Đã rà soát* ở 
 
 **Chấm liên kết hướng dẫn → Điều luật.** VBHN không chấm được phần này. Liên kết có hai nguồn: Điều hướng dẫn *tự nêu*
 Điều luật, hoặc *lấy theo phạm vi* cả nghị quyết khi Điều đó không nêu Điều luật nào (C04). Trang **Chấm liên kết HD** đưa
-ra một mẫu cố định 30 liên kết mỗi nguồn; đọc hai bên rồi bấm Đúng/Sai (ghi vào `lawdata/benchmark/lien_ket_da_xem.yaml`).
+ra một mẫu cố định 30 liên kết mỗi nguồn; đọc hai bên rồi bấm Đúng/Sai (ghi vào `lawdata/kiem_chung/lien_ket_da_xem.yaml`).
 Độ chính xác từng nguồn kèm khoảng tin cậy 95%:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.benchmark.lien_ket
+.venv\Scripts\python.exe -m lawdata.kiem_chung.lien_ket
 ```
 
 ## Bước 10. Job hằng ngày
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.query.job_trang_thai
+.venv\Scripts\python.exe -m lawdata.truy_van.job_trang_thai
 ```
 
 Tính lại `trang_thai` từ `valid_from/valid_to` và ghi `su_kien(doi_hieu_luc)` cho dòng đổi. Thử giả lập: `--ngay 2028-01-01`.

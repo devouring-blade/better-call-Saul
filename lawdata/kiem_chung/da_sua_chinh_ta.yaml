@@ -51,7 +51,7 @@
 #   VBHN 17, 104, 172 (BLTTHS) Điều 119: "có thẩm quyền chuẩn trước khi" -> "có thẩm quyền phê chuẩn trước khi"
 #   VBHN 17, 104, 172 (BLTTHS) Điều 197: "thông báo ngay cho bằng văn bản" -> "thông báo ngay cho Viện kiểm sát có thẩm quyền bằng văn bản" (Luật 99/2025)
 #   VBHN 99 (BLTTDS) Điều 177: "tổ dân phố Công an xã" -> "tổ dân phố hoặc Công an xã" (Luật 85/2025)
-# Lỗi gõ trong VBHN đã sửa: xem danh sách trong lawdata/benchmark/sua_chinh_ta.py (hàm danh_sach, phần 2).
+# Lỗi gõ trong VBHN đã sửa: xem danh sách trong lawdata/kiem_chung/sua_chinh_ta.py (hàm danh_sach, phần 2).
 
 # --- Đợt 2 (20/11/2026): bản gốc BLHS (Điều 106, 107, 238), VBHN 01/2017 mới (lỗi nhận dạng chữ), VBHN 21 mới ---
 - {so_hieu: 01/VBHN-VPQH, dieu: '5', sai: Hình sự áp dụng, dung: Hình sự được áp dụng, so_lan: 1, can_cu: VBHN 135 ghi 'được áp dụng'}

@@ -26,7 +26,7 @@ from lawdata.nen import config, db
 from lawdata.amendments.duyet import LoiDuyet, duyet, nhap_tay, tu_choi, tu_choi_chi_dan
 from lawdata.amendments.thu_tu import danh_sach
 from lawdata.amendments.xu_ly_sua_doi import LoiPipelineB, ghi as ghi_sua_doi, phan_tich_van_ban
-from lawdata.benchmark.doi_chieu_vbhn import LoiVBHN, doi_chieu
+from lawdata.kiem_chung.doi_chieu_vbhn import LoiVBHN, doi_chieu
 from lawdata.ingest.nap_bo_luat import chuan_bi, ghi as ghi_bo_luat
 
 # Bảng do pipeline A, B, C, E sinh ra: xóa khi dựng lại. an_le không thuộc chuỗi này nên giữ nguyên.

@@ -26,7 +26,7 @@ from markupsafe import Markup
 from urllib.parse import quote
 
 from lawdata.nen import config, db, quan_tri
-from lawdata.query import truy_van
+from lawdata.truy_van import truy_van
 from lawdata.doc import vi_tri as VT
 from lawdata.amendments import duyet as D
 from lawdata.nen.thoi_gian import hom_nay
@@ -43,7 +43,7 @@ async def _trang_thai_hom_nay(request: Request, call_next):
     """Sang ngày mới thì tự chạy job cập nhật trang_thai (một lần mỗi ngày) trước khi hiện trang."""
     global _ngay_da_kiem
     if _ngay_da_kiem != hom_nay() and not request.url.path.startswith("/static"):
-        from lawdata.query.job_trang_thai import dam_bao_hom_nay
+        from lawdata.truy_van.job_trang_thai import dam_bao_hom_nay
         try:
             with db.ket_noi() as conn:
                 dam_bao_hom_nay(conn)
@@ -172,7 +172,7 @@ def tong_quan(request: Request):
                 " (SELECT count(*) FROM de_xuat x WHERE x.so_hieu_nguon=n.so_hieu AND x.trang_thai='cho_duyet') AS n_cho"
                 " FROM nghi_quyet_hdtp n").fetchall()}
             from lawdata.amendments import xac_nhan as XN
-            from lawdata.benchmark import do_day_du as DD
+            from lawdata.kiem_chung import do_day_du as DD
             tk_xn = XN.thong_ke(conn)
             day_du = {"vbhn": DD.tu_vbhn(conn, DD._da_khai_bao()), "data_raw": DD.tu_data_raw(),
                       "so_tra": DD.tu_so_tra(DD.hom_nay())}
@@ -189,7 +189,7 @@ def chay(request: Request, lenh: str = Form(...), so_hieu: str = Form(""), xem_t
     from lawdata import dung_lai
     from lawdata.ingest import nap_bo_luat, nap_hdtp
     from lawdata.amendments import xu_ly_sua_doi
-    from lawdata.query import job_trang_thai
+    from lawdata.truy_van import job_trang_thai
     tham = (["--so-hieu", so_hieu] if so_hieu else []) + (["--xem-truoc"] if xem_truoc else [])
     if lenh == "tao_bang":
         out = _chay(quan_tri.main, "tao_bang")
@@ -357,8 +357,8 @@ def xac_nhan_mot(id: int, ly_do: str = Form(""), khong_dong_y: str = Form("")):
 # ---------------- chấm liên kết hướng dẫn -> Điều luật ----------------
 @app.get("/lien-ket", response_class=HTMLResponse)
 def trang_lien_ket(request: Request, thong_bao: str = ""):
-    from lawdata.benchmark import lien_ket as LK
-    from lawdata.query import truy_van as TV
+    from lawdata.kiem_chung import lien_ket as LK
+    from lawdata.truy_van import truy_van as TV
     da_xem = LK.doc_da_xem()
     with db.ket_noi() as conn:
         kq = LK.cham(conn)
@@ -379,7 +379,7 @@ def trang_lien_ket(request: Request, thong_bao: str = ""):
 
 @app.post("/lien-ket")
 def ghi_lien_ket(khoa: str = Form(...), ket_luan: str = Form(""), ghi_chu: str = Form("")):
-    from lawdata.benchmark import lien_ket as LK
+    from lawdata.kiem_chung import lien_ket as LK
     LK.ghi_ket_luan(khoa, ket_luan, NGUOI_DUYET, ghi_chu)
     tb = "Đã lưu." if ket_luan else "Đã xóa kết luận."
     return RedirectResponse(f"/lien-ket?thong_bao={quote(tb)}#k-{quote(khoa, safe='')}", status_code=303)
@@ -507,8 +507,8 @@ def tra_cuu(request: Request, so_hieu: str = "100/2015/QH13", dieu: str = "", ng
 def benchmark(request: Request, vbhn: str = "", xem: str = "", thong_bao: str = ""):
     """Benchmark VBHN: mỗi VBHN một dòng (bấm Đối chiếu để chấm lại); chọn một VBHN để xem từng Điều chưa khớp,
     mở ra thấy nguyên văn bản kho và bản VBHN cạnh nhau. xem=da_sua: các chỗ đã sửa trực tiếp trong file nguồn."""
-    from lawdata.benchmark import ra_soat as RS
-    from lawdata.benchmark import sua_chinh_ta as SC
+    from lawdata.kiem_chung import ra_soat as RS
+    from lawdata.kiem_chung import sua_chinh_ta as SC
     ctx = {"vbhn": vbhn, "xem": xem, "thong_bao": thong_bao, "ket_luan": RS.KET_LUAN, "so_da_sua": len(SC.danh_sach())}
     if xem == "da_sua":
         ctx["da_sua"] = SC.da_sua()
@@ -533,7 +533,7 @@ def benchmark(request: Request, vbhn: str = "", xem: str = "", thong_bao: str = 
 @app.post("/benchmark/doi-chieu")
 def benchmark_doi_chieu(so_hieu: str = Form("")):
     """Chấm lại một VBHN (so_hieu) hoặc tất cả (so_hieu rỗng) trên DB đang mở."""
-    from lawdata.benchmark.doi_chieu_vbhn import LoiVBHN, doi_chieu as dc
+    from lawdata.kiem_chung.doi_chieu_vbhn import LoiVBHN, doi_chieu as dc
     ds = [config.tim("van_ban_hop_nhat", so_hieu)] if so_hieu else config.doc_nguon()["van_ban_hop_nhat"]
     tb = []
     with db.ket_noi() as conn:
@@ -550,7 +550,7 @@ def benchmark_doi_chieu(so_hieu: str = Form("")):
 @app.post("/benchmark/ket-luan")
 def benchmark_ket_luan(vbhn: str = Form(...), bo_luat: str = Form(...), dieu: str = Form(...),
                        ket_luan: str = Form(""), ghi_chu: str = Form("")):
-    from lawdata.benchmark import ra_soat as RS
+    from lawdata.kiem_chung import ra_soat as RS
     RS.ghi_ket_luan(bo_luat, dieu, ket_luan, ghi_chu)
     tb = f"Đã lưu kết luận cho Điều {dieu}." if ket_luan else f"Đã xóa kết luận của Điều {dieu}."
     return RedirectResponse(f"/benchmark?vbhn={quote(vbhn)}&thong_bao={quote(tb)}#d-{dieu}", status_code=303)

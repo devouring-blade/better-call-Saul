@@ -13,8 +13,8 @@ import psycopg
 import pytest
 
 from lawdata.nen import config, db
-from lawdata.benchmark import ra_soat, sua_chinh_ta
-from lawdata.benchmark.doi_chieu_vbhn import doi_chieu
+from lawdata.kiem_chung import ra_soat, sua_chinh_ta
+from lawdata.kiem_chung.doi_chieu_vbhn import doi_chieu
 
 DSN_THU = "postgresql://phapluat:phapluat@localhost:5433/phapluat_test"
 

@@ -24,10 +24,10 @@
     {% if day_du.vbhn %}{{ day_du.vbhn | length }} luật VBHN đã gộp nhưng chưa khai báo ·{% endif %}
     {{ day_du.so_tra | length }} bộ luật chưa tra / quá hạn tra lược đồ văn bản ·
     {{ day_du.data_raw | length }} file văn bản tác động chưa khai báo hoặc chưa ghi kết luận.
-    Chi tiết: <code>python -m lawdata.benchmark.do_day_du</code></summary>
+    Chi tiết: <code>python -m lawdata.kiem_chung.do_day_du</code></summary>
   <ul>
     {% for x in day_du.vbhn %}<li>{{ x.so_hieu }} (bộ luật {{ x.bo_luat }}, theo {{ x.nguon }})</li>{% endfor %}
-    {% for x in day_du.so_tra %}<li>{{ x.ten }}: {{ x.van_de }} — ghi vào <code>lawdata/kiem_tra_du.yaml</code></li>{% endfor %}
+    {% for x in day_du.so_tra %}<li>{{ x.ten }}: {{ x.van_de }} — ghi vào <code>lawdata/kiem_chung/kiem_tra_du.yaml</code></li>{% endfor %}
     {% for f in day_du.data_raw %}<li class="mo">{{ f }}</li>{% endfor %}
   </ul>
 </details>

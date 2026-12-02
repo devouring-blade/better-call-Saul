@@ -1,7 +1,7 @@
 """Pipeline E: đối chiếu tầng 1 với văn bản hợp nhất (đặc tả 6.4, báo cáo thiết kế 9.3).
 
-  python -m lawdata.benchmark.doi_chieu_vbhn --so-hieu 135/VBHN-VPQH
-  python -m lawdata.benchmark.doi_chieu_vbhn --tat-ca
+  python -m lawdata.kiem_chung.doi_chieu_vbhn --so-hieu 135/VBHN-VPQH
+  python -m lawdata.kiem_chung.doi_chieu_vbhn --tat-ca
 
 Kết quả mỗi Điều: khop | khop_bai_bo | khop_bien_tap | lech_ban_goc | lech_van_ban_sua_doi | lech
                   | khong_tuong_ung | thieu_o_tang_1 | thua_o_tang_1.
@@ -314,7 +314,7 @@ def doi_chieu(conn, cfg: dict) -> dict:
     tang1, bai_bo_truoc, bi_cat = phien_ban_theo_tap(conn, bo_luat, {x["so_hieu"] for x in vb["ds_hop_nhat"]})
 
     nguon = TruyNguon(conn, bo_luat)
-    from lawdata.benchmark.sua_chinh_ta import sua_chi_theo_vbhn
+    from lawdata.kiem_chung.sua_chinh_ta import sua_chi_theo_vbhn
     ds_sua = sua_chi_theo_vbhn()
     vbhn = {}
     for x in vb["cac_dieu"]:
@@ -390,7 +390,7 @@ def doi_chieu(conn, cfg: dict) -> dict:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.benchmark.doi_chieu_vbhn", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.kiem_chung.doi_chieu_vbhn", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     g = p.add_mutually_exclusive_group(required=True)

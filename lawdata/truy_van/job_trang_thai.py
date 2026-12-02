@@ -1,11 +1,11 @@
 """Job cập nhật trạng thái hằng ngày (đặc tả 7.1). Chạy mỗi ngày lúc 00:05 giờ Việt Nam.
 
-  python -m lawdata.query.job_trang_thai              # tính lại trang_thai theo hôm nay
-  python -m lawdata.query.job_trang_thai --ngay 2026-01-01   # giả lập một ngày (kiểm thử)
+  python -m lawdata.truy_van.job_trang_thai              # tính lại trang_thai theo hôm nay
+  python -m lawdata.truy_van.job_trang_thai --ngay 2026-01-01   # giả lập một ngày (kiểm thử)
 
 Lập lịch trên Windows (Task Scheduler), ví dụ:
   schtasks /Create /SC DAILY /ST 00:05 /TN "phapluat_trang_thai" ^
-    /TR "E:\\Work_Space\\better-call-Saul\\.venv\\Scripts\\python.exe -m lawdata.query.job_trang_thai"
+    /TR "E:\\Work_Space\\better-call-Saul\\.venv\\Scripts\\python.exe -m lawdata.truy_van.job_trang_thai"
 valid_from / valid_to là nguồn sự thật: job chậm thì truy vấn theo ngày vẫn đúng.
 Không lập lịch cũng được: trang web và lệnh truy vấn gọi dam_bao_hom_nay() để tự chạy job khi sang ngày mới.
 """
@@ -76,7 +76,7 @@ def dam_bao_hom_nay(conn) -> dict[str, int] | None:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.query.job_trang_thai", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.truy_van.job_trang_thai", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     p.add_argument("--ngay", type=date.fromisoformat)

@@ -1,6 +1,6 @@
 """Kiểm tra độ đầy đủ: có văn bản nào sửa 4 bộ luật mà kho chưa khai báo không?
 
-  python -m lawdata.benchmark.do_day_du
+  python -m lawdata.kiem_chung.do_day_du
 
 Kho chỉ đúng khi danh sách văn bản sửa đổi trong nguon.yaml đủ. Thiếu một luật thì các phiên bản sau đó sai mà không
 báo lỗi gì. Lệnh này dò bằng 4 cách, đều tất định, không đoán:
@@ -9,7 +9,7 @@ báo lỗi gì. Lệnh này dò bằng 4 cách, đều tất định, không đo
   2. Văn bản đã nạp: câu nào trong toàn văn các văn bản đã nạp nhắc "sửa đổi, bổ sung … <tên bộ luật>" kèm một số hiệu
      Luật/Bộ luật chưa khai báo -> ứng viên (người duyệt xem câu trích để quyết định).
   3. data_raw: file .docx trong thư mục văn bản tác động mà nguon.yaml không trỏ tới.
-  4. Sổ tra cứu thủ công (lawdata/kiem_tra_du.yaml): mỗi bộ luật ghi lần cuối người quản trị đối chiếu danh sách
+  4. Sổ tra cứu thủ công (lawdata/kiem_chung/kiem_tra_du.yaml): mỗi bộ luật ghi lần cuối người quản trị đối chiếu danh sách
      với lược đồ văn bản (vbpl.vn / Công báo). Chưa tra hoặc tra quá HAN_TRA_NGAY ngày -> cảnh báo. Đây là lưới duy
      nhất cho văn bản ban hành SAU VBHN mới nhất và cho BLDS (không có VBHN).
 """
@@ -26,7 +26,7 @@ import yaml
 from lawdata.nen import config, db
 from lawdata.nen.thoi_gian import hom_nay
 
-FILE_SO_TRA = Path(__file__).resolve().parents[1] / "kiem_tra_du.yaml"
+FILE_SO_TRA = Path(__file__).resolve().parent / "kiem_tra_du.yaml"
 HAN_TRA_NGAY = 30
 THU_MUC_TAC_DONG = "data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat"
 
@@ -137,7 +137,7 @@ def kiem_tra(conn, ngay: date | None = None) -> dict:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.benchmark.do_day_du", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.kiem_chung.do_day_du", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     a = p.parse_args(argv)

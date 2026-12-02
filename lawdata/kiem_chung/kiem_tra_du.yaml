@@ -1,4 +1,4 @@
-# Sổ kiểm tra độ đầy đủ văn bản (lawdata/benchmark/do_day_du.py). Người quản trị ghi tay; không có gì tự sinh.
+# Sổ kiểm tra độ đầy đủ văn bản (lawdata/kiem_chung/do_day_du.py). Người quản trị ghi tay; không có gì tự sinh.
 #
 # tra_cuu: mỗi bộ luật một dòng. Sau khi đối chiếu danh sách văn bản sửa đổi / bãi bỏ / đính chính / lùi hiệu lực
 #   của bộ luật đó (lược đồ văn bản trên vbpl.vn, Công báo) với nguon.yaml thì ghi ngày tra và nơi tra.

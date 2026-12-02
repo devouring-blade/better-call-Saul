@@ -7,8 +7,8 @@ import pytest
 
 from lawdata.nen import db
 from lawdata.amendments import xac_nhan as XN
-from lawdata.benchmark import do_day_du as DD
-from lawdata.benchmark import lien_ket as LK
+from lawdata.kiem_chung import do_day_du as DD
+from lawdata.kiem_chung import lien_ket as LK
 from lawdata.dung_lai import dau_vet
 
 
