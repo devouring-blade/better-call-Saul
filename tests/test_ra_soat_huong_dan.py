@@ -10,7 +10,7 @@ import psycopg
 import pytest
 
 from lawdata.nen import db
-from lawdata.amendments import ra_soat_huong_dan as R
+from lawdata.duyet import ra_soat_huong_dan as R
 from lawdata.dung_lai import giu_ket_qua_ra_soat, luu_ket_qua_duyet
 
 DSN_THU = "postgresql://phapluat:phapluat@localhost:5433/phapluat_test"

@@ -1,11 +1,11 @@
 """Pipeline C: nạp nghị quyết Hội đồng Thẩm phán (đặc tả 6.2).
 
-  python -m lawdata.ingest.nap_hdtp --so-hieu 01/2021/NQ-HĐTP --xem-truoc
-  python -m lawdata.ingest.nap_hdtp --so-hieu 01/2021/NQ-HĐTP
-  python -m lawdata.ingest.nap_hdtp --tat-ca
+  python -m lawdata.cong.huong_dan --so-hieu 01/2021/NQ-HĐTP --xem-truoc
+  python -m lawdata.cong.huong_dan --so-hieu 01/2021/NQ-HĐTP
+  python -m lawdata.cong.huong_dan --tat-ca
 
 Mỗi Điều của nghị quyết thành một đề xuất (bang_dich = huong_dan) kèm huong_dan_cho; người duyệt kiểm tra
-liên kết rồi duyệt bằng `python -m lawdata.amendments.duyet` hoặc trang web.
+liên kết rồi duyệt bằng `python -m lawdata.duyet.duyet` hoặc trang web.
 """
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ def _mo_ta(t: dict) -> str:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.ingest.nap_hdtp", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.cong.huong_dan", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     g = p.add_mutually_exclusive_group(required=True)

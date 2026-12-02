@@ -1,8 +1,8 @@
 """Pipeline A: nạp bộ luật gốc (đặc tả mục 4).
 
-  python -m lawdata.ingest.nap_bo_luat --so-hieu 100/2015/QH13 --xem-truoc   # chỉ in ra, không ghi
-  python -m lawdata.ingest.nap_bo_luat --so-hieu 100/2015/QH13
-  python -m lawdata.ingest.nap_bo_luat --tat-ca
+  python -m lawdata.cong.bo_luat --so-hieu 100/2015/QH13 --xem-truoc   # chỉ in ra, không ghi
+  python -m lawdata.cong.bo_luat --so-hieu 100/2015/QH13
+  python -m lawdata.cong.bo_luat --tat-ca
 """
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ def in_xem_truoc(cfg, ds: list[DieuNguCanh], so_mau: int = 3) -> None:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.ingest.nap_bo_luat", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.cong.bo_luat", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     g = p.add_mutually_exclusive_group(required=True)

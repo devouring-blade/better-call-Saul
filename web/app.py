@@ -28,7 +28,7 @@ from urllib.parse import quote
 from lawdata.nen import config, db, quan_tri
 from lawdata.truy_van import truy_van
 from lawdata.doc import vi_tri as VT
-from lawdata.amendments import duyet as D
+from lawdata.duyet import duyet as D
 from lawdata.nen.thoi_gian import hom_nay
 
 GOC = Path(__file__).resolve().parent
@@ -152,7 +152,7 @@ def _nguoi(request: Request | None = None) -> str:
 # ---------------- trang ----------------
 @app.get("/", response_class=HTMLResponse)
 def tong_quan(request: Request):
-    from lawdata.amendments.thu_tu import danh_sach
+    from lawdata.cong.thu_tu import danh_sach
     so_dong = quan_tri.dem_dong()
     chua_tao = any(v < 0 for v in so_dong.values())
     bo_luat, vb, nq, tk_xn, day_du = {}, {}, {}, None, None
@@ -171,7 +171,7 @@ def tong_quan(request: Request):
                 "SELECT n.so_hieu, n.trang_thai_xu_ly,"
                 " (SELECT count(*) FROM de_xuat x WHERE x.so_hieu_nguon=n.so_hieu AND x.trang_thai='cho_duyet') AS n_cho"
                 " FROM nghi_quyet_hdtp n").fetchall()}
-            from lawdata.amendments import xac_nhan as XN
+            from lawdata.duyet import xac_nhan as XN
             from lawdata.kiem_chung import do_day_du as DD
             tk_xn = XN.thong_ke(conn)
             day_du = {"vbhn": DD.tu_vbhn(conn, DD._da_khai_bao()), "data_raw": DD.tu_data_raw(),
@@ -187,8 +187,8 @@ def tong_quan(request: Request):
 def chay(request: Request, lenh: str = Form(...), so_hieu: str = Form(""), xem_truoc: str = Form(""),
          dong_y: str = Form("")):
     from lawdata import dung_lai
-    from lawdata.ingest import nap_bo_luat, nap_hdtp
-    from lawdata.amendments import xu_ly_sua_doi
+    from lawdata.cong import bo_luat as nap_bo_luat, huong_dan as nap_hdtp
+    from lawdata.cong import sua_doi as xu_ly_sua_doi
     from lawdata.truy_van import job_trang_thai
     tham = (["--so-hieu", so_hieu] if so_hieu else []) + (["--xem-truoc"] if xem_truoc else [])
     if lenh == "tao_bang":
@@ -302,7 +302,7 @@ def tu_choi_de_xuat(id: int, ly_do: str = Form(...), tiep: str = Form("")):
 # ---------------- xác nhận quyết định máy tự đưa ra (chay_thu) ----------------
 @app.get("/xac-nhan", response_class=HTMLResponse)
 def trang_xac_nhan(request: Request, nguon: str = "", thong_bao: str = ""):
-    from lawdata.amendments import xac_nhan as XN
+    from lawdata.duyet import xac_nhan as XN
     with db.ket_noi() as conn:
         tk = XN.thong_ke(conn)
         ds = XN.ds_de_xuat(conn, nguon)[:500]
@@ -315,7 +315,7 @@ def trang_xac_nhan(request: Request, nguon: str = "", thong_bao: str = ""):
 
 @app.post("/xac-nhan")
 async def xac_nhan_hang_loat(request: Request):
-    from lawdata.amendments import xac_nhan as XN
+    from lawdata.duyet import xac_nhan as XN
     form = await request.form()
     ids = [int(x) for x in form.getlist("id")]
     cds = [int(x) for x in form.getlist("chi_dan")]
@@ -337,7 +337,7 @@ async def xac_nhan_hang_loat(request: Request):
 
 @app.post("/de-xuat/{id}/xac-nhan")
 def xac_nhan_mot(id: int, ly_do: str = Form(""), khong_dong_y: str = Form("")):
-    from lawdata.amendments import xac_nhan as XN
+    from lawdata.duyet import xac_nhan as XN
     with db.ket_noi() as conn:
         try:
             if khong_dong_y:
@@ -389,7 +389,7 @@ def ghi_lien_ket(khoa: str = Form(...), ket_luan: str = Form(""), ghi_chu: str =
 def ra_soat_huong_dan(request: Request, thong_bao: str = ""):
     """Hướng dẫn / án lệ có Điều luật được trỏ tới đã bị sửa sau khi chúng ra đời: xem bản Điều luật trước và
     sau khi sửa, rồi bấm Đã rà soát."""
-    from lawdata.amendments import ra_soat_huong_dan as R
+    from lawdata.duyet import ra_soat_huong_dan as R
     with db.ket_noi() as conn:
         R.tinh_lai(conn)
         ds = R.danh_sach(conn)
@@ -406,7 +406,7 @@ def ra_soat_huong_dan(request: Request, thong_bao: str = ""):
 
 @app.post("/ra-soat-huong-dan")
 async def ra_soat_huong_dan_luu(request: Request):
-    from lawdata.amendments import ra_soat_huong_dan as R
+    from lawdata.duyet import ra_soat_huong_dan as R
     form = await request.form()
     chon = [form["mot"]] if form.get("mot") else form.getlist("chon")
     ghi_chu = str(form.get("ghi_chu") or "")
@@ -703,7 +703,7 @@ from functools import lru_cache
 def _phan_tich_file_bo_luat(so_hieu: str):
     """Đọc + tách một bộ luật từ file (giống hệt pipeline A), lưu đệm để trang Soi chạy nhanh."""
     from lawdata.doc.doc_file import _dong_docx
-    from lawdata.ingest.nap_bo_luat import cat_than
+    from lawdata.cong.bo_luat import cat_than
     from lawdata.doc.cay_dieu import phan_tich_van_ban
     from lawdata.doc.doc_file import doc_dong
     cfg = config.tim("bo_luat", so_hieu)

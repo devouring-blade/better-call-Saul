@@ -16,81 +16,22 @@ Kết quả đã lưu nằm ở bảng duyet_da_luu và chỉ được thêm/ghi
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 import time
 from collections import Counter
 
 from lawdata.nen import config, db
-from lawdata.amendments.duyet import LoiDuyet, duyet, nhap_tay, tu_choi, tu_choi_chi_dan
-from lawdata.amendments.thu_tu import danh_sach
-from lawdata.amendments.xu_ly_sua_doi import LoiPipelineB, ghi as ghi_sua_doi, phan_tich_van_ban
+from lawdata.duyet.duyet import LoiDuyet, duyet, nhap_tay, tu_choi, tu_choi_chi_dan
+from lawdata.duyet.luu_quyet_dinh import _ghi_luu, dau_vet, khoa_chi_dan, luu_ket_qua_duyet  # noqa: F401
+from lawdata.cong.thu_tu import danh_sach
+from lawdata.cong.sua_doi import LoiPipelineB, ghi as ghi_sua_doi, phan_tich_van_ban
 from lawdata.kiem_chung.doi_chieu_vbhn import LoiVBHN, doi_chieu
-from lawdata.ingest.nap_bo_luat import chuan_bi, ghi as ghi_bo_luat
+from lawdata.cong.bo_luat import chuan_bi, ghi as ghi_bo_luat
 
 # Bảng do pipeline A, B, C, E sinh ra: xóa khi dựng lại. an_le không thuộc chuỗi này nên giữ nguyên.
 BANG_DUNG_LAI = ["su_kien", "de_xuat", "chi_dan", "van_ban_hop_nhat", "huong_dan", "nghi_quyet_hdtp",
                  "van_ban_sua_doi", "dieu_luat", "bo_luat"]
-
-
-def _bam(x) -> str:
-    return hashlib.sha256(json.dumps(x, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()
-
-
-def dau_vet(dx: dict) -> str:
-    """Dấu vết của một đề xuất: đổi bất kỳ thứ gì người duyệt nhìn thấy thì dấu vết đổi."""
-    return _bam([dx["bang_dich"], dx["so_hieu_nguon"], dx["so_hieu"], dx["so_dieu"], dx["hanh_dong"],
-                 dx["valid_from"], dx["valid_to"], dx["tieu_de_de_xuat"], dx["noi_dung_de_xuat"],
-                 dx["vi_tri_de_xuat"], dx["huong_dan_cho"], dx["chuyen_tiep"]])
-
-
-def khoa_chi_dan(cd: dict) -> str:
-    return "|".join([cd["so_hieu_nguon"], cd["so_hieu_dich"], cd["vi_tri"],
-                     _bam([cd["cau_dan"], cd["noi_dung_trich"]])])
-
-
-# ---------------- lưu kết quả duyệt ----------------
-def _ghi_luu(conn, loai: str, khoa: str, du_lieu: dict) -> None:
-    conn.execute("INSERT INTO duyet_da_luu (loai, khoa, du_lieu) VALUES (%s,%s,%s)"
-                 " ON CONFLICT (loai, khoa) DO UPDATE SET du_lieu=excluded.du_lieu, luu_luc=now()",
-                 (loai, khoa, db.Jsonb(du_lieu)))
-
-
-def luu_ket_qua_duyet(conn) -> Counter:
-    """Chép mọi quyết định của người duyệt vào duyet_da_luu (gộp với lần lưu trước, không xóa gì)."""
-    n = Counter()
-    with conn.transaction():
-        # Bỏ qua đề xuất người duyệt "không đồng ý" (amendments/xac_nhan.py): quyết định mới của họ đã nằm sẵn trong
-        # duyet_da_luu, còn trạng thái trên de_xuat vẫn là quyết định cũ của máy cho tới khi dựng lại.
-        for dx in conn.execute("SELECT * FROM de_xuat WHERE trang_thai IN ('da_duyet','tu_choi')"
-                               " AND coalesce(ly_do, '') NOT LIKE 'KHÔNG ĐỒNG Ý%'").fetchall():
-            _ghi_luu(conn, "de_xuat", dau_vet(dx), {
-                "trang_thai": dx["trang_thai"], "nguoi_duyet": dx["nguoi_duyet"], "ly_do": dx["ly_do"],
-                "ngay_duyet": dx["ngay_duyet"].isoformat() if dx["ngay_duyet"] else None,
-                "so_hieu_nguon": dx["so_hieu_nguon"], "so_hieu": dx["so_hieu"], "so_dieu": dx["so_dieu"]})
-            n["de_xuat_" + dx["trang_thai"]] += 1
-        for cd in conn.execute("SELECT * FROM chi_dan WHERE lenh @> '[{\"mau\": \"nhap_tay\"}]'::jsonb").fetchall():
-            _ghi_luu(conn, "nhap_tay", khoa_chi_dan(cd), {"lenh": cd["lenh"], "nguoi": cd["lenh"][0].get("nguoi_nhap")})
-            n["nhap_tay"] += 1
-        # Chỉ dẫn bị từ chối TRỰC TIẾP (không phải hệ quả của việc từ chối một đề xuất).
-        for cd in conn.execute(
-                "SELECT * FROM chi_dan c WHERE trang_thai='tu_choi' AND NOT EXISTS (SELECT 1 FROM de_xuat d"
-                " WHERE c.id = ANY(d.chi_dan_ids) AND d.trang_thai='tu_choi')").fetchall():
-            _ghi_luu(conn, "tu_choi_chi_dan", khoa_chi_dan(cd), {"ly_do": cd["ly_do"]})
-            n["tu_choi_chi_dan"] += 1
-        # Kết quả rà soát hướng dẫn / án lệ (việc 1.3): theo vân tay hướng dẫn, số hiệu án lệ.
-        for bang, khoa in (("huong_dan", "trim(hash)"), ("an_le", "so_hieu")):
-            for r in conn.execute(f"SELECT {khoa} AS k, da_ra_soat_den, nguoi_ra_soat, ngay_ra_soat, ghi_chu_ra_soat"
-                                  f" FROM {bang} WHERE da_ra_soat_den IS NOT NULL").fetchall():
-                _ghi_luu(conn, "ra_soat", f"{bang}|{r['k']}", {
-                    "da_ra_soat_den": r["da_ra_soat_den"].isoformat(), "nguoi": r["nguoi_ra_soat"],
-                    "ngay": r["ngay_ra_soat"].isoformat() if r["ngay_ra_soat"] else None, "ghi_chu": r["ghi_chu_ra_soat"]})
-                n["ra_soat"] += 1
-        for r in conn.execute("SELECT so_hieu, so_dieu, hash, ngay_duyet FROM dieu_luat WHERE loai='goc'").fetchall():
-            _ghi_luu(conn, "ban_goc", f"{r['so_hieu']}|{r['so_dieu']}",
-                     {"hash": r["hash"].strip(), "ngay_duyet": r["ngay_duyet"].isoformat() if r["ngay_duyet"] else None})
-    return n
 
 
 def xoa_tang_1(conn) -> None:
@@ -237,7 +178,7 @@ def chay_chuoi(conn, qd, in_ra=print) -> Counter:
     in_ra("\n=== Văn bản sửa đổi ===")
     _xu_ly_van_ban_sua(conn, "van_ban_sua_doi", qd, tk, in_ra)
     in_ra("\n=== Nghị quyết HĐTP ===")
-    from lawdata.ingest.nap_hdtp import LoiPipelineC, ghi as ghi_nq, phan_tich as phan_tich_nq
+    from lawdata.cong.huong_dan import LoiPipelineC, ghi as ghi_nq, phan_tich as phan_tich_nq
     for nq in config.doc_nguon()["nghi_quyet_hdtp"]:
         sh = nq["so_hieu"]
         if not conn.execute("SELECT 1 FROM nghi_quyet_hdtp WHERE so_hieu=%s", (sh,)).fetchone():
@@ -253,7 +194,7 @@ def chay_chuoi(conn, qd, in_ra=print) -> Counter:
         in_ra(f"  {sh:18s} {n} Điều hướng dẫn đã ghi" + (f"; chờ duyệt {cho}" if cho else ""))
     in_ra("\n=== Nghị quyết HĐTP sửa nghị quyết HĐTP ===")
     _xu_ly_van_ban_sua(conn, "nghi_quyet_hdtp_sua_doi", qd, tk, in_ra)
-    from lawdata.amendments.ra_soat_huong_dan import tinh_lai
+    from lawdata.duyet.ra_soat_huong_dan import tinh_lai
     n = tinh_lai(conn)
     in_ra(f"\nHướng dẫn cần rà soát (Điều luật được hướng dẫn đã bị sửa sau khi hướng dẫn ra đời): {n['huong_dan']}")
     return tk
@@ -289,7 +230,7 @@ def con_lai(conn) -> dict:
 
 def giu_ket_qua_ra_soat(conn) -> None:
     """Áp lại kết quả rà soát hướng dẫn / án lệ đã lưu (cùng vân tay hướng dẫn, cùng số hiệu án lệ), rồi tính lại cờ."""
-    from lawdata.amendments.ra_soat_huong_dan import tinh_lai
+    from lawdata.duyet.ra_soat_huong_dan import tinh_lai
     with conn.transaction():
         for bang, khoa in (("huong_dan", "trim(h.hash)"), ("an_le", "h.so_hieu")):
             conn.execute(

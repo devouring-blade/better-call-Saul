@@ -2,7 +2,7 @@
 import pytest
 
 from lawdata.doc import vi_tri as VT
-from lawdata.amendments.cau_dan import KhongNhanDien, ngu_canh_tu_cau, phan_tich
+from lawdata.ap_lenh.cau_dan import KhongNhanDien, ngu_canh_tu_cau, phan_tich
 
 
 def _dich(lenh):

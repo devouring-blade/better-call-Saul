@@ -13,7 +13,7 @@ from datetime import date
 from lawdata.nen import db
 from lawdata.doc.cay_dieu import khoa_so, phan_tich_dieu
 from lawdata.doc.tham_chieu import bat_tham_chieu
-from lawdata.amendments.ap_lenh import LoiLenh, TrangThaiDieu, ap_nhom
+from lawdata.ap_lenh.ap_vao_cay import LoiLenh, TrangThaiDieu, ap_nhom
 
 
 def bang_cua(so_hieu: str) -> str:

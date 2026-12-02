@@ -4,7 +4,7 @@
   python -m lawdata.chay_thu --khong-reset
 
 LUÔN chạy trên DB thử (phapluat_test). DB chính không bị đụng tới: ở DB chính, mọi đề xuất phải
-do người duyệt (python -m lawdata.amendments.duyet hoặc trang web).
+do người duyệt (python -m lawdata.duyet.duyet hoặc trang web).
 
 Lệnh nhập tay đã chuẩn bị sẵn nằm trong examples/nhap_tay/*.json: {"so_hieu_nguon", "vi_tri", "lenh": [...]}.
 """

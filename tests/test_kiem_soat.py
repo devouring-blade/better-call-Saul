@@ -15,9 +15,9 @@ import psycopg
 import pytest
 
 from lawdata.nen import config, db, quan_tri
-from lawdata.amendments import xu_ly_sua_doi as X
-from lawdata.ingest.nap_bo_luat import chuan_bi, ghi as ghi_bo_luat
-from lawdata.amendments.duyet import duyet
+from lawdata.cong import sua_doi as X
+from lawdata.cong.bo_luat import chuan_bi, ghi as ghi_bo_luat
+from lawdata.duyet.duyet import duyet
 
 DSN_KIEM_THU = "postgresql://phapluat:phapluat@localhost:5433/phapluat_kiemthu"
 HL = "Luật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2027."

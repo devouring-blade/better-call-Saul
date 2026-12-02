@@ -3,10 +3,10 @@
 Khi nạp sẵn DB bằng `python -m lawdata.chay_thu`, mọi đề xuất được TỰ DUYỆT và lệnh nhập tay lấy từ
 examples/nhap_tay. Nguyên tắc "mọi thay đổi phải qua người duyệt" chỉ đúng khi một người thật xem lại từng quyết định đó.
 
-  python -m lawdata.amendments.xac_nhan ds [--nguon 12/2017/QH14]       # còn bao nhiêu quyết định chưa người xác nhận
-  python -m lawdata.amendments.xac_nhan xac_nhan --id 12 [--id 13 ...]  # người duyệt đồng ý với quyết định của máy
-  python -m lawdata.amendments.xac_nhan khong_dong_y --id 12 --ly-do "…" # người duyệt không đồng ý -> cần dựng lại kho
-  python -m lawdata.amendments.xac_nhan xac_nhan_nhap_tay --chi-dan 57   # xác nhận lệnh nhập tay lấy từ examples/
+  python -m lawdata.duyet.xac_nhan ds [--nguon 12/2017/QH14]       # còn bao nhiêu quyết định chưa người xác nhận
+  python -m lawdata.duyet.xac_nhan xac_nhan --id 12 [--id 13 ...]  # người duyệt đồng ý với quyết định của máy
+  python -m lawdata.duyet.xac_nhan khong_dong_y --id 12 --ly-do "…" # người duyệt không đồng ý -> cần dựng lại kho
+  python -m lawdata.duyet.xac_nhan xac_nhan_nhap_tay --chi-dan 57   # xác nhận lệnh nhập tay lấy từ examples/
 
 Người duyệt = tài khoản Windows (đổi bằng biến môi trường DULIEU_NGUOI_DUYET), giống trang web.
 Kết quả xác nhận được ghi vào duyet_da_luu nên giữ nguyên khi dựng lại kho. "Không đồng ý" ghi quyết định từ chối
@@ -20,7 +20,7 @@ import os
 import sys
 
 from lawdata.nen import db
-from lawdata.dung_lai import _ghi_luu, dau_vet, khoa_chi_dan
+from lawdata.duyet.luu_quyet_dinh import _ghi_luu, dau_vet, khoa_chi_dan
 
 NGUOI_TU_DONG = ("chay_thu",)
 
@@ -129,7 +129,7 @@ def xac_nhan_nhap_tay(conn, chi_dan_id: int, nguoi: str) -> None:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.amendments.xac_nhan", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.duyet.xac_nhan", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     sp = p.add_subparsers(dest="cmd", required=True)

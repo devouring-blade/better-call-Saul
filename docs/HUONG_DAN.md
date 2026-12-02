@@ -36,13 +36,13 @@ Trang web: http://127.0.0.1:8000. Muốn xem DB thử: thêm `--db thu`. Mọi n
 Xem trước (chỉ tách và in, không ghi):
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.ingest.nap_bo_luat --so-hieu 100/2015/QH13 --xem-truoc --so-mau 3
+.venv\Scripts\python.exe -m lawdata.cong.bo_luat --so-hieu 100/2015/QH13 --xem-truoc --so-mau 3
 ```
 
 Bạn sẽ thấy: 426 Điều, mỗi Điều được dựng thành cây (khoản, điểm), vị trí Phần/Chương/Mục, và `noi_dung` sẽ lưu (bản tuần tự hóa lại từ cây). Nạp thật:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.ingest.nap_bo_luat --so-hieu 100/2015/QH13
+.venv\Scripts\python.exe -m lawdata.cong.bo_luat --so-hieu 100/2015/QH13
 ```
 
 **Xem:** bảng `dieu_luat` có 426 dòng, `loai = goc`, `valid_from = 2018-01-01`, `valid_to` rỗng, `nguon_thay_doi = [{loai_lenh: ban_goc}]`; bảng `su_kien` có 426 dòng `them_phien_ban`. Chạy lại lệnh trên → bị chặn `A04_DA_NAP` (chống nạp trùng).
@@ -50,7 +50,7 @@ Bạn sẽ thấy: 426 Điều, mỗi Điều được dựng thành cây (kho�
 Nạp nốt 3 bộ luật còn lại (cần cho chuỗi BLTTHS/BLTTDS):
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.ingest.nap_bo_luat --tat-ca
+.venv\Scripts\python.exe -m lawdata.cong.bo_luat --tat-ca
 ```
 
 (Bộ đã nạp sẽ báo A04, bộ chưa nạp được nạp.)
@@ -58,7 +58,7 @@ Nạp nốt 3 bộ luật còn lại (cần cho chuỗi BLTTHS/BLTTDS):
 ## Bước 3. Xem thứ tự phải xử lý văn bản sửa đổi
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.thu_tu
+.venv\Scripts\python.exe -m lawdata.cong.thu_tu
 ```
 
 18 văn bản xếp theo ngày hiệu lực sớm nhất. Văn bản sau chỉ chạy được khi mọi văn bản trước **cùng bộ luật đích** đã `da_xu_ly` (bước B0). Ví dụ Luật 59/2024 sửa cả BLHS và BLTTHS nên phải chờ cả chuỗi BLTTHS (02/2021, 34/2024, 99/2025), mà 34/2024 lại sửa BLTTDS nên kéo theo cả chuỗi BLTTDS.
@@ -68,13 +68,13 @@ Nạp nốt 3 bộ luật còn lại (cần cho chuỗi BLTTHS/BLTTDS):
 Xem trước — thấy từng chỉ dẫn được tách, mẫu câu khớp, và lệnh sinh ra:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.xu_ly_sua_doi --so-hieu 12/2017/QH14 --xem-truoc
+.venv\Scripts\python.exe -m lawdata.cong.sua_doi --so-hieu 12/2017/QH14 --xem-truoc
 ```
 
 Xử lý thật (B1–B8: ghi `van_ban_sua_doi`, 246 dòng `chi_dan`, sinh 204 `de_xuat`):
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.xu_ly_sua_doi --so-hieu 12/2017/QH14
+.venv\Scripts\python.exe -m lawdata.cong.sua_doi --so-hieu 12/2017/QH14
 ```
 
 **Xem trong Adminer:**
@@ -93,15 +93,15 @@ Xử lý thật (B1–B8: ghi `van_ban_sua_doi`, 246 dòng `chi_dan`, sinh 204 `
 **Hoặc dòng lệnh:**
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.duyet ds --so-hieu-nguon 12/2017/QH14
+.venv\Scripts\python.exe -m lawdata.duyet.duyet ds --so-hieu-nguon 12/2017/QH14
 ```
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.duyet xem --id 6
+.venv\Scripts\python.exe -m lawdata.duyet.duyet xem --id 6
 ```
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.duyet duyet --id 6 --nguoi kien
+.venv\Scripts\python.exe -m lawdata.duyet.duyet duyet --id 6 --nguoi kien
 ```
 
 Từ chối thì bắt buộc nhập lý do: `... duyet tu_choi --id 6 --nguoi kien --ly-do "..."`.
@@ -120,24 +120,24 @@ Duyệt hết 204 đề xuất (bằng web hoặc lặp lệnh `duyet`). Khi m�
 Luật 59/2020/QH14 có một câu thay cụm từ “doanh nghiệp nhà nước” ở **7 luật khác nhau trong một câu**; chỉ một phần thuộc BLTTDS. Parser dừng lại với `khong_nhan_dien` (đúng thiết kế: không đoán). Khi tới lượt văn bản này:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.xu_ly_sua_doi --so-hieu 59/2020/QH14
+.venv\Scripts\python.exe -m lawdata.cong.sua_doi --so-hieu 59/2020/QH14
 ```
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.duyet chi_dan --so-hieu-nguon 59/2020/QH14
+.venv\Scripts\python.exe -m lawdata.duyet.duyet chi_dan --so-hieu-nguon 59/2020/QH14
 ```
 
 Nhập tay bằng **web** (trang Chỉ dẫn → nút *Nhập tay*: chọn loại lệnh `thay_cum_tu`, đích `điểm b khoản 2 Điều 74`, cụm từ cũ/mới) hoặc bằng file mẫu có sẵn:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.duyet nhap_tay --chi-dan <id> --lenh-file examples/nhap_tay/59-2020-QH14__khoan-3-dieu-217.json --nguoi kien
+.venv\Scripts\python.exe -m lawdata.duyet.duyet nhap_tay --chi-dan <id> --lenh-file examples/nhap_tay/59-2020-QH14__khoan-3-dieu-217.json --nguoi kien
 ```
 
 Đề xuất sinh ra có cảnh báo `W01_NHAP_TAY`; duyệt như bước 5.
 
 ## Bước 7. Đi hết chuỗi
 
-Lặp bước 4–6 theo thứ tự của `lawdata.amendments.thu_tu` (18 văn bản). Các ca đáng xem:
+Lặp bước 4–6 theo thứ tự của `lawdata.cong.thu_tu` (18 văn bản). Các ca đáng xem:
 - **86/2025/QH15**: bổ sung Điều 256a vào sau Điều 256; Điều 63 bị 2 chỉ dẫn con sửa → gộp thành 1 phiên bản; điều khoản chuyển tiếp (Điều 4) gắn vào mọi phiên bản mới.
 - **59/2024/QH15**: “Bãi bỏ chương XII” → 18 đề xuất bãi bỏ Điều 90–107 (chương được mở rộng thành từng Điều).
 - **99/2025/QH15**: cụm từ khớp nhờ bỏ qua hoa/thường (“Trung ương” ↔ “trung ương”) → cảnh báo `W05`; vị trí cấp “đoạn” (“đoạn 1 khoản 2 Điều 147”).
@@ -183,11 +183,11 @@ còn mục chưa xử lý.
 ## Bước 9. Nghị quyết HĐTP (pipeline C)
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.ingest.nap_hdtp --so-hieu 02/2018/NQ-HĐTP --xem-truoc
+.venv\Scripts\python.exe -m lawdata.cong.huong_dan --so-hieu 02/2018/NQ-HĐTP --xem-truoc
 ```
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.ingest.nap_hdtp --so-hieu 02/2018/NQ-HĐTP
+.venv\Scripts\python.exe -m lawdata.cong.huong_dan --so-hieu 02/2018/NQ-HĐTP
 ```
 
 Mỗi Điều của nghị quyết thành một đề xuất `bang_dich = huong_dan` kèm `huong_dan_cho` (Điều luật được hướng dẫn) → duyệt như bước 5 → bảng `huong_dan`. Tra cứu Điều 65 BLHS trên web sẽ hiện các Điều hướng dẫn án treo.
@@ -196,7 +196,7 @@ Mỗi Điều của nghị quyết thành một đề xuất `bang_dich = huong_
 nghị quyết bị sửa đã nạp và duyệt xong, xử lý như văn bản sửa đổi (bước 4), kết quả ghi vào bảng `huong_dan`:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.xu_ly_sua_doi --so-hieu 01/2022/NQ-HĐTP
+.venv\Scripts\python.exe -m lawdata.cong.sua_doi --so-hieu 01/2022/NQ-HĐTP
 ```
 
 Chỉ dẫn chỉ sửa biểu mẫu kèm theo được từ chối sẵn (biểu mẫu không lưu trong hệ thống). Trên web: Tổng quan → *Bước 3b*.
@@ -206,7 +206,7 @@ Chỉ dẫn chỉ sửa biểu mẫu kèm theo được từ chối sẵn (biể
 so bản Điều luật trước/sau lần sửa và bấm *Đã rà soát* ở trang **Rà soát hướng dẫn** (menu trên cùng), hoặc liệt kê bằng:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.ra_soat_huong_dan
+.venv\Scripts\python.exe -m lawdata.duyet.ra_soat_huong_dan
 ```
 
 **Chấm liên kết hướng dẫn → Điều luật.** VBHN không chấm được phần này. Liên kết có hai nguồn: Điều hướng dẫn *tự nêu*
@@ -236,7 +236,7 @@ ngày 02/12/2026 cần chạy `python -m lawdata.nen.quan_tri --db chinh tao_ban
 
 Khi một câu dẫn máy hiểu đúng câu chữ nhưng người quản trị chọn một cách hiểu khác (ví dụ BLTTHS Điều 496 theo
 Luật 103/2025: áp theo cách hiểu của văn bản hợp nhất), khai báo lệnh thay thế kèm căn cứ trong
-`lawdata/amendments/lenh_thay_the.yaml`. Pipeline B dùng lệnh đó thay cho lệnh máy hiểu (chỉ dẫn ghi là nhập tay,
+`lawdata/ap_lenh/lenh_thay_the.yaml`. Pipeline B dùng lệnh đó thay cho lệnh máy hiểu (chỉ dẫn ghi là nhập tay,
 đề xuất có cảnh báo W01), chỉ khi nguyên văn câu dẫn trong văn bản vẫn đúng như đã khai báo. Sau khi thêm, dựng lại kho
 (mục dưới) để đề xuất mới vào hàng chờ.
 
@@ -300,7 +300,7 @@ nguyên tắc "mọi thay đổi qua người duyệt" chưa thành sự thật.
 ngay: quyết định ngược lại được lưu và áp ở lần dựng lại kho kế tiếp. Dòng lệnh:
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.amendments.xac_nhan ds
+.venv\Scripts\python.exe -m lawdata.duyet.xac_nhan ds
 ```
 
 Sau khi bạn tự làm xong trên DB chính, số dòng từng bảng và hash phiên bản phải trùng với DB thử (trừ cột `nguoi_duyet`, `ngay_duyet`). Kiểm tra nhanh:

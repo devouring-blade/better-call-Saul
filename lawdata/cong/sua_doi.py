@@ -1,10 +1,10 @@
 """Pipeline B, bước B0-B8: xử lý một văn bản sửa đổi bộ luật (đặc tả mục 5), hoặc một nghị quyết HĐTP
 sửa nghị quyết HĐTP (đặc tả 6.2: cùng các bước, bảng đích là huong_dan).
 
-  python -m lawdata.amendments.xu_ly_sua_doi --so-hieu 12/2017/QH14 --xem-truoc   # chỉ phân tích và in, không ghi
-  python -m lawdata.amendments.xu_ly_sua_doi --so-hieu 12/2017/QH14
+  python -m lawdata.cong.sua_doi --so-hieu 12/2017/QH14 --xem-truoc   # chỉ phân tích và in, không ghi
+  python -m lawdata.cong.sua_doi --so-hieu 12/2017/QH14
 
-Sau bước này: duyệt bằng `python -m lawdata.amendments.duyet` (B9, B10) hoặc trang web.
+Sau bước này: duyệt bằng `python -m lawdata.duyet.duyet` (B9, B10) hoặc trang web.
 """
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ from functools import lru_cache
 from lawdata.nen import config, db
 from lawdata.doc import vi_tri as VT
 from lawdata.doc.doc_file import doc_dong
-from lawdata.amendments.cau_dan import KhongNhanDien, ngu_canh_tu_cau, phan_tich
-from lawdata.amendments.de_xuat import sinh_de_xuat
-from lawdata.amendments.hieu_luc import LoiNgayHieuLuc, doc_chuyen_tiep, doc_hieu_luc, doc_ngay_ban_hanh
-from lawdata.amendments.tach_chi_dan import LoiTachChiDan, tac_dong_den, tach
+from lawdata.ap_lenh.cau_dan import KhongNhanDien, ngu_canh_tu_cau, phan_tich
+from lawdata.duyet.de_xuat import sinh_de_xuat
+from lawdata.ap_lenh.hieu_luc import LoiNgayHieuLuc, doc_chuyen_tiep, doc_hieu_luc, doc_ngay_ban_hanh
+from lawdata.ap_lenh.tach_chi_dan import LoiTachChiDan, tac_dong_den, tach
 
 
 class LoiPipelineB(Exception):
@@ -40,7 +40,7 @@ def lenh_thay_the() -> dict[tuple[str, str], dict]:
     """Lệnh người quản trị chọn thay cho lệnh máy hiểu (lenh_thay_the.yaml), theo (văn bản, vị trí chỉ dẫn)."""
     import yaml
     from pathlib import Path
-    f = Path(__file__).resolve().parent / "lenh_thay_the.yaml"
+    f = Path(__file__).resolve().parents[1] / "ap_lenh" / "lenh_thay_the.yaml"
     ds = yaml.safe_load(f.read_text(encoding="utf-8")) if f.exists() else []
     return {(x["so_hieu_nguon"], x["vi_tri"]): x for x in ds or []}
 
@@ -211,7 +211,7 @@ def ghi(kq: dict, so_hieu: str) -> dict:
                      db.Jsonb(h["loi"]), c.la_cha, h.get("ly_do")))
         with conn.transaction():
             tk = sinh_de_xuat(conn, so_hieu)
-            from lawdata.amendments.duyet import dong_van_ban
+            from lawdata.duyet.duyet import dong_van_ban
             dong_van_ban(conn, so_hieu)   # văn bản chỉ có chỉ dẫn bị từ chối sẵn thì đóng luôn
         trang_thai = Counter(r["trang_thai"] for r in conn.execute(
             "SELECT trang_thai FROM chi_dan WHERE so_hieu_nguon=%s AND NOT la_cha", (so_hieu,)).fetchall())
@@ -251,7 +251,7 @@ def in_ket_qua(kq: dict, chi_tiet: bool) -> None:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.amendments.xu_ly_sua_doi", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.cong.sua_doi", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     p.add_argument("--so-hieu", required=True)
@@ -269,7 +269,7 @@ def main(argv=None) -> int:
         print(f"\n[{db.ten_db()}] Đã ghi. Chỉ dẫn theo trạng thái: {tk['chi_dan']}")
         print(f"[{db.ten_db()}] Đề xuất: {tk['de_xuat']['de_xuat_moi']} mới, {tk['de_xuat']['loi']} nhóm lỗi, "
               f"{tk['de_xuat']['cho_phien_ban_truoc']} nhóm chờ phiên bản trước được duyệt.")
-        print("Tiếp theo: python -m lawdata.amendments.duyet ds  (hoặc mở trang web duyệt)")
+        print("Tiếp theo: python -m lawdata.duyet.duyet ds  (hoặc mở trang web duyệt)")
     except (LoiPipelineB, LoiTachChiDan, LoiNgayHieuLuc, KeyError, FileNotFoundError) as e:
         print(f"LỖI: {e}")
         return 1

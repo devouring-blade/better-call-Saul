@@ -15,8 +15,8 @@ import pytest
 
 from lawdata.nen import config, db, quan_tri
 from lawdata import dung_lai
-from lawdata.amendments import xu_ly_sua_doi as X
-from lawdata.amendments.duyet import duyet
+from lawdata.cong import sua_doi as X
+from lawdata.duyet.duyet import duyet
 
 DSN = "postgresql://phapluat:phapluat@localhost:5433/phapluat_dunglai"
 BLTTDS = "92/2015/QH13"

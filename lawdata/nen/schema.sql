@@ -124,7 +124,7 @@ ALTER TABLE van_ban_hop_nhat ADD COLUMN IF NOT EXISTS ket_qua jsonb;
 ALTER TABLE van_ban_sua_doi DROP CONSTRAINT IF EXISTS van_ban_sua_doi_loai_check;
 ALTER TABLE van_ban_sua_doi ADD CONSTRAINT van_ban_sua_doi_loai_check CHECK (loai IN
   ('luat_sua_doi','luat_khac','dinh_chinh','nq_quoc_hoi','nq_hdtp_sua_doi'));
--- Rà soát hướng dẫn / án lệ khi Điều luật được hướng dẫn bị sửa (lawdata/amendments/ra_soat_huong_dan.py):
+-- Rà soát hướng dẫn / án lệ khi Điều luật được hướng dẫn bị sửa (lawdata/duyet/ra_soat_huong_dan.py):
 -- da_ra_soat_den = ngày bắt đầu của lần sửa mới nhất người duyệt đã xem.
 ALTER TABLE huong_dan ADD COLUMN IF NOT EXISTS da_ra_soat_den date;
 ALTER TABLE huong_dan ADD COLUMN IF NOT EXISTS nguoi_ra_soat text;

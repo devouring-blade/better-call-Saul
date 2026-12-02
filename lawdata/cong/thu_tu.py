@@ -1,6 +1,6 @@
 """Liệt kê văn bản sửa đổi theo thứ tự phải xử lý (ngày hiệu lực sớm nhất), kèm trạng thái trong DB.
 
-  python -m lawdata.amendments.thu_tu
+  python -m lawdata.cong.thu_tu
 """
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import argparse
 import sys
 
 from lawdata.nen import config, db
-from lawdata.amendments.xu_ly_sua_doi import ngay_hieu_luc_som_nhat
+from lawdata.cong.sua_doi import ngay_hieu_luc_som_nhat
 
 
 def danh_sach(nhom: str = "van_ban_sua_doi") -> list[dict]:
@@ -29,7 +29,7 @@ def danh_sach(nhom: str = "van_ban_sua_doi") -> list[dict]:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.amendments.thu_tu")
+    p = argparse.ArgumentParser(prog="python -m lawdata.cong.thu_tu")
     db.them_tham_so_db(p)
     a = p.parse_args(argv)
     db.ap_tham_so_db(a)

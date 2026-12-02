@@ -1,13 +1,13 @@
 """B9-B10: duyệt / từ chối đề xuất, nhập tay chỉ dẫn, đóng văn bản (đặc tả 5.8, 5.10, 5.12).
 
-  python -m lawdata.amendments.duyet ds [--so-hieu-nguon 86/2025/QH15]     # hàng chờ duyệt
-  python -m lawdata.amendments.duyet xem --id 12                           # diff cũ/mới + căn cứ
-  python -m lawdata.amendments.duyet duyet --id 12 --nguoi kien
-  python -m lawdata.amendments.duyet tu_choi --id 12 --nguoi kien --ly-do "..."
-  python -m lawdata.amendments.duyet chi_dan --so-hieu-nguon 12/2017/QH14 [--trang-thai loi]
-  python -m lawdata.amendments.duyet nhap_tay --chi-dan 57 --lenh-file lenh.json --nguoi kien
-  python -m lawdata.amendments.duyet tu_choi_chi_dan --chi-dan 57 --ly-do "ngoài phạm vi"
-  python -m lawdata.amendments.duyet duyet_tat_ca --so-hieu-nguon 12/2017/QH14 --nguoi kien
+  python -m lawdata.duyet.duyet ds [--so-hieu-nguon 86/2025/QH15]     # hàng chờ duyệt
+  python -m lawdata.duyet.duyet xem --id 12                           # diff cũ/mới + căn cứ
+  python -m lawdata.duyet.duyet duyet --id 12 --nguoi kien
+  python -m lawdata.duyet.duyet tu_choi --id 12 --nguoi kien --ly-do "..."
+  python -m lawdata.duyet.duyet chi_dan --so-hieu-nguon 12/2017/QH14 [--trang-thai loi]
+  python -m lawdata.duyet.duyet nhap_tay --chi-dan 57 --lenh-file lenh.json --nguoi kien
+  python -m lawdata.duyet.duyet tu_choi_chi_dan --chi-dan 57 --ly-do "ngoài phạm vi"
+  python -m lawdata.duyet.duyet duyet_tat_ca --so-hieu-nguon 12/2017/QH14 --nguoi kien
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pathlib import Path
 from lawdata.nen import db
 from lawdata.doc.chuan_hoa import tinh_hash
 from lawdata.nen.thoi_gian import hom_nay, trang_thai_tai
-from lawdata.amendments.de_xuat import sinh_de_xuat
+from lawdata.duyet.de_xuat import sinh_de_xuat
 
 
 class LoiDuyet(Exception):
@@ -86,7 +86,7 @@ def duyet(conn, id_de_xuat: int, nguoi: str) -> dict:
                      (nguoi, dx["id"]))
         _cap_nhat_chi_dan_sau_duyet(conn, dx)
         # Cờ "cần rà soát" của hướng dẫn / án lệ tính lại theo ngày (một câu lệnh SQL, không phụ thuộc thứ tự nạp).
-        from lawdata.amendments.ra_soat_huong_dan import tinh_lai
+        from lawdata.duyet.ra_soat_huong_dan import tinh_lai
         tinh_lai(conn)
     # Ngoài transaction duyệt: sinh đề xuất các nhóm đang chờ phiên bản này, rồi B10.
     with conn.transaction():
@@ -249,7 +249,7 @@ def in_de_xuat(dx: dict, co_mau: bool = True) -> None:
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.amendments.duyet", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.duyet.duyet", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     sp = p.add_subparsers(dest="cmd", required=True)

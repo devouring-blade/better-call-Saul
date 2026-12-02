@@ -9,7 +9,7 @@ Quy tắc (tính theo ngày, không phụ thuộc thứ tự nạp):
   Án lệ: như trên, so với ngày bắt đầu áp dụng án lệ.
 Bấm "Đã rà soát" = ghi da_ra_soat_den = ngày bắt đầu của lần sửa mới nhất đã xem; lần sửa sau mốc đó lại bật cờ.
 
-  python -m lawdata.amendments.ra_soat_huong_dan            # liệt kê hướng dẫn / án lệ cần rà soát
+  python -m lawdata.duyet.ra_soat_huong_dan            # liệt kê hướng dẫn / án lệ cần rà soát
 """
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def da_ra_soat(conn, bang: str, khoa: str, nguoi: str, ghi_chu: str = "") -> Non
 def main(argv=None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(prog="python -m lawdata.amendments.ra_soat_huong_dan", description=__doc__,
+    p = argparse.ArgumentParser(prog="python -m lawdata.duyet.ra_soat_huong_dan", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     db.them_tham_so_db(p)
     a = p.parse_args(argv)

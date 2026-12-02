@@ -8,9 +8,9 @@ from datetime import date
 import psycopg
 import pytest
 
-from lawdata.amendments.ap_lenh import thay_trong_chuoi
-from lawdata.amendments.cau_dan import phan_tich
-from lawdata.amendments.xu_ly_sua_doi import LY_DO_BIEU_MAU, phan_tich_van_ban
+from lawdata.ap_lenh.ap_vao_cay import thay_trong_chuoi
+from lawdata.ap_lenh.cau_dan import phan_tich
+from lawdata.cong.sua_doi import LY_DO_BIEU_MAU, phan_tich_van_ban
 
 DSN_THU = "postgresql://phapluat:phapluat@localhost:5433/phapluat_test"
 

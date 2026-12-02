@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from lawdata.doc import vi_tri as VT
-from lawdata.amendments.tach_chi_dan import Nut
+from lawdata.ap_lenh.tach_chi_dan import Nut
 
 NGAY = r"(?P<d>\d{1,2}) tháng (?P<m>\d{1,2}) năm (?P<y>\d{4})"
 # Nghị quyết HĐTP viết: "Nghị quyết này đã được Hội đồng Thẩm phán ... thông qua ngày ... và có hiệu lực thi hành kể từ ngày ..."
