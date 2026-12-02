@@ -334,6 +334,12 @@ def main(argv=None) -> int:
     t0 = time.time()
     with db.ket_noi() as conn:
         if a.dong_y:
+            from lawdata.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
+            try:
+                tu_sao_luu_neu_chinh("dung-lai")
+            except LoiSaoLuu as e:
+                print(f"LỖI: không sao lưu được DB chính nên KHÔNG dựng lại: {e}")
+                return 1
             n = luu_ket_qua_duyet(conn)
             print(f"[{db.ten_db()}] Đã lưu kết quả duyệt: {n['de_xuat_da_duyet']} đề xuất đã duyệt,"
                   f" {n['de_xuat_tu_choi']} đề xuất bị từ chối, {n['nhap_tay']} lệnh nhập tay,"

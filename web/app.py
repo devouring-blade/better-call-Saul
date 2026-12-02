@@ -33,6 +33,26 @@ from lawdata.thoi_gian import hom_nay
 
 GOC = Path(__file__).resolve().parent
 app = FastAPI(title="Hệ thống dữ liệu luật theo thời gian")
+
+
+_ngay_da_kiem = None
+
+
+@app.middleware("http")
+async def _trang_thai_hom_nay(request: Request, call_next):
+    """Sang ngày mới thì tự chạy job cập nhật trang_thai (một lần mỗi ngày) trước khi hiện trang."""
+    global _ngay_da_kiem
+    if _ngay_da_kiem != hom_nay() and not request.url.path.startswith("/static"):
+        from lawdata.query.job_trang_thai import dam_bao_hom_nay
+        try:
+            with db.ket_noi() as conn:
+                dam_bao_hom_nay(conn)
+            _ngay_da_kiem = hom_nay()
+        except Exception:  # noqa: BLE001 — DB chưa tạo bảng: trang Tổng quan sẽ hướng dẫn tạo
+            pass
+    return await call_next(request)
+
+
 app.mount("/static", StaticFiles(directory=GOC / "static"), name="static")
 tpl = Jinja2Templates(directory=GOC / "templates")
 tpl.env.globals["ten_db"] = lambda: db.ten_db()

@@ -34,6 +34,12 @@ def main(argv=None) -> int:
     db.chon_db(a.db)
     t0 = time.time()
     if not a.khong_reset:
+        from lawdata.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
+        try:
+            tu_sao_luu_neu_chinh("chay-thu")
+        except LoiSaoLuu as e:
+            print(f"LỖI: không sao lưu được DB chính nên KHÔNG xóa: {e}")
+            return 1
         quan_tri.xoa_het()
         quan_tri.tao_bang()
     with db.ket_noi() as conn:

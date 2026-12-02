@@ -41,7 +41,8 @@ Lệnh trên reset DB thử rồi chạy toàn chuỗi: nạp 4 bộ luật → 
 
 | Bước | Lệnh |
 |---|---|
-| Tạo bảng / xóa sạch | `python -m lawdata.quan_tri tao_bang` · `reset --dong-y` · `trang_thai` |
+| Tạo bảng / xóa sạch | `python -m lawdata.quan_tri tao_bang` · `reset --db thu --dong-y` (bắt buộc ghi rõ `--db`) · `trang_thai` |
+| Sao lưu / khôi phục | `python -m lawdata.sao_luu tao` · `ds` · `khoi_phuc --file ... --dong-y` (thư mục `sao_luu/`) |
 | A. Nạp bộ luật gốc | `python -m lawdata.ingest.nap_bo_luat --so-hieu 100/2015/QH13 [--xem-truoc]` · `--tat-ca` |
 | Thứ tự xử lý | `python -m lawdata.amendments.thu_tu` |
 | B. Văn bản sửa đổi (B0–B8) | `python -m lawdata.amendments.xu_ly_sua_doi --so-hieu 12/2017/QH14 [--xem-truoc]` |

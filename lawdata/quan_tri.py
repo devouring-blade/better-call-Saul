@@ -1,7 +1,8 @@
 """Quản trị DB: tạo bảng, xóa sạch làm lại, xem số dòng từng bảng.
 
   python -m lawdata.quan_tri tao_bang
-  python -m lawdata.quan_tri reset --dong-y      # xóa SẠCH mọi bảng rồi tạo lại
+  python -m lawdata.quan_tri reset --db thu --dong-y     # xóa SẠCH mọi bảng rồi tạo lại (bắt buộc ghi rõ --db;
+                                                        # DB chính được tự sao lưu trước, xem lawdata/sao_luu.py)
   python -m lawdata.quan_tri trang_thai
 """
 from __future__ import annotations
@@ -12,7 +13,7 @@ from pathlib import Path
 
 from lawdata import db
 
-BANG = ["duyet_da_luu", "su_kien", "de_xuat", "chi_dan", "van_ban_hop_nhat", "an_le", "huong_dan",
+BANG = ["job_lan_chay", "duyet_da_luu", "su_kien", "de_xuat", "chi_dan", "van_ban_hop_nhat", "an_le", "huong_dan",
         "nghi_quyet_hdtp", "van_ban_sua_doi", "dieu_luat", "bo_luat"]
 
 
@@ -49,8 +50,18 @@ def main(argv=None) -> int:
         tao_bang()
         print(f"[{db.ten_db()}] Đã tạo bảng (bảng đã có thì giữ nguyên).")
     elif a.lenh == "reset":
+        import os
+        if not a.db and not os.environ.get("DULIEU_DSN"):
+            print("Reset phải ghi rõ DB: --db thu (DB thử) hoặc --db chinh (DB chính). Không có mặc định để tránh xóa nhầm.")
+            return 1
         if not a.dong_y:
-            print("Reset sẽ XÓA SẠCH mọi dữ liệu. Chạy lại với --dong-y để xác nhận.")
+            print(f"Reset sẽ XÓA SẠCH mọi dữ liệu của DB {db.ten_db()}. Chạy lại với --dong-y để xác nhận.")
+            return 1
+        from lawdata.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
+        try:
+            tu_sao_luu_neu_chinh("reset")
+        except LoiSaoLuu as e:
+            print(f"LỖI: không sao lưu được DB chính nên KHÔNG reset: {e}")
             return 1
         xoa_het()
         tao_bang()

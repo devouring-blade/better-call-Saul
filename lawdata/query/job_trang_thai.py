@@ -7,6 +7,7 @@ Lập lịch trên Windows (Task Scheduler), ví dụ:
   schtasks /Create /SC DAILY /ST 00:05 /TN "phapluat_trang_thai" ^
     /TR "E:\\Work_Space\\better-call-Saul\\.venv\\Scripts\\python.exe -m lawdata.query.job_trang_thai"
 valid_from / valid_to là nguồn sự thật: job chậm thì truy vấn theo ngày vẫn đúng.
+Không lập lịch cũng được: trang web và lệnh truy vấn gọi dam_bao_hom_nay() để tự chạy job khi sang ngày mới.
 """
 from __future__ import annotations
 
@@ -37,15 +38,39 @@ RETURNING d.hash
 """
 
 
-def chay(ngay: date) -> dict[str, int]:
+def _cap_nhat(conn, ngay: date) -> dict[str, int]:
     out = {}
-    with db.giao_dich() as conn:
-        for bang in ("dieu_luat", "huong_dan"):
-            ds = conn.execute(SQL.format(bang=bang), {"ngay": ngay}).fetchall()
-            for r in ds:
-                conn.execute("INSERT INTO su_kien (loai, bang, hash) VALUES ('doi_hieu_luc', %s, %s)", (bang, r["hash"]))
-            out[bang] = len(ds)
+    for bang in ("dieu_luat", "huong_dan"):
+        ds = conn.execute(SQL.format(bang=bang), {"ngay": ngay}).fetchall()
+        for r in ds:
+            conn.execute("INSERT INTO su_kien (loai, bang, hash) VALUES ('doi_hieu_luc', %s, %s)", (bang, r["hash"]))
+        out[bang] = len(ds)
+    conn.execute("INSERT INTO job_lan_chay (ten, ngay) VALUES ('trang_thai', %s)"
+                 " ON CONFLICT (ten) DO UPDATE SET ngay = excluded.ngay, luc = now()", (ngay,))
     return out
+
+
+def chay(ngay: date) -> dict[str, int]:
+    with db.giao_dich() as conn:
+        return _cap_nhat(conn, ngay)
+
+
+def dam_bao_hom_nay(conn) -> dict[str, int] | None:
+    """Gọi trước khi đọc trang_thai: nếu job chưa chạy cho hôm nay thì chạy ngay (một câu UPDATE, vài chục ms).
+    Nhờ vậy nhãn hiệu lực không bị cũ khi máy chưa lập lịch job hằng ngày. Trả None nếu hôm nay đã chạy."""
+    ngay = hom_nay()
+    try:
+        r = conn.execute("SELECT ngay FROM job_lan_chay WHERE ten='trang_thai'").fetchone()
+    except Exception:  # noqa: BLE001 — DB cũ chưa có bảng job_lan_chay (chạy quan_tri tao_bang)
+        return None
+    if r and r["ngay"] == ngay:
+        return None
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(7301)")  # hai tiến trình cùng gọi: chỉ một cái cập nhật
+        r = conn.execute("SELECT ngay FROM job_lan_chay WHERE ten='trang_thai'").fetchone()
+        if r and r["ngay"] == ngay:
+            return None
+        return _cap_nhat(conn, ngay)
 
 
 def main(argv=None) -> int:

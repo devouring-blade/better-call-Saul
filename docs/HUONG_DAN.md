@@ -226,6 +226,10 @@ ra một mẫu cố định 30 liên kết mỗi nguồn; đọc hai bên rồi 
 
 Tính lại `trang_thai` từ `valid_from/valid_to` và ghi `su_kien(doi_hieu_luc)` cho dòng đổi. Thử giả lập: `--ngay 2028-01-01`.
 
+Không lập lịch cũng không sao: trang web (lần mở đầu tiên mỗi ngày) và lệnh `truy_van` tự chạy job này khi sang ngày mới
+(bảng `job_lan_chay` ghi ngày chạy gần nhất), nên nhãn *hiệu lực / hết hiệu lực* trên web không bị cũ. DB tạo từ trước
+ngày 02/12/2026 cần chạy `python -m lawdata.quan_tri --db chinh tao_bang` một lần để có bảng này.
+
 ---
 
 ## Lệnh thay thế cho câu dẫn hiểu được nhiều cách
@@ -250,15 +254,37 @@ y hệt lần trước thì tự áp lại đúng quyết định cũ, giữ ng�
 .venv\Scripts\python.exe -m lawdata.dung_lai --tiep
 ```
 
-Làm được ngay trên web: trang **Tổng quan** → mục *Dựng lại kho*. Mất khoảng 3 phút.
+Làm được ngay trên web: trang **Tổng quan** → mục *Dựng lại kho*. Mất khoảng 3 phút. Trên DB chính, lệnh tự sao lưu
+trước khi xóa (mục *Sao lưu và khôi phục*); không sao lưu được thì dừng, không xóa gì.
 
 ## Làm lại từ đầu
 
 ```powershell
-.venv\Scripts\python.exe -m lawdata.quan_tri reset --dong-y
+.venv\Scripts\python.exe -m lawdata.quan_tri reset --db chinh --dong-y
 ```
 
-Xóa sạch DB chính và tạo lại bảng trống. (Thêm `--db thu` để reset DB thử.)
+Xóa sạch DB và tạo lại bảng trống. Phải ghi rõ `--db chinh` hoặc `--db thu` (không có mặc định, để không xóa nhầm DB
+chính). Reset DB chính thì tự sao lưu trước.
+
+## Sao lưu và khôi phục
+
+```powershell
+.venv\Scripts\python.exe -m lawdata.sao_luu tao --ghi-chu "truoc khi duyet dot 2"
+```
+
+```powershell
+.venv\Scripts\python.exe -m lawdata.sao_luu ds
+```
+
+Bản sao lưu (pg_dump, khoảng 12 MB) nằm ở thư mục `sao_luu/`, không đưa lên git; mỗi DB giữ 10 bản mới nhất. Các lệnh
+`quan_tri reset`, `dung_lai --dong-y`, `chay_thu --db chinh` tự sao lưu DB chính trước khi xóa. Khôi phục (ghi đè toàn bộ
+DB đích, DB đích được sao lưu trước):
+
+```powershell
+.venv\Scripts\python.exe -m lawdata.sao_luu --db chinh khoi_phuc --file sao_luu\phapluat_YYYYMMDD-HHMMSS.dump --dong-y
+```
+
+Thư mục `sao_luu/` vẫn nằm trên cùng ổ đĩa với dự án: thỉnh thoảng chép bản mới nhất sang nơi khác (USB, ổ mạng).
 
 ## So kết quả của bạn với lần chạy thử tự động
 
@@ -350,4 +376,4 @@ của việc lọc.
 .venv\Scripts\python.exe -m pytest -q
 ```
 
-99 ca: T1–T12 của đặc tả + các mẫu mở rộng + áp lệnh (mỗi loại lệnh một ca đúng và ca lỗi) + cây Điều ổn định trên toàn bộ 4 bộ luật + 5 bài kiểm soát lỗi + benchmark toàn bộ 15 VBHN trên DB thử (cần chạy `lawdata.chay_thu` trước; mất vài phút) + khung thí nghiệm truy xuất (`tests/test_truy_xuat.py`) + chỉ số benchmark độc lập, xác nhận tự duyệt, độ đầy đủ, chấm liên kết hướng dẫn.
+104 ca: T1–T12 của đặc tả + các mẫu mở rộng + áp lệnh (mỗi loại lệnh một ca đúng và ca lỗi) + cây Điều ổn định trên toàn bộ 4 bộ luật + 5 bài kiểm soát lỗi + benchmark toàn bộ 15 VBHN trên DB thử (cần chạy `lawdata.chay_thu` trước; mất vài phút) + khung thí nghiệm truy xuất (`tests/test_truy_xuat.py`) + chỉ số benchmark độc lập, xác nhận tự duyệt, độ đầy đủ, chấm liên kết hướng dẫn, vận hành an toàn (reset, sao lưu, job trạng thái).

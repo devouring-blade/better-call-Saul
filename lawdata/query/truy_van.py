@@ -141,6 +141,8 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
     db.ap_tham_so_db(a)
     with db.ket_noi() as conn:
+        from lawdata.query.job_trang_thai import dam_bao_hom_nay
+        dam_bao_hom_nay(conn)
         if a.cmd == "lay_dieu":
             r = lay_dieu(conn, a.so_hieu, a.dieu, a.ngay)
             if r:
