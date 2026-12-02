@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from lawdata.nen import db
+from lawdata.kho import db
 
 FILE_DA_XEM = Path(__file__).resolve().parent / "lien_ket_da_xem.yaml"
 CO_MAU = 30

@@ -10,7 +10,7 @@ import hashlib
 import json
 from collections import Counter
 
-from lawdata.nen import db
+from lawdata.kho import db
 
 
 def _bam(x) -> str:

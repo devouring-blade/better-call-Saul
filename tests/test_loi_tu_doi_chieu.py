@@ -1,7 +1,7 @@
 """Ba lỗi phát hiện khi đối chiếu tầng 1 với VBHN (20/11/2026) — mỗi lỗi một ca kiểm thử."""
 from lawdata.doc.cay_dieu import phan_tich_dieu, tach_diem_dinh_dong, tuan_tu_hoa
-from lawdata.ap_lenh.ap_vao_cay import TrangThaiDieu, ap_nhom
-from lawdata.ap_lenh.cau_dan import phan_tich
+from lawdata.doc.ap_vao_cay import TrangThaiDieu, ap_nhom
+from lawdata.doc.cau_dan import phan_tich
 
 
 def _ap(cay, cau, noi_dung, so_dieu):

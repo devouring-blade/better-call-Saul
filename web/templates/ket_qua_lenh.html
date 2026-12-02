@@ -1,18 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
-<p><a href="/">← Tổng quan</a></p>
-<h1>{{ lenh }} {{ so_hieu }} {% if xem_truoc %}<span class="nhan vang">xem trước — chưa ghi DB</span>{% endif %}</h1>
+<p><a href="/nang-cao">← Nâng cao</a></p>
+<h1>{{ lenh }}</h1>
 <pre class="out">{{ out }}</pre>
-{% if lenh == 'xu_ly_sua_doi' and not xem_truoc %}
-<p><a class="nut chinh" href="/hang-cho?nguon={{ so_hieu }}">Sang hàng chờ duyệt của {{ so_hieu }} →</a>
-   <a class="nut" href="/chi-dan?nguon={{ so_hieu }}">Xem các chỉ dẫn</a></p>
-{% elif lenh == 'xu_ly_sua_doi' and xem_truoc %}
-<form method="post" action="/chay"><input type="hidden" name="lenh" value="xu_ly_sua_doi"><input type="hidden" name="so_hieu" value="{{ so_hieu }}"><button class="chinh">Xử lý thật (ghi chỉ dẫn + sinh đề xuất)</button></form>
-{% elif lenh == 'nap_bo_luat' and xem_truoc %}
-<form method="post" action="/chay"><input type="hidden" name="lenh" value="nap_bo_luat"><input type="hidden" name="so_hieu" value="{{ so_hieu }}"><button class="chinh">Nạp thật</button></form>
-{% elif lenh == 'nap_hdtp' and xem_truoc %}
-<form method="post" action="/chay"><input type="hidden" name="lenh" value="nap_hdtp"><input type="hidden" name="so_hieu" value="{{ so_hieu }}"><button class="chinh">Nạp thật</button></form>
-{% elif lenh == 'nap_hdtp' %}
-<p><a class="nut chinh" href="/hang-cho?nguon={{ so_hieu }}">Sang hàng chờ duyệt →</a></p>
-{% endif %}
 {% endblock %}

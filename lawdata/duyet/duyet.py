@@ -17,9 +17,9 @@ import json
 import sys
 from pathlib import Path
 
-from lawdata.nen import db
+from lawdata.kho import db
 from lawdata.doc.chuan_hoa import tinh_hash
-from lawdata.nen.thoi_gian import hom_nay, trang_thai_tai
+from lawdata.kho.thoi_gian import hom_nay, trang_thai_tai
 from lawdata.duyet.de_xuat import sinh_de_xuat
 
 
@@ -304,7 +304,7 @@ def main(argv=None) -> int:
                 raw = Path(a.lenh_file).read_text(encoding="utf-8") if a.lenh_file else a.lenh
                 lenh = json.loads(raw)
                 if isinstance(lenh, dict):
-                    lenh = lenh["lenh"] if "lenh" in lenh else [lenh]   # chấp nhận file mẫu examples/nhap_tay/*.json
+                    lenh = lenh["lenh"] if "lenh" in lenh else [lenh]   # chấp nhận file mẫu lawdata/duyet/nhap_tay_*.json
                 tk = nhap_tay(conn, a.chi_dan, lenh, a.nguoi)
                 print(f"Đã lưu lệnh nhập tay cho chỉ dẫn #{a.chi_dan}. Kết quả sinh đề xuất: {tk}")
             elif a.cmd == "tu_choi_chi_dan":

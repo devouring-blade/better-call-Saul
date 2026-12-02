@@ -6,7 +6,7 @@
 LUÔN chạy trên DB thử (phapluat_test). DB chính không bị đụng tới: ở DB chính, mọi đề xuất phải
 do người duyệt (python -m lawdata.duyet.duyet hoặc trang web).
 
-Lệnh nhập tay đã chuẩn bị sẵn nằm trong examples/nhap_tay/*.json: {"so_hieu_nguon", "vi_tri", "lenh": [...]}.
+Lệnh nhập tay đã chuẩn bị sẵn nằm trong lawdata/duyet/nhap_tay_*.json: {"so_hieu_nguon", "vi_tri", "lenh": [...]}.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import argparse
 import sys
 import time
 
-from lawdata.nen import db, quan_tri
+from lawdata.kho import db, quan_tri
 from lawdata.dung_lai import DuyetTatCa, chay_chuoi, doi_chieu_tat_ca
 
 
@@ -34,7 +34,7 @@ def main(argv=None) -> int:
     db.chon_db(a.db)
     t0 = time.time()
     if not a.khong_reset:
-        from lawdata.nen.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
+        from lawdata.kho.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
         try:
             tu_sao_luu_neu_chinh("chay-thu")
         except LoiSaoLuu as e:

@@ -5,7 +5,7 @@ from datetime import date
 import psycopg
 import pytest
 
-from lawdata.nen import db
+from lawdata.kho import db
 from lawdata.duyet import xac_nhan as XN
 from lawdata.kiem_chung import do_day_du as DD
 from lawdata.kiem_chung import lien_ket as LK

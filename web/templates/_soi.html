@@ -19,11 +19,11 @@
   <span class="mo">&nbsp; Gợi ý: Điều 1 (không chia khoản), 2 (có khoản), 3 (khoản + điểm + dòng tiếp), 136 (tiêu đề dài), 426</span>
 </form>{% endif %}
 
-{% if loi %}<div class="thong-bao loi">{{ loi }}{% if chua_nap %} <a class="nut" href="/">Đến trang Tổng quan</a>{% endif %}</div>{% else %}
+{% if loi %}<div class="thong-bao loi">{{ loi }}{% if chua_nap %} <a class="nut" href="/">Đến trang Nạp văn bản</a>{% endif %}</div>{% else %}
 
 <h2>① File nguồn</h2>
 <div class="the">
-  <b>{{ file }}</b> ({{ kich_thuoc }} KB) — khai báo trong <code>lawdata/nen/nguon.yaml</code>.
+  <b>{{ file }}</b> ({{ kich_thuoc }} KB) — nằm trong cổng <code>data_raw/bo_luat</code>.
   Sau khi đọc và chuẩn hóa: <b>{{ tong_dong }}</b> dòng; tách được <b>{{ tong_dieu }}</b> Điều.
   <div style="margin-top:8px"><a class="nut chinh" href="/goc?so_hieu={{ so_hieu|qs }}&dieu={{ dieu|qs }}">📄 Mở văn bản gốc, đánh dấu Điều {{ dieu }}</a>
     <a class="nut" href="/goc/tai?so_hieu={{ so_hieu|qs }}">⬇ Tải file Word gốc</a></div>
@@ -60,13 +60,13 @@
     <p class="mo">hash = SHA-256 của chuỗi <code>so_hieu | so_dieu | loai | valid_from | chuan_hoa(noi_dung)</code>:</p>
     <div class="trich">{{ chuoi_hash[:600] }}{% if chuoi_hash|length > 600 %}…{% endif %}</div>
     <p>→ <code>{{ hash_tinh }}</code></p>
-    <p class="mo">valid_from = <b>{{ hl }}</b> (ngày hiệu lực khai báo của bộ luật), loai = goc, valid_to = rỗng, nguon_thay_doi = [{loai_lenh: ban_goc}].</p>
+    <p class="mo">valid_from = <b>{{ hl }}</b> (ngày hiệu lực của bộ luật), loai = goc, valid_to = rỗng, nguon_thay_doi = [{loai_lenh: ban_goc}].</p>
   </div>
 </div>
 
 <h2>⑤ Dòng thật trong bảng dieu_luat (tầng 1)</h2>
 {% if not hang_db %}
-<div class="thong-bao loi">Chưa có trong DB này — bộ luật chưa được nạp. Bấm “Nạp” ở trang Tổng quan rồi tải lại trang này.</div>
+<div class="thong-bao loi">Chưa có trong DB này — bộ luật chưa được nạp. Nạp ở trang Nạp văn bản rồi tải lại trang này.</div>
 {% else %}
 <table>
   <tr><th>hash</th><th>loai</th><th>valid_from</th><th>valid_to</th><th>trang_thai</th><th>tạo bởi</th><th>khớp bước ④?</th></tr>

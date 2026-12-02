@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
-<p><a href="/">← Tổng quan</a> · <a href="/hang-cho?nguon={{ nguon }}">Hàng chờ của {{ nguon }}</a></p>
+<p><a href="/van-ban?so_hieu={{ nguon|qs }}">← {{ nguon }}</a> · <a href="/hang-cho?nguon={{ nguon }}">Hàng chờ của {{ nguon }}</a></p>
 {% if thong_bao %}<div class="thong-bao">{{ thong_bao }}</div>{% endif %}
 <h1>Chỉ dẫn của {{ nguon }}</h1>
 {% if vb %}<div class="the">

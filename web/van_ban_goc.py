@@ -7,7 +7,7 @@ from __future__ import annotations
 import io
 import re
 
-from lawdata.nen import config
+from lawdata.kho import config
 from lawdata.doc.chuan_hoa import chuan_hoa_dong
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"

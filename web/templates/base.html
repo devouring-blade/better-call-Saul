@@ -10,15 +10,11 @@
 <header>
   <div class="logo">⚖ Dữ liệu luật theo thời gian</div>
   <nav>
-    <a href="/" class="{{ 'on' if request.url.path == '/' }}">Tổng quan</a>
-    <a href="/kho" class="{{ 'on' if request.url.path.startswith('/kho') }}">Kho dữ liệu</a>
-    <a href="/hang-cho" class="{{ 'on' if request.url.path.startswith('/hang-cho') or request.url.path.startswith('/de-xuat') }}">Hàng chờ duyệt</a>
-    <a href="/xac-nhan" class="{{ 'on' if request.url.path.startswith('/xac-nhan') }}">Xác nhận tự duyệt</a>
-    <a href="/ra-soat-huong-dan"class="{{ 'on' if request.url.path.startswith('/ra-soat-huong-dan') }}">Rà soát hướng dẫn</a>
-    <a href="/dieu-luat" class="{{ 'on' if request.url.path.startswith('/dieu-luat') or request.url.path.startswith('/tra-cuu') or request.url.path.startswith('/soi') or request.url.path.startswith('/du-lieu') }}">Tra cứu Điều luật</a>
-    <a href="/benchmark" class="{{ 'on' if request.url.path.startswith('/benchmark') }}">Benchmark VBHN</a>
-    <a href="/lien-ket" class="{{ 'on' if request.url.path.startswith('/lien-ket') }}">Chấm liên kết HD</a>
-    <a href="http://127.0.0.1:8081/?pgsql=db&username=phapluat&db={{ 'phapluat_test' if ten_db() == 'thu' else 'phapluat' }}" target="_blank">Adminer ↗</a>
+    {% set p = request.url.path %}
+    <a href="/" class="{{ 'on' if p in ('/', '/van-ban', '/nhan-file', '/doc-van-ban', '/dong-y') }}">Nạp văn bản</a>
+    <a href="/dieu-luat" class="{{ 'on' if p.startswith(('/dieu-luat', '/tra-cuu', '/soi', '/du-lieu')) }}">Tra cứu Điều luật</a>
+    <a href="/kho" class="{{ 'on' if p.startswith('/kho') }}">Kho dữ liệu</a>
+    <a href="/nang-cao" class="{{ 'on' if p.startswith(('/nang-cao', '/hang-cho', '/de-xuat', '/xac-nhan', '/ra-soat', '/benchmark', '/lien-ket', '/chi-dan', '/chay')) }}">Nâng cao</a>
   </nav>
   <div class="db {{ 'thu' if ten_db() == 'thu' }}">DB: {{ 'THỬ (phapluat_test)' if ten_db() == 'thu' else 'CHÍNH (phapluat)' }} · hôm nay {{ hom_nay() }}</div>
 </header>

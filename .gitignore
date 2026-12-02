@@ -3,6 +3,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
-eval/ket_qua/
-eval/cache/
+retrieval/eval/ket_qua/
+retrieval/eval/cache/
 sao_luu/

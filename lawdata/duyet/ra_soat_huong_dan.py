@@ -5,7 +5,7 @@ nên hệ thống không tự tắt nó mà gắn cờ can_ra_soat để ngườ
 
 Quy tắc (tính theo ngày, không phụ thuộc thứ tự nạp):
   Một phiên bản hướng dẫn đang mở CẦN RÀ SOÁT khi có Điều luật nó trỏ tới (huong_dan_cho) mang một phiên bản
-  SỬA ĐỔI bắt đầu sau ngày hướng dẫn có hiệu lực và sau mốc người duyệt đã rà soát tới (da_ra_soat_den).
+  SỬA ĐỔI (hoặc bị cả bộ luật mới thay) bắt đầu sau ngày hướng dẫn có hiệu lực và sau mốc người duyệt đã rà soát tới (da_ra_soat_den).
   Án lệ: như trên, so với ngày bắt đầu áp dụng án lệ.
 Bấm "Đã rà soát" = ghi da_ra_soat_den = ngày bắt đầu của lần sửa mới nhất đã xem; lần sửa sau mốc đó lại bật cờ.
 
@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from lawdata.nen import db
+from lawdata.kho import db
 
 # (bảng, khóa, cột liên kết, cột ngày bắt đầu, điều kiện "đang dùng")
 BANG = {
@@ -25,12 +25,18 @@ BANG = {
 }
 
 
+# Các lần đổi của Điều luật: phiên bản sửa đổi, hoặc cả bộ luật bị bộ luật mới thay
+LAN_DOI = ("(SELECT so_hieu, so_dieu, valid_from, hash, nguon_thay_doi FROM dieu_luat WHERE loai = 'sua_doi'"
+           " UNION ALL SELECT so_hieu, so_dieu, valid_to, hash, jsonb_build_array(lenh_ket_thuc) FROM dieu_luat"
+           " WHERE lenh_ket_thuc->>'loai_lenh' = 'thay_bo_luat')")
+
+
 def _sql_lan_sua(bang: str, bi_danh: str = "h") -> str:
     """Các phiên bản sửa đổi của Điều luật được trỏ tới, bắt đầu sau ngày hiệu lực và sau mốc đã rà soát."""
     _, lien_ket, ngay, _ = BANG[bang]
     return (f"SELECT d.so_hieu, d.so_dieu, d.valid_from, d.hash, d.nguon_thay_doi FROM jsonb_array_elements({bi_danh}.{lien_ket}) t"
-            " JOIN dieu_luat d ON d.so_hieu = t->>'so_hieu' AND d.so_dieu = t->>'so_dieu'"
-            f" WHERE d.loai = 'sua_doi' AND d.valid_from > greatest({bi_danh}.{ngay}, coalesce({bi_danh}.da_ra_soat_den, {bi_danh}.{ngay}))")
+            f" JOIN {LAN_DOI} d ON d.so_hieu = t->>'so_hieu' AND d.so_dieu = t->>'so_dieu'"
+            f" WHERE d.valid_from > greatest({bi_danh}.{ngay}, coalesce({bi_danh}.da_ra_soat_den, {bi_danh}.{ngay}))")
 
 
 def tinh_lai(conn) -> dict[str, int]:
@@ -58,8 +64,8 @@ def danh_sach(conn) -> list[dict]:
             " ORDER BY so_hieu, so_dieu").fetchall():
         lan_sua = conn.execute(
             "SELECT DISTINCT d.so_hieu, d.so_dieu, d.valid_from, d.hash, d.nguon_thay_doi FROM jsonb_array_elements(%s::jsonb) t"
-            " JOIN dieu_luat d ON d.so_hieu = t->>'so_hieu' AND d.so_dieu = t->>'so_dieu'"
-            " WHERE d.loai = 'sua_doi' AND d.valid_from > greatest(%s::date, coalesce(%s::date, %s::date))"
+            f" JOIN {LAN_DOI} d ON d.so_hieu = t->>'so_hieu' AND d.so_dieu = t->>'so_dieu'"
+            " WHERE d.valid_from > greatest(%s::date, coalesce(%s::date, %s::date))"
             " ORDER BY d.valid_from, d.so_dieu",
             (db.Jsonb(r["lien_ket"]), r["tu_ngay"], r["da_ra_soat_den"], r["tu_ngay"])).fetchall()
         for x in lan_sua:

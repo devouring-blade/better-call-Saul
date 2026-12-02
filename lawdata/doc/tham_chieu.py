@@ -9,13 +9,11 @@ from __future__ import annotations
 import re
 
 from lawdata.doc import vi_tri as VT
+from lawdata.doc.ten_bo_luat import MAC_DINH, theo_so_hoac_nam
 
-TEN_BO_LUAT = {
-    "hình sự": "100/2015/QH13", "tố tụng hình sự": "101/2015/QH13",
-    "dân sự": "91/2015/QH13", "tố tụng dân sự": "92/2015/QH13",
-}
 TEN_LUAT = re.compile(
     r"(?:Bộ luật (?P<ten>Tố tụng hình sự|Tố tụng dân sự|Hình sự|Dân sự)(?P<cu>\s+(?:năm|số)\s+(?:1999|2003|2004|15/1999|19/2003|24/2004|33/2005))?"
+    r"(?:\s+số\s+(?P<so_bl>\d+/\d{4}/QH\d+)|\s+năm\s+(?P<nam>\d{4}))?"
     r"|Luật (?:số )?(?P<so>\d+/\d{4}/QH\d+))", re.IGNORECASE)
 BI_DANH = re.compile(
     r"(?P<day_du>Bộ luật (?:Tố tụng hình sự|Tố tụng dân sự|Hình sự|Dân sự))[^()]{0,250}?"
@@ -60,15 +58,16 @@ def bang_bi_danh(s: str) -> dict[str, str]:
     return out
 
 
-def bat_tham_chieu(s: str) -> list[dict]:
-    """Trả danh sách {so_hieu, so_dieu, khoan, diem} không trùng, theo thứ tự xuất hiện."""
+def bat_tham_chieu(s: str, ten: dict[str, str] = MAC_DINH) -> list[dict]:
+    """Trả danh sách {so_hieu, so_dieu, khoan, diem} không trùng, theo thứ tự xuất hiện. ten: bang_cua_van_ban()."""
     for bd, day_du in sorted(bang_bi_danh(s).items(), key=lambda kv: -len(kv[0])):
         s = re.sub(rf"(?<![\wđ]){re.escape(bd)}(?![\wđ])", day_du, s)
     out, da_co = [], set()
     for m in TEN_LUAT.finditer(s):
         if m.group("cu"):
             continue  # bộ luật cũ (1999, 2003, 2004) không thuộc phạm vi
-        so_hieu = TEN_BO_LUAT[m.group("ten").lower()] if m.group("ten") else m.group("so")
+        so_hieu = (theo_so_hoac_nam(m.group("ten"), m.group("so_bl"), m.group("nam"), ten) if m.group("ten")
+                   else m.group("so"))
         cum = _vi_tri_truoc(s, m.start())
         if not cum:
             continue

@@ -13,7 +13,7 @@ import sys
 
 import yaml
 
-from lawdata.nen import config, db
+from lawdata.kho import config, db
 from lawdata.kiem_chung.doi_chieu_vbhn import FILE_DA_XEM, LECH, doc_da_xem
 
 TEN_BO_LUAT = {"100/2015/QH13": "Bộ luật Hình sự", "101/2015/QH13": "Bộ luật Tố tụng hình sự",
@@ -48,7 +48,7 @@ def _doc_db(conn) -> dict:
 
 
 def tong_hop(conn) -> list[dict]:
-    """Mỗi VBHN khai báo trong nguon.yaml một dòng: ngày ký, các luật đã gộp, số Điều theo từng kết quả, tỉ lệ."""
+    """Mỗi VBHN trong cổng vbhn một dòng: ngày ký, các luật đã gộp, số Điều theo từng kết quả, tỉ lệ."""
     da_xem, co = doc_da_xem(), _doc_db(conn)
     out = []
     for v in config.doc_nguon()["van_ban_hop_nhat"]:

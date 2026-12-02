@@ -12,7 +12,7 @@ import os
 import psycopg
 import pytest
 
-from lawdata.nen import config, db
+from lawdata.kho import config, db
 from lawdata.kiem_chung import ra_soat, sua_chinh_ta
 from lawdata.kiem_chung.doi_chieu_vbhn import doi_chieu
 

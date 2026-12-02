@@ -12,7 +12,7 @@ services:
       - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./docker/init:/docker-entrypoint-initdb.d:ro
+      - ./lawdata/kho/tao_db_thu.sql:/docker-entrypoint-initdb.d/01_tao_db_thu.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U phapluat"]
       interval: 3s

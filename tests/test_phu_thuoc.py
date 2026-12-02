@@ -7,7 +7,7 @@ import ast
 from pathlib import Path
 
 LAWDATA = Path(__file__).resolve().parent.parent / "lawdata"
-TANG = ["cong", "kiem_chung", "duyet", "ap_lenh", "truy_van", "doc", "nen"]  # trên -> dưới
+TANG = ["nap", "kiem_chung", "duyet", "doc", "kho"]  # trên -> dưới
 HANG = {t: i for i, t in enumerate(TANG)}
 
 

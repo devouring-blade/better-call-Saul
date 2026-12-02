@@ -97,14 +97,14 @@ dấu câu cuối dòng) + cùng bị bãi bỏ.</p>
 
 {% if xem == 'da_sua' %}
 <h2>Chỗ đã sửa trực tiếp trong file nguồn</h2>
-<p class="mo">Bản trước khi sửa lưu ở <code>data_raw/_sao_luu_truoc_sua_chinh_ta/</code>; sổ ghi kèm căn cứ ở
+<p class="mo">Bản trước khi sửa nằm trong lịch sử git; sổ ghi kèm căn cứ ở
 <code>lawdata/kiem_chung/da_sua_chinh_ta.yaml</code>.</p>
 {% for x in da_sua %}
 <div class="the">
   <b>{{ loop.index }}. {{ x.loai_file }}</b> · {{ x.file }}{% if x.dieu %} · Điều {{ x.dieu }}{% endif %}
   · «{{ x.sai }}» → «{{ x.dung }}»
   {% if x.da_sua %}<span class="nhan xanh">đã sửa</span>{% else %}<span class="nhan do">chưa thấy trong file</span>{% endif %}
-  {{ x.bang }}
+  <p>{{ x.sau }}</p>
 </div>
 {% endfor %}
 {% endif %}

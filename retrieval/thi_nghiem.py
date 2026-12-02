@@ -1,7 +1,7 @@
 """Chạy thí nghiệm truy xuất trên một bộ đánh giá và xuất bảng so sánh.
 
-  python -m retrieval.thi_nghiem --bo eval/bo_mau.jsonl [--cau-hinh retrieval/cau_hinh.yaml] [--chi bm25,bm25_2gram]
-                                 [--db thu] [--ra eval/ket_qua]
+  python -m retrieval.thi_nghiem --bo retrieval/eval/bo_mau.jsonl [--cau-hinh retrieval/cau_hinh.yaml] [--chi bm25,bm25_2gram]
+                                 [--db thu] [--ra retrieval/eval/ket_qua]
 
 Kết quả ghi vào <ra>/<tên bộ>_<thời điểm>/: tong_hop.md (bảng), chi_tiet.jsonl (từng câu, từng hệ thống),
 loi.txt (câu bị loại và lý do), cau_hinh.yaml (bản sao cấu hình đã chạy).
@@ -20,8 +20,8 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from lawdata.nen import db
-from lawdata.nen.thoi_gian import hom_nay
+from lawdata.kho import db
+from lawdata.kho.thoi_gian import hom_nay
 from retrieval import bo_danh_gia, chi_so, embedding
 from retrieval.bm25 import BM25
 from retrieval.kho import TEN_NGAN, Kho, tai_kho
@@ -157,7 +157,7 @@ def main(argv=None) -> int:
     ap.add_argument("--bo", required=True, help="tệp bộ đánh giá (.jsonl hoặc .csv)")
     ap.add_argument("--cau-hinh", default=str(GOC / "retrieval" / "cau_hinh.yaml"))
     ap.add_argument("--chi", help="chỉ chạy các hệ thống này (ngăn bằng dấu phẩy)")
-    ap.add_argument("--ra", default=str(GOC / "eval" / "ket_qua"))
+    ap.add_argument("--ra", default=str(GOC / "retrieval" / "eval" / "ket_qua"))
     db.them_tham_so_db(ap)
     args = ap.parse_args(argv)
     db.ap_tham_so_db(args)

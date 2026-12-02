@@ -9,7 +9,7 @@ from datetime import date
 import psycopg
 import pytest
 
-from lawdata.nen import db
+from lawdata.kho import db
 from lawdata.duyet import ra_soat_huong_dan as R
 from lawdata.dung_lai import giu_ket_qua_ra_soat, luu_ket_qua_duyet
 

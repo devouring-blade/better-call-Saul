@@ -10,10 +10,11 @@ import copy
 from collections import defaultdict
 from datetime import date
 
-from lawdata.nen import db
+from lawdata.kho import db
 from lawdata.doc.cay_dieu import khoa_so, phan_tich_dieu
 from lawdata.doc.tham_chieu import bat_tham_chieu
-from lawdata.ap_lenh.ap_vao_cay import LoiLenh, TrangThaiDieu, ap_nhom
+from lawdata.doc.ten_bo_luat import bang_cua_van_ban
+from lawdata.doc.ap_vao_cay import LoiLenh, TrangThaiDieu, ap_nhom
 
 
 def bang_cua(so_hieu: str) -> str:
@@ -95,10 +96,10 @@ def _vi_tri_dieu_moi(conn, so_hieu: str, so_dieu: str, lenh: dict) -> tuple:
     return (r["phan"], r["chuong"], r["muc"]) if r else (None, None, None)
 
 
-def _huong_dan_cho_moi(conn, so_hieu_nq: str, goc_row: dict | None, moi) -> list[dict]:
+def _huong_dan_cho_moi(conn, so_hieu_nq: str, goc_row: dict | None, moi, ten: dict[str, str]) -> list[dict]:
     """Điều hướng dẫn sau khi sửa trỏ tới đâu (đặc tả 6.2): tham chiếu tìm thấy trong nội dung mới;
     không có thì giữ liên kết của phiên bản trước; Điều mới bổ sung thì lấy phạm vi của nghị quyết."""
-    tc = bat_tham_chieu((moi.tieu_de or "") + "\n" + moi.noi_dung())
+    tc = bat_tham_chieu((moi.tieu_de or "") + "\n" + moi.noi_dung(), ten)
     if tc:
         return tc
     if goc_row and goc_row.get("huong_dan_cho"):
@@ -187,7 +188,7 @@ def sinh_de_xuat(conn, so_hieu_nguon: str) -> dict:
         hash_goc = goc_row["hash"] if goc_row and goc_row["valid_to"] is None else None
         huong_dan_cho = None
         if bang == "huong_dan" and not moi.bai_bo:
-            huong_dan_cho = _huong_dan_cho_moi(conn, sh, goc_row, moi)
+            huong_dan_cho = _huong_dan_cho_moi(conn, sh, goc_row, moi, bang_cua_van_ban(vb["toan_van"].split("\n")))
         conn.execute(
             "INSERT INTO de_xuat (bang_dich, so_hieu, so_dieu, hanh_dong, so_hieu_nguon, chi_dan_ids,"
             " hash_phien_ban_hien_tai, noi_dung_cu, noi_dung_de_xuat, tieu_de_cu, tieu_de_de_xuat, vi_tri_de_xuat,"

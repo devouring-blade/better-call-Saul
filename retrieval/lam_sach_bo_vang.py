@@ -1,6 +1,6 @@
 """Làm sạch bộ vàng (hỏi–đáp thật) thành bộ đánh giá dùng cho thí nghiệm. Tất định: cùng file vào -> cùng file ra.
 
-  python -m retrieval.lam_sach_bo_vang [--vao data_raw/05_Hoi_dap/HoiDap_PhapLuat_TongHop.csv] [--ra eval/bo_vang.csv] [--db thu]
+  python -m retrieval.lam_sach_bo_vang [--vao data_raw/hoi_dap/HoiDap_PhapLuat_TongHop.csv] [--ra retrieval/eval/bo_vang.csv] [--db thu]
 
 File vào là bảng agent trích (id, cau_hoi, nhan, ngay, loai, tra_loi, nguon); cuối bảng có hai danh sách ghi chú
 "CÂU BỊ BỎ" và "CẦN XEM LẠI" của agent. File vào giữ nguyên làm bản gốc; mọi thay đổi nằm trong các quy tắc dưới.
@@ -24,14 +24,14 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from lawdata.nen import db
-from lawdata.nen.thoi_gian import hom_nay
+from lawdata.kho import db
+from lawdata.kho.thoi_gian import hom_nay
 from retrieval import bo_danh_gia as B
 from retrieval.kho import tai_kho
 
 GOC = Path(__file__).resolve().parent.parent
-VAO = GOC / "data_raw" / "05_Hoi_dap" / "HoiDap_PhapLuat_TongHop.csv"
-RA = GOC / "eval" / "bo_vang.csv"
+VAO = GOC / "data_raw" / "hoi_dap" / "HoiDap_PhapLuat_TongHop.csv"
+RA = GOC / "retrieval" / "eval" / "bo_vang.csv"
 COT = ["id", "cau_hoi", "nhan", "ngay", "loai", "tra_loi", "nguon"]
 NHAN_TOI_DA = 10
 

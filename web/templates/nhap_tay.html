@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block body %}
-<p><a href="/chi-dan?nguon={{ cd.so_hieu_nguon }}">← Chỉ dẫn của {{ cd.so_hieu_nguon }}</a></p>
+<p><a href="/van-ban?so_hieu={{ cd.so_hieu_nguon|qs }}">← {{ cd.so_hieu_nguon }}</a></p>
 {% if loi %}<div class="thong-bao loi">{{ loi }}</div>{% endif %}
-<h1>Nhập tay lệnh cho chỉ dẫn #{{ cd.id }}</h1>
+<h1>Nhập tay</h1>
 <div class="the">
   <b>{{ cd.vi_tri }}</b> ({{ cd.so_hieu_nguon }} → {{ cd.so_hieu_dich }}), hiệu lực {{ cd.ngay_hieu_luc }}
   <div class="trich">{{ cd.cau_dan }}</div>
   {% if cd.noi_dung_trich %}<details><summary>nội dung trích</summary><div class="trich">{{ cd.noi_dung_trich }}</div></details>{% endif %}
-  {% for e in cd.loi %}<div class="mo" style="color:var(--do)">! {{ e.ma }}: {{ e.chi_tiet }}</div>{% endfor %}
+  {% for e in cd.loi %}<div class="mo" style="color:var(--do)">{{ e.chi_tiet|bo_ma }}</div>{% endfor %}
 </div>
 <form method="post" class="the">
   <p class="mo">Lệnh nhập tay đi qua đúng các bước B6–B9 như lệnh do parser sinh ra; đề xuất sinh ra có cảnh báo W01_NHAP_TAY.</p>

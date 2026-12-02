@@ -3,7 +3,7 @@
 {% if thong_bao %}<div class="thong-bao {{ 'loi' if 'LỖI' in thong_bao }}">{{ thong_bao }}</div>{% endif %}
 <h1>Xác nhận quyết định tự duyệt</h1>
 <p class="mo">Khi nạp sẵn bằng <code>python -m lawdata.chay_thu</code>, máy tự duyệt mọi đề xuất (người duyệt ghi là
-<code>chay_thu</code>) và chép lệnh nhập tay từ <code>examples/nhap_tay</code>. Nguyên tắc "mọi thay đổi qua người duyệt"
+<code>chay_thu</code>) và chép lệnh nhập tay từ <code>lawdata/duyet/nhap_tay_*.json</code>. Nguyên tắc "mọi thay đổi qua người duyệt"
 chỉ thành sự thật khi một người xem lại từng quyết định đó. Mở từng đề xuất để xem bản cũ và bản mới cạnh nhau, rồi bấm
 <b>Xác nhận</b> hoặc <b>Không đồng ý</b>. Không đồng ý thì dữ liệu chưa đổi ngay: quyết định mới được lưu và áp ở lần
 <b>Dựng lại kho</b> kế tiếp. Kết quả xác nhận được giữ nguyên khi dựng lại kho.</p>
@@ -22,7 +22,7 @@ chỉ thành sự thật khi một người xem lại từng quyết định đ�
 <form method="post" action="/xac-nhan">
   <input type="hidden" name="nguon" value="{{ nguon }}">
   {% if nhap_tay %}
-  <h2>Lệnh nhập tay chép từ examples/nhap_tay</h2>
+  <h2>Lệnh nhập tay chép từ lawdata/duyet/nhap_tay_*.json</h2>
   <table>
     <tr><th></th><th>Chỉ dẫn</th><th>Câu dẫn</th><th>Lệnh</th></tr>
     {% for cd in nhap_tay %}

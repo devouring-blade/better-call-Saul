@@ -3,7 +3,7 @@
 - Nhà cung cấp (API): openai, gemini, cohere. Khóa lấy từ biến môi trường, không ghi vào code.
 - Model local (tinh chỉnh luật Việt): làm sau, chỉ cần thêm một lớp có hàm `ma_hoa(ds_van_ban, loai)`.
 
-Vector được lưu đệm theo (model, sha256 văn bản) vào eval/cache/, nên chạy lại thí nghiệm không gọi API lần nữa.
+Vector được lưu đệm theo (model, sha256 văn bản) vào retrieval/eval/cache/, nên chạy lại thí nghiệm không gọi API lần nữa.
 `chia="khoan"`: mỗi khoản một vector, điểm của Điều = điểm khoản giống nhất (Điều dài vượt giới hạn model).
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import numpy as np
 
 from retrieval.kho import Kho
 
-THU_MUC_DEM = Path(__file__).resolve().parent.parent / "eval" / "cache"
+THU_MUC_DEM = Path(__file__).resolve().parent.parent / "retrieval" / "eval" / "cache"
 
 
 class Loi(RuntimeError):

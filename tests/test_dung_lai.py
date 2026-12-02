@@ -13,9 +13,9 @@ import os
 import psycopg
 import pytest
 
-from lawdata.nen import config, db, quan_tri
+from lawdata.kho import config, db, quan_tri
 from lawdata import dung_lai
-from lawdata.cong import sua_doi as X
+from lawdata.nap import sua_doi as X
 from lawdata.duyet.duyet import duyet
 
 DSN = "postgresql://phapluat:phapluat@localhost:5433/phapluat_dunglai"

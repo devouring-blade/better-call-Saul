@@ -14,9 +14,9 @@ import docx
 import psycopg
 import pytest
 
-from lawdata.nen import config, db, quan_tri
-from lawdata.cong import sua_doi as X
-from lawdata.cong.bo_luat import chuan_bi, ghi as ghi_bo_luat
+from lawdata.kho import config, db, quan_tri
+from lawdata.nap import sua_doi as X
+from lawdata.nap.bo_luat import chuan_bi, ghi as ghi_bo_luat
 from lawdata.duyet.duyet import duyet
 
 DSN_KIEM_THU = "postgresql://phapluat:phapluat@localhost:5433/phapluat_kiemthu"
@@ -43,7 +43,7 @@ def kho():
 
 @pytest.fixture
 def khai_bao(monkeypatch):
-    """Thay danh sách văn bản sửa đổi trong nguon.yaml cho một ca test."""
+    """Thay danh sách văn bản sửa đổi cho một ca test."""
     goc = copy.deepcopy(config.doc_nguon())
 
     def dat(ds: list[dict]):

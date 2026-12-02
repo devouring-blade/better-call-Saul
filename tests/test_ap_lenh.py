@@ -2,7 +2,7 @@
 import pytest
 
 from lawdata.doc.cay_dieu import phan_tich_dieu
-from lawdata.ap_lenh.ap_vao_cay import (LoiLenh, TrangThaiDieu, ap_nhom, chen_trong_chuoi, thay_trong_chuoi)
+from lawdata.doc.ap_vao_cay import (LoiLenh, TrangThaiDieu, ap_nhom, chen_trong_chuoi, thay_trong_chuoi)
 
 NOI_DUNG = """1. Khoản một gây thiệt hại về tài sản:
 a) Điểm a có thai, người đủ 70 tuổi;

@@ -1,8 +1,8 @@
 """Sửa lỗi TRỰC TIẾP trong file .docx của data_raw (ngày 20/11/2026) và tra lại những gì đã sửa.
 
   python -m lawdata.kiem_chung.sua_chinh_ta            # chạy thử: chỉ báo mỗi chỗ tìm thấy bao nhiêu lần
-  python -m lawdata.kiem_chung.sua_chinh_ta --ghi      # sao lưu file gốc vào data_raw/_sao_luu_truoc_sua_chinh_ta rồi sửa
-  python -m lawdata.kiem_chung.sua_chinh_ta --xem      # in nguyên đoạn văn TRƯỚC (bản sao lưu) và SAU (file hiện tại) của mọi chỗ đã sửa
+  python -m lawdata.kiem_chung.sua_chinh_ta --ghi      # sửa thẳng vào file (bản trước nằm trong lịch sử git)
+  python -m lawdata.kiem_chung.sua_chinh_ta --xem      # in đoạn văn hiện tại của mọi chỗ đã sửa
 
 Mỗi mục: (file, Điều chứa lỗi hoặc None, chữ sai, chữ đúng, số lần phải gặp). Gặp khác số lần -> không sửa file đó.
 Sửa ở mức đoạn văn (paragraph) của Word, giữ định dạng của đoạn chữ đầu tiên chứa lỗi.
@@ -11,7 +11,6 @@ Trang web /benchmark?xem=da_sua dùng da_sua() để hiện các chỗ đã sử
 from __future__ import annotations
 
 import re
-import shutil
 import sys
 import unicodedata
 import zipfile
@@ -21,21 +20,20 @@ import docx
 import yaml
 
 GOC = Path(__file__).resolve().parents[2]
-SAO_LUU = GOC / "data_raw" / "_sao_luu_truoc_sua_chinh_ta"
-BLHS = "data_raw/01_Bo_luat_goc/Bộ-luật-100-2015-QH13.docx"
-BLTTHS = "data_raw/01_Bo_luat_goc/Bộ-luật-101-2015-QH13.docx"
-BLTTDS = "data_raw/01_Bo_luat_goc/Bộ-luật-92-2015-QH13.docx"
-L12 = "data_raw/02_Van_ban_tac_dong/01_Truc_tiep_4_bo_luat/luat/12-2017-QH14__Luật Sửa đổi, bổ sung một số điều của Bộ luật Hình sự số 100-2015-QH13 số 12-2017-QH1.docx"
-TTDS = "data_raw/04_van_ban_hop_nhat/to_tung_dan_su/"
-TTHS = "data_raw/04_van_ban_hop_nhat/to_tung_hinh_su/"
+BLHS = "data_raw/bo_luat/Bộ-luật-100-2015-QH13.docx"
+BLTTHS = "data_raw/bo_luat/Bộ-luật-101-2015-QH13.docx"
+BLTTDS = "data_raw/bo_luat/Bộ-luật-92-2015-QH13.docx"
+L12 = "data_raw/sua_doi/12-2017-QH14__Luật Sửa đổi, bổ sung một số điều của Bộ luật Hình sự số 100-2015-QH13 số 12-2017-QH1.docx"
+TTDS = "data_raw/vbhn/92-2015-QH13/"
+TTHS = "data_raw/vbhn/101-2015-QH13/"
 VB_TTDS = [TTDS + f for f in ("Văn-bản-hợp-nhất-24-VBHN-VPQH__2022.docx", "Văn-bản-hợp-nhất-24-VBHN-VPQH.docx",
-                              "Văn-bản-hợp-nhất-11-VBHN-VPQH.docx", "Văn-bản-hợp-nhất-12-VBHN-VPQH.docx",
+                              "Văn-bản-hợp-nhất-11-VBHN-VPQH__BLTTDS.docx", "Văn-bản-hợp-nhất-12-VBHN-VPQH.docx",
                               "Văn-bản-hợp-nhất-99-VBHN-VPQH.docx")]
 VB_TTHS_CU = [TTHS + f for f in ("Văn-bản-hợp-nhất-05-VBHN-VPQH.docx", "Văn-bản-hợp-nhất-10-VBHN-VPQH.docx",
                                  "Văn-bản-hợp-nhất-46-VBHN-VPQH.docx", "Văn-bản-hợp-nhất-17-VBHN-VPQH.docx",
                                  "Văn-bản-hợp-nhất-172-2026-VBHN-LQ-VPQH.docx")]
 FILE_BO_LUAT = {"100/2015/QH13": BLHS, "101/2015/QH13": BLTTHS, "92/2015/QH13": BLTTDS, "12/2017/QH14": L12,
-                "01/VBHN-VPQH": "data_raw/04_van_ban_hop_nhat/hinh_su/Văn-bản-hợp-nhất-01-VBHN-VPQH.docx",
+                "01/VBHN-VPQH": "data_raw/vbhn/100-2015-QH13/Văn-bản-hợp-nhất-01-VBHN-VPQH.docx",
                 "21/VBHN-VPQH": TTDS + "Văn-bản-hợp-nhất-21-VBHN-VPQH.docx"}
 
 
@@ -86,11 +84,11 @@ def sua_chi_theo_vbhn() -> list[dict]:
 
 
 def _loai_file(f: str) -> str:
-    return "Văn bản hợp nhất" if "04_van_ban_hop_nhat" in f else ("Luật sửa đổi" if "02_Van_ban_tac_dong" in f else "Bộ luật gốc")
+    return "Văn bản hợp nhất" if "data_raw/vbhn/" in f else ("Luật sửa đổi" if "data_raw/sua_doi/" in f else "Bộ luật gốc")
 
 
 def da_sua() -> list[dict]:
-    """Mọi chỗ đã sửa: nguyên đoạn văn trước khi sửa (bản sao lưu) và sau khi sửa (file hiện tại)."""
+    """Mọi chỗ đã sửa và đoạn văn hiện tại có chữ đúng; chữ đúng không còn trong file -> da_sua = False."""
     out, mo = [], {}
 
     def doan(p: Path, dieu: str | None) -> list[str] | None:
@@ -108,17 +106,9 @@ def da_sua() -> list[dict]:
                 mo[p] = ds
         return None if mo[p] is None else [t for d, t in mo[p] if dieu is None or d == dieu]
     for (f, dieu, sai, dung, can) in danh_sach():
-        dc, dm = doan(SAO_LUU / Path(f).relative_to("data_raw"), dieu), doan(GOC / f, dieu)
-        rx = _mau(NFC(sai))
-        truoc = sau = ""
-        if dc is not None and dm is not None:
-            for i, t in enumerate(dc):
-                if rx.search(t):
-                    truoc = t.strip()
-                    sau = dm[i].strip() if i < len(dm) else ""
-                    break
+        sau = next((t.strip() for t in doan(GOC / f, dieu) or [] if NFC(dung) in t), "")
         out.append({"file": Path(f).name, "loai_file": _loai_file(f), "dieu": dieu or "", "sai": sai, "dung": dung,
-                    "truoc": truoc, "sau": sau, "da_sua": bool(truoc) and dung in sau})
+                    "sau": sau, "da_sua": bool(sau)})
     return out
 
 
@@ -194,10 +184,6 @@ def chay(ghi: bool) -> int:
             loi += 1
             continue
         if ghi:
-            dich = SAO_LUU / Path(f).relative_to("data_raw")
-            dich.parent.mkdir(parents=True, exist_ok=True)
-            if not dich.exists():
-                shutil.copy2(path, dich)
             for (_, dieu, sai, dung, can) in muc:
                 rx = _mau(NFC(sai))
                 n = sum(_thay_trong_doan(p, rx, dung) for p in _doan_trong_dieu(d, dieu))
@@ -214,7 +200,6 @@ if __name__ == "__main__":
     if "--xem" in sys.argv:
         for x in da_sua():
             print(f"== {x['loai_file']} {x['file']} Điều {x['dieu'] or '-'}: {x['sai']!r} -> {x['dung']!r}  {'ĐÃ SỬA' if x['da_sua'] else 'CHƯA SỬA'}")
-            print("   TRƯỚC:", x["truoc"])
-            print("   SAU:  ", x["sau"])
+            print("   ", x["sau"])
         raise SystemExit(0)
     raise SystemExit(chay("--ghi" in sys.argv))

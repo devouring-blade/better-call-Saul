@@ -21,7 +21,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
-from lawdata.nen import config, db
+from lawdata.kho import config, db
 from lawdata.doc.cay_dieu import RE_CHUONG, RE_PHAN, khoa_so, phan_tich_van_ban, tuan_tu_hoa
 from lawdata.doc.chuan_hoa import bo_chu_thich, chuan_hoa_so_sanh, khoa_bien_tap
 from lawdata.doc.doc_file import doc_dong

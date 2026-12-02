@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Nâng cao</h1>
+<p class="mo">Không cần dùng khi nạp văn bản. Dành cho lúc kiểm tra chất lượng kho.</p>
+
+<h2>Duyệt từng phần</h2>
+<table>
+  <tr><td style="width:240px"><a href="/hang-cho">Hàng chờ duyệt</a></td><td>Duyệt hoặc từ chối từng Điều.</td></tr>
+  <tr><td><a href="/xac-nhan">Xác nhận tự duyệt</a></td><td>Xem lại {{ tk_xn.de_xuat_may }} thay đổi và {{ tk_xn.nhap_tay_may }} lệnh nhập tay do máy tự duyệt.
+    {% if tk_xn.khong_dong_y %}<b>{{ tk_xn.khong_dong_y }}</b> mục không đồng ý đang chờ dựng lại kho.{% endif %}</td></tr>
+  <tr><td><a href="/ra-soat-huong-dan">Rà soát hướng dẫn</a></td><td>Hướng dẫn mà Điều luật nó dẫn đã bị sửa.</td></tr>
+</table>
+
+<h2>Kiểm chứng</h2>
+<table>
+  <tr><td style="width:240px"><a href="/benchmark">Benchmark VBHN</a></td><td>So kho với văn bản hợp nhất chính thức.</td></tr>
+  <tr><td><a href="/lien-ket">Chấm liên kết hướng dẫn</a></td><td>Hướng dẫn trỏ đúng Điều luật chưa.</td></tr>
+  <tr><td>Độ đầy đủ văn bản</td><td>{% if day_du.vbhn or day_du.so_tra %}
+    {% for x in day_du.vbhn %}<div>Thiếu {{ x.so_hieu }} (bộ luật {{ x.bo_luat }}, theo {{ x.nguon }})</div>{% endfor %}
+    {% for x in day_du.so_tra %}<div>{{ x.ten }}: {{ x.van_de }} — ghi vào <code>lawdata/kiem_chung/kiem_tra_du.yaml</code></div>{% endfor %}
+    {% else %}Đủ.{% endif %}</td></tr>
+  <tr><td><a href="http://127.0.0.1:8081/?pgsql=db&username=phapluat&db={{ 'phapluat_test' if ten_db() == 'thu' else 'phapluat' }}" target="_blank">Adminer ↗</a></td><td>Xem thẳng các bảng.</td></tr>
+</table>
+
+<h2>Bảo trì kho</h2>
+<form method="post" action="/chay"><input type="hidden" name="lenh" value="job_trang_thai"><button>Cập nhật trạng thái theo ngày hôm nay</button>
+  <span class="mo">(máy tự chạy mỗi ngày)</span></form>
+<p class="mo">Dựng lại kho: lưu mọi quyết định duyệt, nạp lại từ đầu theo đúng thứ tự ngày, rồi áp lại các quyết định cũ. Dùng khi có văn bản
+đến muộn hoặc sửa file nguồn. Mất khoảng 3 phút. Nếu dừng giữa chừng chờ duyệt thì duyệt xong bấm <b>Chạy tiếp</b>.</p>
+<form class="dong" method="post" action="/chay" onsubmit="return confirm('Dựng lại toàn bộ kho trên DB {{ ten_db() }}?')">
+  <input type="hidden" name="lenh" value="dung_lai">
+  <label><input type="checkbox" name="dong_y" value="1" required> Tôi hiểu kho sẽ được dựng lại</label>
+  <button>Dựng lại kho</button>
+</form>
+<form class="dong" method="post" action="/chay"><input type="hidden" name="lenh" value="dung_lai_tiep"><button>Chạy tiếp</button></form>
+{% endblock %}

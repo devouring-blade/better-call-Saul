@@ -1,12 +1,12 @@
 """Xác nhận lại các quyết định do máy tự đưa ra (người duyệt "chay_thu").
 
 Khi nạp sẵn DB bằng `python -m lawdata.chay_thu`, mọi đề xuất được TỰ DUYỆT và lệnh nhập tay lấy từ
-examples/nhap_tay. Nguyên tắc "mọi thay đổi phải qua người duyệt" chỉ đúng khi một người thật xem lại từng quyết định đó.
+lawdata/duyet/nhap_tay_*.json. Nguyên tắc "mọi thay đổi phải qua người duyệt" chỉ đúng khi một người thật xem lại từng quyết định đó.
 
   python -m lawdata.duyet.xac_nhan ds [--nguon 12/2017/QH14]       # còn bao nhiêu quyết định chưa người xác nhận
   python -m lawdata.duyet.xac_nhan xac_nhan --id 12 [--id 13 ...]  # người duyệt đồng ý với quyết định của máy
   python -m lawdata.duyet.xac_nhan khong_dong_y --id 12 --ly-do "…" # người duyệt không đồng ý -> cần dựng lại kho
-  python -m lawdata.duyet.xac_nhan xac_nhan_nhap_tay --chi-dan 57   # xác nhận lệnh nhập tay lấy từ examples/
+  python -m lawdata.duyet.xac_nhan xac_nhan_nhap_tay --chi-dan 57   # xác nhận lệnh nhập tay lấy từ nhap_tay_*.json
 
 Người duyệt = tài khoản Windows (đổi bằng biến môi trường DULIEU_NGUOI_DUYET), giống trang web.
 Kết quả xác nhận được ghi vào duyet_da_luu nên giữ nguyên khi dựng lại kho. "Không đồng ý" ghi quyết định từ chối
@@ -19,7 +19,7 @@ import getpass
 import os
 import sys
 
-from lawdata.nen import db
+from lawdata.kho import db
 from lawdata.duyet.luu_quyet_dinh import _ghi_luu, dau_vet, khoa_chi_dan
 
 NGUOI_TU_DONG = ("chay_thu",)
@@ -46,7 +46,7 @@ def ds_de_xuat(conn, nguon: str = "") -> list[dict]:
 
 
 def ds_nhap_tay(conn) -> list[dict]:
-    """Chỉ dẫn có lệnh nhập tay do máy chép từ examples/nhap_tay, chưa có người xác nhận."""
+    """Chỉ dẫn có lệnh nhập tay do máy chép từ lawdata/duyet/nhap_tay_*.json, chưa có người xác nhận."""
     return conn.execute(
         "SELECT * FROM chi_dan WHERE lenh @> '[{\"mau\": \"nhap_tay\"}]'::jsonb AND lenh->0->>'nguoi_nhap' = ANY(%s)"
         " ORDER BY so_hieu_nguon, thu_tu", (list(NGUOI_TU_DONG),)).fetchall()

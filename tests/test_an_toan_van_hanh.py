@@ -5,8 +5,8 @@ from datetime import date
 import psycopg
 import pytest
 
-from lawdata.nen import db, quan_tri, sao_luu
-from lawdata.truy_van import job_trang_thai as J
+from lawdata.kho import db, quan_tri, sao_luu
+from lawdata.kho import job_trang_thai as J
 
 
 @pytest.fixture

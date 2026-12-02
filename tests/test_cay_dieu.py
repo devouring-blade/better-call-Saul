@@ -2,7 +2,7 @@
 import pytest
 
 from lawdata.doc.cay_dieu import (khoa_diem, khoa_so, phan_tich_dieu, phan_tich_van_ban, tuan_tu_hoa)
-from lawdata.cong.bo_luat import chuan_bi
+from lawdata.nap.bo_luat import chuan_bi
 
 MAU = """Chương I
 ĐIỀU KHOẢN CƠ BẢN

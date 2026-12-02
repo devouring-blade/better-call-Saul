@@ -21,13 +21,13 @@ import sys
 import time
 from collections import Counter
 
-from lawdata.nen import config, db
+from lawdata.kho import config, db
 from lawdata.duyet.duyet import LoiDuyet, duyet, nhap_tay, tu_choi, tu_choi_chi_dan
 from lawdata.duyet.luu_quyet_dinh import _ghi_luu, dau_vet, khoa_chi_dan, luu_ket_qua_duyet  # noqa: F401
-from lawdata.cong.chung import danh_sach
-from lawdata.cong.sua_doi import LoiPipelineB, ghi as ghi_sua_doi, phan_tich_van_ban
+from lawdata.nap.chung import danh_sach
+from lawdata.nap.sua_doi import LoiPipelineB, ghi as ghi_sua_doi, phan_tich_van_ban
 from lawdata.kiem_chung.doi_chieu_vbhn import LoiVBHN, doi_chieu
-from lawdata.cong.bo_luat import chuan_bi, ghi as ghi_bo_luat
+from lawdata.nap.bo_luat import LoiPipelineA, chuan_bi, ghi as ghi_bo_luat
 
 # Bảng do pipeline A, B, C, E sinh ra: xóa khi dựng lại. an_le không thuộc chuỗi này nên giữ nguyên.
 BANG_DUNG_LAI = ["su_kien", "de_xuat", "chi_dan", "van_ban_hop_nhat", "huong_dan", "nghi_quyet_hdtp",
@@ -41,13 +41,13 @@ def xoa_tang_1(conn) -> None:
 
 # ---------------- ai quyết định ----------------
 class DuyetTatCa:
-    """Chạy thử tự động: duyệt mọi đề xuất; lệnh nhập tay lấy từ examples/nhap_tay/*.json."""
+    """Chạy thử tự động: duyệt mọi đề xuất; lệnh nhập tay lấy từ lawdata/duyet/nhap_tay_*.json."""
 
     def __init__(self, nguoi: str = "chay_thu"):
         self.nguoi = nguoi
         self.lenh = {}
-        thu_muc = config.GOC_DU_AN / "examples" / "nhap_tay"
-        for f in sorted(thu_muc.glob("*.json")) if thu_muc.exists() else []:
+        thu_muc = config.GOC_DU_AN / "lawdata" / "duyet"
+        for f in sorted(thu_muc.glob("nhap_tay_*.json")) if thu_muc.exists() else []:
             x = json.loads(f.read_text(encoding="utf-8"))
             self.lenh[(x["so_hieu_nguon"], x["vi_tri"])] = x["lenh"]
 
@@ -140,6 +140,26 @@ def _xu_ly_chi_dan(conn, so_hieu_nguon: str, qd, tk: Counter) -> None:
             tk["nhap_tay"] += 1
 
 
+def _nap_bo_luat(conn, kq: tuple, in_ra) -> None:
+    cfg, path, dong, ds = kq
+    if not conn.execute("SELECT 1 FROM bo_luat WHERE so_hieu=%s", (cfg["so_hieu"],)).fetchone():
+        try:
+            ghi_bo_luat(cfg, path, dong, ds)
+            in_ra(f"Nạp {cfg['so_hieu']}: {len(ds)} Điều")
+        except LoiPipelineA as e:
+            in_ra(f"  {cfg['so_hieu']:15s} CHỜ     {e}")
+
+
+def _nap_bo_luat_moi(conn, vb: dict | None, in_ra) -> None:
+    """Bộ luật mới thay bộ luật cũ: nạp đúng lượt theo ngày hiệu lực, sau các văn bản sửa bộ luật cũ (kể cả cùng ngày),
+    trước văn bản sửa chính nó. vb = văn bản sửa đổi sắp xử lý; None = hết văn bản."""
+    for b in config.doc_nguon()["bo_luat"]:
+        if b["so_hieu"] not in config.BO_LUAT:
+            kq = chuan_bi(b["so_hieu"])
+            if vb is None or kq[0]["ngay_hieu_luc"] < vb["ngay"] or b["so_hieu"] in vb["dich"]:
+                _nap_bo_luat(conn, kq, in_ra)
+
+
 def _xu_ly_van_ban_sua(conn, nhom: str, qd, tk: Counter, in_ra) -> None:
     """Pipeline B cho từng văn bản sửa đổi của nhóm, theo thứ tự ngày hiệu lực; văn bản đã xử lý xong thì bỏ qua."""
     for vb in danh_sach(nhom):
@@ -147,6 +167,8 @@ def _xu_ly_van_ban_sua(conn, nhom: str, qd, tk: Counter, in_ra) -> None:
         if vb["ngay"] is None:
             in_ra(f"  {sh:15s} LỖI ĐỌC  {vb['loi_doc']}")
             continue
+        if nhom == "van_ban_sua_doi":
+            _nap_bo_luat_moi(conn, vb, in_ra)
         r = conn.execute("SELECT trang_thai_xu_ly FROM van_ban_sua_doi WHERE so_hieu=%s", (sh,)).fetchone()
         if r and r["trang_thai_xu_ly"] == "da_xu_ly":
             continue
@@ -171,14 +193,13 @@ def chay_chuoi(conn, qd, in_ra=print) -> Counter:
     Gọi lại được nhiều lần: văn bản đã xử lý xong thì bỏ qua."""
     tk = Counter()
     for b in config.doc_nguon()["bo_luat"]:
-        if not conn.execute("SELECT 1 FROM bo_luat WHERE so_hieu=%s", (b["so_hieu"],)).fetchone():
-            cfg, path, dong, ds = chuan_bi(b["so_hieu"])
-            ghi_bo_luat(cfg, path, dong, ds)
-            in_ra(f"Nạp {b['so_hieu']}: {len(ds)} Điều")
+        if b["so_hieu"] in config.BO_LUAT:
+            _nap_bo_luat(conn, chuan_bi(b["so_hieu"]), in_ra)
     in_ra("\n=== Văn bản sửa đổi ===")
     _xu_ly_van_ban_sua(conn, "van_ban_sua_doi", qd, tk, in_ra)
+    _nap_bo_luat_moi(conn, None, in_ra)
     in_ra("\n=== Nghị quyết HĐTP ===")
-    from lawdata.cong.huong_dan import LoiPipelineC, ghi as ghi_nq, phan_tich as phan_tich_nq
+    from lawdata.nap.huong_dan import LoiPipelineC, ghi as ghi_nq, phan_tich as phan_tich_nq
     for nq in config.doc_nguon()["nghi_quyet_hdtp"]:
         sh = nq["so_hieu"]
         if not conn.execute("SELECT 1 FROM nghi_quyet_hdtp WHERE so_hieu=%s", (sh,)).fetchone():
@@ -275,7 +296,7 @@ def main(argv=None) -> int:
     t0 = time.time()
     with db.ket_noi() as conn:
         if a.dong_y:
-            from lawdata.nen.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
+            from lawdata.kho.sao_luu import LoiSaoLuu, tu_sao_luu_neu_chinh
             try:
                 tu_sao_luu_neu_chinh("dung-lai")
             except LoiSaoLuu as e:

@@ -17,11 +17,11 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from urllib.parse import quote
-from lawdata.nen import config, db, quan_tri
-from lawdata.truy_van import truy_van
+from lawdata.kho import config, db, quan_tri
+from lawdata.kho import truy_van
 from lawdata.doc import vi_tri as VT
 from lawdata.duyet import duyet as D
-from lawdata.nen.thoi_gian import hom_nay
+from lawdata.kho.thoi_gian import hom_nay
 from functools import lru_cache
 from fastapi.responses import Response
 from urllib.parse import quote
@@ -69,15 +69,15 @@ def diff_dong(cu: str, moi: str) -> tuple[str, str]:
     return "".join(x), "".join(y)
 
 def diff_hai_cot(cu: str | None, moi: str | None, ten_trai: str = "Phiên bản hiện tại",
-                 ten_phai: str = "Đề xuất") -> Markup:
-    """Bảng diff hai cột theo dòng, trong dòng đổi tô theo từ."""
+                 ten_phai: str = "Đề xuất", chi_doi: bool = False) -> Markup:
+    """Bảng diff hai cột theo dòng, trong dòng đổi tô theo từ. chi_doi: chỉ hiện dòng có thay đổi."""
     a = (cu or "").split("\n") if cu else []
     b = (moi or "").split("\n") if moi else []
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     hang = []
     for op, i1, i2, j1, j2 in sm.get_opcodes():
         if op == "equal":
-            for k in range(i2 - i1):
+            for k in range(0 if chi_doi else i2 - i1):
                 t = html.escape(a[i1 + k])
                 hang.append(f'<tr><td class="eq">{t}</td><td class="eq">{t}</td></tr>')
         elif op == "replace" and (i2 - i1) == (j2 - j1):

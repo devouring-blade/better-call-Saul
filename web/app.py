@@ -22,18 +22,18 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
 from urllib.parse import quote
-from lawdata.nen import config, db, quan_tri
-from lawdata.truy_van import truy_van
+from lawdata.kho import config, db, quan_tri
+from lawdata.kho import truy_van
 from lawdata.doc import vi_tri as VT
 from lawdata.duyet import duyet as D
-from lawdata.nen.thoi_gian import hom_nay
+from lawdata.kho.thoi_gian import hom_nay
 from functools import lru_cache
 from fastapi.responses import Response
 from urllib.parse import quote
 from web import van_ban_goc as VBG
 
 from web.chung import GOC, tpl  # noqa: F401
-from web.trang import duyet, kiem_chung, tong_quan, tra_cuu
+from web import duyet, kiem_chung, tong_quan, tra_cuu
 
 app = FastAPI(title="Hệ thống dữ liệu luật theo thời gian")
 
@@ -45,12 +45,12 @@ async def _trang_thai_hom_nay(request: Request, call_next):
     """Sang ngày mới thì tự chạy job cập nhật trang_thai (một lần mỗi ngày) trước khi hiện trang."""
     global _ngay_da_kiem
     if _ngay_da_kiem != hom_nay() and not request.url.path.startswith("/static"):
-        from lawdata.truy_van.job_trang_thai import dam_bao_hom_nay
+        from lawdata.kho.job_trang_thai import dam_bao_hom_nay
         try:
             with db.ket_noi() as conn:
                 dam_bao_hom_nay(conn)
             _ngay_da_kiem = hom_nay()
-        except Exception:  # noqa: BLE001 — DB chưa tạo bảng: trang Tổng quan sẽ hướng dẫn tạo
+        except Exception:  # noqa: BLE001 — DB chưa tạo bảng: trang chính sẽ hướng dẫn tạo
             pass
     return await call_next(request)
 
