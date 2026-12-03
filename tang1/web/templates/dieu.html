@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Điều {{ so }} {{ ten_ngan(bo_luat) }}{% endblock %}
+{% block body %}
+<div class="tra-cuu-gop">
+<aside class="the muc-luc">
+  <form method="get" action="/dieu">
+    <select name="bo_luat" onchange="this.form.so.value='';this.form.submit()" style="width:100%">
+      {% for s, t in ds_bo_luat %}<option value="{{ s }}" {{ 'selected' if s == bo_luat }}>{{ t }} ({{ s }})</option>{% endfor %}
+    </select>
+    <div style="margin-top:8px;display:flex;gap:6px">
+      <input type="date" name="ngay" value="{{ ngay }}" title="Xem luật đang có hiệu lực vào ngày này">
+      <input type="text" name="tim" value="{{ tim }}" placeholder="Tìm Điều / tên" style="flex:1;min-width:0">
+    </div>
+    <input type="hidden" name="so" value="{{ so }}">
+    <button class="chinh" style="margin-top:8px;width:100%">Xem</button>
+  </form>
+  <div class="ds-dieu">
+    {% set ns = namespace(phan=None, chuong=None, muc=None) %}
+    {% for d in muc_luc %}
+      {% if d.phan != ns.phan %}{% set ns.phan = d.phan %}{% if d.phan %}<div class="cap-phan">{{ d.phan }}</div>{% endif %}{% endif %}
+      {% if d.chuong != ns.chuong %}{% set ns.chuong = d.chuong %}{% if d.chuong %}<div class="cap-chuong">{{ d.chuong }}</div>{% endif %}{% endif %}
+      {% if d.muc != ns.muc %}{% set ns.muc = d.muc %}{% if d.muc %}<div class="cap-muc">{{ d.muc }}</div>{% endif %}{% endif %}
+      <a class="muc {{ 'co-muc' if d.muc }} {{ 'dang-chon' if d.so == so }}"
+         href="/dieu?bo_luat={{ bo_luat|urlencode }}&so={{ d.so }}&ngay={{ ngay }}&tim={{ tim|urlencode }}">
+        Điều {{ d.so }}. {{ d.tieu_de }}
+        {% if d.so_ban > 1 %}<span class="nhan lam">{{ d.so_ban }} bản</span>{% endif %}
+        {% if not d.co_hl %}<span class="nhan do">không hiệu lực</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</aside>
+
+<section>
+  {% if ban %}
+  <div class="the">
+    <div class="mo">{{ ban.phan or '' }}{% if ban.chuong %} › {{ ban.chuong }}{% endif %}{% if ban.muc %} › {{ ban.muc }}{% endif %}</div>
+    <h1>Điều {{ so }}. {{ ban.tieu_de }}</h1>
+    <p><span class="nhan xanh">có hiệu lực ngày {{ ngay }}</span>
+       <span class="mo">bản từ {{ ban.tu }} → {{ ban.den or 'nay' }}, theo <a href="/van-ban?so={{ ban.nguon|urlencode }}">{{ ban.nguon }}</a></span></p>
+    <div class="noi-dung">{{ ban.noi_dung }}</div>
+  </div>
+  {% elif so %}
+  <div class="thong-bao loi">Điều {{ so }} không có hiệu lực vào ngày {{ ngay }} (chưa có, đã hết hoặc bị bãi bỏ). Xem lịch sử bên dưới.</div>
+  {% endif %}
+
+  {% if huong_dan %}
+  <h2>Văn bản hướng dẫn Điều này (còn hiệu lực ngày {{ ngay }})</h2>
+  <table>
+    {% for h in huong_dan %}<tr><td><a href="/van-ban?so={{ h.so_hieu|urlencode }}">{{ h.so_hieu }}</a></td><td>{{ h.ten }}</td><td class="mo">từ {{ h.ngay_hieu_luc }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+
+  {% if cac_ban %}
+  <h2>Lịch sử Điều {{ so }} ({{ cac_ban|length }} bản)</h2>
+  <div class="dong-thoi-gian">
+    {% for b in cac_ban %}
+    <div class="pb {{ 'hien' if b.hien }}">
+      <b>{{ b.tu }} → {{ b.den or 'nay' }}</b>
+      {% if b.hien %}<span class="nhan xanh">đang xem</span>{% endif %}
+      {% if b.bai_bo %}<span class="nhan do">bị bãi bỏ</span>{% endif %}
+      · theo <a href="/van-ban?so={{ b.nguon|urlencode }}">{{ b.nguon }}</a>
+      {% for c in b.cau_dan or [] %}<div class="trich">{{ c }}</div>{% endfor %}
+      {% if b.khac %}
+        <details><summary class="mo">Chỗ thay đổi so với bản trước</summary><div class="noi-dung">{{ b.khac }}</div></details>
+      {% elif not b.bai_bo %}
+        <details><summary class="mo">Nội dung bản này</summary><div class="noi-dung">{{ b.noi_dung }}</div></details>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+</div>
+<script>  // chỉ cuộn mục lục tới Điều đang chọn, không cuộn cả trang
+const a = document.querySelector('.muc.dang-chon');
+if (a) a.parentElement.scrollTop = a.offsetTop - a.parentElement.offsetTop - 150;
+</script>
+{% endblock %}

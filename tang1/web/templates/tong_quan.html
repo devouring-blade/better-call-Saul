@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Tổng quan kho</h1>
+<div class="luoi">
+  <div class="so"><b>{{ bo_luat|length }}</b><span>bộ luật gốc</span></div>
+  <div class="so"><b>{{ bo_luat|sum(attribute='so_dieu') }}</b><span>Điều gốc</span></div>
+  <div class="so"><b>{{ sua_doi|length }}</b><span>văn bản sửa đổi</span></div>
+  <div class="so"><b>{{ sua_doi|map(attribute='lenh')|map('length')|sum }}</b><span>lệnh sửa đã áp</span></div>
+  <div class="so"><b>{{ huong_dan|length }}</b><span>văn bản hướng dẫn</span></div>
+  <div class="so"><b>{{ doi_chieu|length }}</b><span>VBHN đã đối chiếu</span></div>
+</div>
+
+<h2>Bước 1 · Bộ luật gốc</h2>
+<table>
+  <tr><th>Số hiệu</th><th>Tên</th><th>Hiệu lực</th><th>Số Điều</th><th>Điều đã bị sửa</th><th>Lỗi áp</th></tr>
+  {% for v in bo_luat %}
+  <tr><td><a href="/van-ban?so={{ v.so_hieu|urlencode }}">{{ v.so_hieu }}</a></td>
+      <td><a href="/dieu?bo_luat={{ v.so_hieu|urlencode }}">{{ v.ten }}</a></td>
+      <td>{{ v.bat_dau }} → {{ v.het or 'nay' }}{% if v.bat_dau != v.ngay_hieu_luc %}<div class="mo">văn bản ghi {{ v.ngay_hieu_luc }}, bị lùi</div>{% endif %}</td><td>{{ v.so_dieu }}</td><td>{{ v.dieu_sua }}</td>
+      <td>{% if v.loi_ap %}<span class="nhan do">{{ v.loi_ap }}</span>{% else %}<span class="nhan xanh">0</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Bước 2 · Văn bản sửa đổi <span class="mo">(áp theo thứ tự ngày hiệu lực)</span></h2>
+<table>
+  <tr><th>Hiệu lực</th><th>Số hiệu</th><th>Tên</th><th>Sửa</th><th>Lệnh</th><th>Máy chưa hiểu</th></tr>
+  {% for v in sua_doi %}
+  <tr><td>{{ v.ngay_hieu_luc }}</td>
+      <td><a href="/van-ban?so={{ v.so_hieu|urlencode }}">{{ v.so_hieu }}</a></td>
+      <td>{{ v.ten }}</td>
+      <td>{% for s in v.sua if s in trong_kho %}<span class="nhan lam">{{ ten_ngan(s) }}</span> {% endfor %}
+          {% for k, n in v.doi_hieu_luc.items() if k in trong_kho %}<div class="mo">đổi ngày hiệu lực {{ ten_ngan(k) }} → {{ n }}</div>{% endfor %}</td>
+      <td>{{ v.lenh|length }}{% set llm = v.lenh|selectattr('llm')|list|length %}{% if llm %} <span class="nhan vang">LLM {{ llm }}</span>{% endif %}</td>
+      <td>{% if v.khong_hieu %}<span class="nhan do">{{ v.khong_hieu|length }}</span>{% else %}<span class="nhan xanh">0</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Bước 3 · Văn bản hướng dẫn</h2>
+<table>
+  <tr><th>Hiệu lực</th><th>Số hiệu</th><th>Tên</th><th>Hướng dẫn Điều</th></tr>
+  {% for v in huong_dan %}
+  <tr><td>{{ v.ngay_hieu_luc }}{% if het[v.so_hieu] %}<div class="mo">hết {{ het[v.so_hieu] }}</div>{% endif %}</td>
+      <td><a href="/van-ban?so={{ v.so_hieu|urlencode }}">{{ v.so_hieu }}</a></td>
+      <td>{{ v.ten }}</td>
+      <td>{% for bl, ds in v.huong_dan_cho.items() %}<div><b>{{ ten_ngan(bl) }}</b>:
+          {% for d in ds %}<a href="/dieu?bo_luat={{ bl|urlencode }}&so={{ d }}">{{ d }}</a>{{ ', ' if not loop.last }}{% endfor %}</div>
+          {% else %}<span class="nhan vang">chưa gắn</span>{% endfor %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Bước 4 · Đối chiếu với văn bản hợp nhất</h2>
+<p class="mo">Áp đúng những văn bản mà VBHN đã gộp, rồi so từng Điều. Bỏ qua khác biệt biên tập (hoa thường, dấu câu, xuống dòng).</p>
+<table>
+  <tr><th>VBHN</th><th>Bộ luật</th><th>Ký ngày</th><th>Đã gộp</th><th>Khớp</th><th>Lệch / thiếu / thừa</th></tr>
+  {% for k in doi_chieu %}
+  <tr><td><a href="/doi-chieu?so={{ k.khoa|urlencode }}">{{ k.vbhn }}</a></td><td>{{ ten_ngan(k.bo_luat) }}</td><td>{{ k.ngay_ky }}</td>
+      <td class="mo">{{ k.luat_gop|join(', ') }}</td>
+      <td><span class="nhan {{ 'xanh' if k.ty_le_khop == 1 else 'vang' }}">{{ k.khop|length }}/{{ k.tong }} · {{ '%.1f'|format(k.ty_le_khop * 100) }}%</span></td>
+      <td>{{ k.lech|length }} / {{ k.thieu|length }} / {{ k.thua|length }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

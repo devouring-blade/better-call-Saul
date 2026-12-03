@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Đối chiếu {{ kq.vbhn }}{% endblock %}
+{% block body %}
+<h1>Đối chiếu {{ kq.vbhn }} với kho</h1>
+<div class="the">
+  <p>Bộ luật <a href="/dieu?bo_luat={{ kq.bo_luat|urlencode }}">{{ kq.bo_luat }}</a> · VBHN ký ngày {{ kq.ngay_ky }} · file <span class="mo">{{ kq.file }}</span></p>
+  <p>Đã gộp: {% for s in kq.luat_gop %}<a href="/van-ban?so={{ s|urlencode }}">{{ s }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>
+  <div class="luoi">
+    <div class="so"><b>{{ '%.1f'|format(kq.ty_le_khop * 100) }}%</b><span>Điều khớp</span></div>
+    <div class="so"><b>{{ kq.khop|length }}/{{ kq.tong }}</b><span>khớp</span></div>
+    <div class="so"><b>{{ kq.lech|length }}</b><span>lệch chữ</span></div>
+    <div class="so"><b>{{ kq.thieu|length }}</b><span>kho thiếu</span></div>
+    <div class="so"><b>{{ kq.thua|length }}</b><span>kho thừa</span></div>
+    <div class="so"><b>{{ kq.loi_ap|length }}</b><span>lỗi áp</span></div>
+  </div>
+  {% for c in kq.canh_bao %}<div class="nhan vang">{{ c }}</div>{% endfor %}
+</div>
+
+{% if kq.chi_tiet_lech %}
+<h2>Chỗ lệch</h2>
+<table>
+  <tr><th>Điều</th><th>Bản kho theo</th><th>Khác nhau (kho | VBHN)</th></tr>
+  {% for so, c in kq.chi_tiet_lech.items() %}
+  <tr><td><a href="/dieu?bo_luat={{ kq.bo_luat|urlencode }}&so={{ so }}&ngay={{ kq.ngay_ky }}">Điều {{ so }}</a></td>
+      <td>{{ c.nguon_kho }}</td><td>{% for x in c.khac %}<div class="trich">{{ x }}</div>{% endfor %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% for k, t in [('thieu', 'Điều VBHN có mà kho không có'), ('thua', 'Điều kho có mà VBHN không có')] %}
+  {% if kq[k] %}<h2>{{ t }}</h2><p>{% for so in kq[k] %}<a href="/dieu?bo_luat={{ kq.bo_luat|urlencode }}&so={{ so }}">Điều {{ so }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+{% endfor %}
+{% endblock %}
