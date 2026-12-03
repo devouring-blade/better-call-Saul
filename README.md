@@ -38,6 +38,7 @@ LLM (chỉ dùng cho chỉ dẫn sửa đổi mà code không hiểu) cấu hìn
 |---|---|
 | `data_raw/` | văn bản gốc: `bo_luat/`, `sua_doi/`, `huong_dan/`, `vbhn/<bộ luật>/`, `hoi_dap/`, `an_le/` |
 | `data_processing/` | tầng 1: `b1_goc/`, `b2_sua_doi/`, `b3_huong_dan/`, `b4_doi_chieu/`, các file dùng chung (`doc.py`, `thong_tin.py`, `cat.py`, `van_ban.py`, `kho.py`), `web/`, `kho/` (sinh ra) |
-| `retrieval/`, `benchmark/` | tầng 2 |
+| `benchmark/` | bộ câu hỏi đánh giá truy xuất: `python -m benchmark` → `benchmark/benchmark.csv` (câu hỏi + các Điều phải tìm ra), xem [benchmark/README.md](benchmark/README.md) |
+| `retrieval/` | tầng 2 |
 | `docs/` | báo cáo |
 | `tests/` | kiểm thử |
