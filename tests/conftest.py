@@ -4,6 +4,6 @@ from pathlib import Path
 
 os.environ["LLM_API_KEY"] = ""
 
-from tang1.b2_sua_doi import llm  # noqa: E402
+from data_processing.b2_sua_doi import llm  # noqa: E402
 
 llm.THU_MUC = Path(__file__).parent / "khong_co_llm"

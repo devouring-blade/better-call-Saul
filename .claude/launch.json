@@ -4,7 +4,7 @@
     {
       "name": "web",
       "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "tang1.web", "--port", "8001"],
+      "runtimeArgs": ["-m", "data_processing.web", "--port", "8001"],
       "port": 8001
     }
   ]
