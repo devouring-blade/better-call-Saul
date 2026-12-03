@@ -17,7 +17,6 @@ Cần có kho trước (`python -m data_processing tat_ca`) để kiểm nhãn: 
 
 ## benchmark.csv
 
-Cách dùng: embed `cau_hoi` → truy xuất top-k Điều → so với `nhan` (Recall@k, MRR).
 
 | Cột | Ví dụ |
 |---|---|
