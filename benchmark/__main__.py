@@ -2,8 +2,12 @@
 
 benchmark/raw_data/*.docx → benchmark/benchmark.csv
 Cột: id, linh_vuc, nguon, cau_hoi, nhan, tra_loi, ngay, url
-nhan = các Điều phải truy xuất ra, dạng "BLHS - 173; BLHS - 51". Câu không có nhãn thì không ghi vào file.
-Nhãn trỏ tới Điều không có trong kho (data_processing/kho) thì bỏ và in ra.
+
+Mỗi câu đi qua 3 bước, hỏng bước nào thì vứt câu đó, không ghi vào file:
+  1. tach.py  tách câu hỏi, câu trả lời...
+  2. nhan.py  rút nhãn (các Điều được trích trong câu trả lời). Không rút được Điều nào → vứt.
+  3. kiểm kho: nhãn trỏ tới Điều không có trong kho thì bỏ nhãn đó. Không còn nhãn nào → vứt.
+Vậy trong file, câu nào cũng có nhãn.
 """
 from __future__ import annotations
 
@@ -20,34 +24,35 @@ COT = ["id", "linh_vuc", "nguon", "cau_hoi", "nhan", "tra_loi", "ngay", "url"]
 
 
 def main() -> None:
-    cac_cau = tach_thu_muc(THU_MUC / "raw_data")
     dieu_co = {ten: set(kho.lich_su(so)["dieu"]) for ten, so in SO_HIEU.items()}
-    co_kho = any(dieu_co.values())
-    if not co_kho:
-        print("Chưa có kho (chạy: python -m data_processing tat_ca) -> không kiểm nhãn với kho.")
-    bo = []
-    for c in cac_cau:
-        nhan = rut_nhan(c["tra_loi"], c["cau_hoi"])
-        if co_kho:
-            bo += [(c["id"], n) for n in nhan if n.split(" - ")[1] not in dieu_co[n.split(" - ")[0]]]
-            nhan = [n for n in nhan if n.split(" - ")[1] in dieu_co[n.split(" - ")[0]]]
-        c["nhan"] = "; ".join(nhan)
+    if not any(dieu_co.values()):
+        raise SystemExit("Chưa có kho, chạy trước: python -m data_processing tat_ca")
 
-    co_nhan = [c for c in cac_cau if c["nhan"]]
+    cac_cau = tach_thu_muc(THU_MUC / "raw_data")                          # bước 1
+    giu, vut_khong_trich, vut_khong_co_trong_kho = [], [], []
+    for c in cac_cau:
+        nhan = rut_nhan(c["tra_loi"], c["cau_hoi"])                        # bước 2
+        if not nhan:
+            vut_khong_trich.append(c["id"])
+            continue
+        nhan = [n for n in nhan if n.split(" - ")[1] in dieu_co[n.split(" - ")[0]]]   # bước 3
+        if not nhan:
+            vut_khong_co_trong_kho.append(c["id"])
+            continue
+        giu.append(c | {"nhan": "; ".join(nhan)})
+
     ra = THU_MUC / "benchmark.csv"
     with open(ra, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COT)
         w.writeheader()
-        w.writerows(co_nhan)
+        w.writerows(giu)
 
-    print(f"Ghi {ra}: {len(co_nhan)} câu có nhãn (bỏ {len(cac_cau) - len(co_nhan)} câu không có nhãn / {len(cac_cau)} câu đọc được).")
-    print("Theo lĩnh vực (có nhãn / tổng):",
-          {k: f"{Counter(c['linh_vuc'] for c in co_nhan)[k]}/{v}" for k, v in Counter(c["linh_vuc"] for c in cac_cau).items()})
-    print("Theo nguồn (có nhãn / tổng):",
-          {k: f"{Counter(c['nguon'] for c in co_nhan)[k]}/{v}" for k, v in Counter(c["nguon"] for c in cac_cau).items()})
-    print("Số nhãn theo bộ luật:", dict(Counter(n.split(" - ")[0] for c in co_nhan for n in c["nhan"].split("; "))))
-    if bo:
-        print(f"Bỏ {len(bo)} nhãn không có trong kho:", ", ".join(f"{i}: {n}" for i, n in bo))
+    print(f"Đọc {len(cac_cau)} câu -> ghi {len(giu)} câu vào {ra}")
+    print(f"  vứt {len(vut_khong_trich)} câu: câu trả lời không trích Điều nào của 4 bộ luật")
+    print(f"  vứt {len(vut_khong_co_trong_kho)} câu: Điều được trích không có trong kho ({', '.join(vut_khong_co_trong_kho)})")
+    print("Theo lĩnh vực:", dict(Counter(c["linh_vuc"] for c in giu)))
+    print("Theo nguồn:", dict(Counter(c["nguon"] for c in giu)))
+    print("Số nhãn theo bộ luật:", dict(Counter(n.split(" - ")[0] for c in giu for n in c["nhan"].split("; "))))
 
 
 if __name__ == "__main__":

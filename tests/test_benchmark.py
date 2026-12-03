@@ -48,3 +48,15 @@ def test_tach_du_cau():
     assert c["url"].endswith("ItemID=4718")
     assert rut_nhan(c["tra_loi"], c["cau_hoi"]) == ["BLTTDS - 138", "BLTTDS - 139"]
     assert cau["VM-0001"]["nguon"] == "tandtc" and cau["VM-0001"]["ngay"] == "2026"
+
+
+CSV = RAW.parent / "benchmark.csv"
+
+
+@pytest.mark.skipif(not CSV.exists(), reason="chưa chạy python -m benchmark")
+def test_file_khong_co_cau_trong_nhan():
+    import csv
+    dong = list(csv.DictReader(open(CSV, encoding="utf-8-sig")))
+    assert dong and all(d["nhan"].strip() for d in dong)
+    ids = {d["id"] for d in dong}
+    assert "DS-0001" in ids and "DS-0160" not in ids     # DS-0160 chỉ trích nghị định → bị vứt

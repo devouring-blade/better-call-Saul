@@ -11,7 +11,9 @@ Cần có kho trước (`python -m data_processing tat_ca`) để kiểm nhãn: 
 |---|---|
 | `tach.py` | docx → từng câu: câu hỏi, câu trả lời, nguồn, lĩnh vực, ngày, url (bỏ quảng cáo, chữ ký) |
 | `nhan.py` | câu trả lời mẫu → các Điều được trích (nhãn) |
-| `__main__.py` | chạy hai bước trên, kiểm nhãn với kho, ghi CSV, in thống kê |
+| `thong_ke.ipynb` | tính thông số của `benchmark.csv`, vẽ hình vào `hinh/` |
+| `bao_cao.md` | báo cáo về bộ benchmark, viết từ số liệu của notebook |
+| `__main__.py` | chạy hai bước trên rồi kiểm nhãn với kho. Câu không rút được nhãn, hoặc nhãn không có trong kho, bị vứt luôn, không ghi vào CSV |
 
 ## benchmark.csv
 
@@ -43,8 +45,7 @@ Tên bộ luật trong nhãn: `BLHS` = 100/2015/QH13, `BLTTHS` = 101/2015/QH13, 
 
 ## Kết quả (03/12/2026)
 
-Đọc được 1.257 câu, giữ 918 câu có nhãn (dân sự 419/644, hình sự 499/613), bỏ 339 câu không trích Điều nào của 4 bộ luật. Theo nguồn: tandtc 137/144, vkstc 44/48, vksndtc 152/189,
-luatvietnam 412/548, luatsuhcm 173/328.
+Đọc 1.257 câu → ghi 918 câu (dân sự 419, hình sự 499). Vứt 337 câu không trích Điều nào của 4 bộ luật, 2 câu trích Điều không có trong kho. Theo nguồn: tandtc 137, vkstc 44, vksndtc 152, luatvietnam 412, luatsuhcm 173.
 
 Hạn chế: bài trích bộ luật cũ mà không ghi năm (hay gặp ở luatsuhcm, ví dụ "Điều 202 Bộ luật Hình sự" theo số Điều
 của BLHS 1999) sẽ bị gán nhầm sang bản 2015. Khi đánh giá nên báo kết quả riêng cho nhóm `tandtc` + `vkstc` + `vksndtc`
