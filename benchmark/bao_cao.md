@@ -1,168 +1,215 @@
-# Báo cáo: bộ benchmark đánh giá truy xuất Điều luật
+# Báo cáo xây dựng bộ dữ liệu đánh giá truy xuất Điều luật
 
-*Số liệu lấy từ notebook [thong_ke.ipynb](thong_ke.ipynb), chạy ngày 03/12/2026.
-Hình nằm trong [hinh/](hinh/).*
+## 1. Giới thiệu
 
-## 1. Mục đích
+Hệ thống hỏi đáp pháp luật của đồ án hoạt động theo hai tầng. Tầng thứ nhất xây dựng kho luật theo thời gian. Tầng
+thứ hai nhận câu hỏi của người dùng và truy xuất những Điều luật liên quan để làm căn cứ trả lời. Chất lượng của tầng
+thứ hai phụ thuộc trước hết vào việc truy xuất có tìm đúng Điều luật hay không. Muốn đo được điều đó, cần một tập câu
+hỏi thực tế mà với mỗi câu, tập Điều luật đúng đã được xác định trước.
 
-Tầng 2 của hệ thống nhận câu hỏi pháp luật và phải tìm ra những Điều luật liên quan. Để đo xem nó tìm đúng đến
-đâu, cần một bộ câu hỏi thật mà mỗi câu đã biết trước đáp án: các Điều mà người trả lời (cơ quan tư pháp, luật sư)
-đã viện dẫn. Đó là bộ benchmark này.
+Báo cáo này trình bày cách xây dựng tập câu hỏi đó (gọi là bộ benchmark) từ các tuyển tập hỏi đáp pháp luật có sẵn,
+mô tả đặc điểm của bộ dữ liệu thu được và chỉ ra những hạn chế cần lưu ý khi dùng nó để đánh giá.
 
-Cách dùng: embed `cau_hoi` → truy xuất top-k Điều → so với `nhan`, tính Recall@k và MRR.
+## 2. Dữ liệu nguồn
 
-## 2. Dữ liệu gốc
+Dữ liệu nguồn gồm 7 tuyển tập hỏi đáp, tổng cộng 1.257 câu:
 
-7 tập hỏi đáp (`benchmark/raw_data/*.docx`), tổng **1.257 câu**:
-
-| Tập | Số câu | Nguồn |
+| Tuyển tập | Số câu | Nguồn |
 |---|---|---|
-| Hỏi đáp Dân sự (3 tập) | 542 | VKSND tối cao, LuatVietnam, luatsuhcm.com |
-| Hỏi đáp Hình sự (3 tập) | 523 | như trên |
-| Giải đáp vướng mắc | 192 | 19 công văn của TANDTC (144 câu) và VKSNDTC (48 câu) |
+| Hỏi đáp pháp luật dân sự (3 tập) | 542 | VKSND tối cao, LuatVietnam, luatsuhcm.com |
+| Hỏi đáp pháp luật hình sự (3 tập) | 523 | VKSND tối cao, LuatVietnam, luatsuhcm.com |
+| Giải đáp vướng mắc của TANDTC và VKSNDTC | 192 | 19 công văn giải đáp nghiệp vụ |
 
-Câu giải đáp vướng mắc được xếp lĩnh vực theo tiêu đề mục, nên tính chung có 644 câu dân sự và 613 câu hình sự.
+Mỗi câu gồm phần câu hỏi (thường là một tình huống cụ thể), phần trả lời, thông tin nguồn, ngày trả lời và đường dẫn
+tới bài gốc. Nguồn dữ liệu có hai loại:
 
-Mỗi câu gồm: câu hỏi (thường là một tình huống), câu trả lời, nguồn, ngày trả lời, đường link bài gốc. Không câu nào có
-sẵn trường "Điều áp dụng": các Điều chỉ nằm lẫn trong chữ của câu trả lời.
+- **Nguồn chính thống:** TANDTC, VKSNDTC và VKSND tối cao. Câu trả lời do cơ quan tư pháp soạn, trích dẫn chặt chẽ.
+- **Nguồn tư vấn:** LuatVietnam, luatsuhcm.com. Câu trả lời do luật sư hoặc biên tập viên soạn, cách trích dẫn
+  không thống nhất.
 
-## 3. Quy trình tạo (`python -m benchmark`)
+Dữ liệu nguồn không có trường nào ghi riêng các Điều luật được áp dụng. Thông tin này chỉ nằm trong nội dung câu trả
+lời, dưới dạng những câu như "theo quy định tại điểm a khoản 2 Điều 173 Bộ luật Hình sự năm 2015".
 
-Mỗi câu đi qua 3 bước. Hỏng ở bước nào thì câu đó bị vứt, không ghi vào file:
+## 3. Phương pháp xây dựng
 
-1. **Tách** (`tach.py`): đọc docx, cắt theo mốc `Câu N.` → `Câu hỏi:` → `Trả lời:` → `Nguồn:` → url. Bỏ phần quảng
-   cáo, chữ ký, lời chào hotline. Chuẩn hóa Unicode về NFC, vì 764 đoạn trong file gốc gõ dấu kiểu tổ hợp.
-2. **Rút nhãn** (`nhan.py`): tìm mọi chỗ "Điều N" trong câu trả lời và xác định nó thuộc văn bản nào.
-   - Có tên văn bản đứng ngay sau ("Điều 173 Bộ luật Hình sự", "Điều 51 và Điều 52 của BLHS") thì lấy văn bản đó.
-   - Không có tên, hoặc ghi "Bộ luật này", thì lấy văn bản được nhắc gần nhất phía trước.
-   - "Tội … (Điều 251)" và "Điều 134: Tội …" thì tính là BLHS.
-   - Chỉ giữ 4 bộ luật bản 2015. Bộ luật cũ (BLDS 2005, BLHS 1999) và văn bản khác (nghị quyết, nghị định, luật sửa
-     đổi…) bị loại.
-   - Chữ trong ngoặc kép “…” là lời trích nguyên văn luật, không tính.
+Bộ benchmark được tạo tự động qua ba bước. Câu nào không qua được một bước thì bị loại khỏi bộ dữ liệu.
 
-   Không rút được Điều nào thì vứt câu.
-3. **Kiểm với kho**: nhãn trỏ tới Điều không có trong kho luật tầng 1 thì bỏ nhãn đó. Câu không còn nhãn nào thì vứt.
+### 3.1. Tách câu
 
-Ví dụ (câu DS-0016): câu trả lời trích Điều 663, 664, 668, 669 BLDS **2005** và Điều 640, 644 BLDS **2015**.
-Nhãn chỉ giữ `BLDS - 640; BLDS - 644`.
+Mỗi tuyển tập được cắt thành từng câu theo cấu trúc cố định của tài liệu: số câu, câu hỏi, câu trả lời, nguồn, đường
+dẫn. Ở bước này, văn bản được làm sạch:
 
-## 4. Kết quả: file `benchmark/benchmark.csv`
+- loại bỏ các phần không thuộc nội dung pháp lý như lời chào, quảng cáo dịch vụ, số điện thoại tư vấn, chữ ký ban biên
+  tập;
+- chuẩn hóa mã Unicode, vì một phần tài liệu gốc (764 đoạn) dùng kiểu dấu tổ hợp khiến cùng một chữ có hai cách mã
+  hóa khác nhau.
 
-**918 câu**, câu nào cũng có nhãn. Các cột: `id, linh_vuc, nguon, cau_hoi, nhan, tra_loi, ngay, url`.
-Nhãn có dạng `BLHS - 173; BLDS - 584`.
+### 3.2. Gán nhãn
 
-### 4.1. Giữ lại bao nhiêu
+Nhãn của một câu là tập các Điều thuộc bốn bộ luật trong kho mà câu trả lời đã viện dẫn: Bộ luật Hình sự (BLHS), Bộ
+luật Tố tụng hình sự (BLTTHS), Bộ luật Dân sự (BLDS), Bộ luật Tố tụng dân sự (BLTTDS), đều là bản năm 2015. Nhãn
+được ghi ở mức Điều, ví dụ `BLHS - 173`.
+
+Việc gán nhãn dựa trên quy tắc, không dùng mô hình ngôn ngữ:
+
+1. Mỗi lần nhắc tới "Điều N" (kể cả dạng liệt kê như "Điều 51 và Điều 52", "các điều 134, 135 và 226") được gắn với
+   văn bản có tên đứng ngay sau.
+2. Nếu không có tên văn bản đi kèm, hoặc văn bản được gọi là "Bộ luật này", thì lấy văn bản được nhắc gần nhất phía
+   trước.
+3. Dạng "Tội … (Điều 251)" và "Điều 134: Tội …" được xác định là BLHS.
+4. Chỉ giữ các Điều của bốn bộ luật bản 2015. Điều của bộ luật cũ (BLDS 2005, BLHS 1999) và của văn bản khác (nghị
+   quyết, nghị định, các luật khác) bị loại.
+5. Phần nằm trong ngoặc kép là lời trích nguyên văn điều luật. Các tham chiếu "Điều N" bên trong nó là tham chiếu nội
+   bộ của điều luật, không phải viện dẫn của người trả lời, nên không được tính.
+
+Ví dụ, câu trả lời của câu DS-0016 viện dẫn Điều 663, 664, 668, 669 BLDS 2005 và Điều 640, 644 BLDS 2015. Theo quy
+tắc 4, nhãn chỉ gồm `BLDS - 640; BLDS - 644`.
+
+### 3.3. Đối chiếu với kho luật
+
+Mỗi nhãn được đối chiếu với kho luật của tầng thứ nhất. Nhãn trỏ tới Điều không tồn tại trong kho thì bị loại; câu không
+còn nhãn nào thì bị loại.
+
+## 4. Kết quả
+
+### 4.1. Quy mô
 
 | | Số câu |
 |---|---|
-| Đọc được | 1.257 |
-| Vứt: câu trả lời không trích Điều nào của 4 bộ luật | 337 |
-| Vứt: Điều được trích không có trong kho | 2 |
-| **Giữ** | **918 (73,0%)** |
+| Câu trong dữ liệu nguồn | 1.257 |
+| Loại: câu trả lời không viện dẫn Điều nào của bốn bộ luật | 337 |
+| Loại: Điều được viện dẫn không có trong kho | 2 |
+| **Còn lại trong bộ benchmark** | **918 (73,0%)** |
 
 ![Số câu giữ lại theo nguồn](hinh/1_giu_theo_nguon.png)
 
-| Nguồn | Đọc | Giữ | Tỉ lệ giữ |
+| Nguồn | Số câu gốc | Số câu giữ lại | Tỉ lệ |
 |---|---|---|---|
-| luatvietnam | 548 | 412 | 75,2% |
-| luatsuhcm | 328 | 173 | 52,7% |
-| vksndtc | 189 | 152 | 80,4% |
-| tandtc | 144 | 137 | 95,1% |
-| vkstc | 48 | 44 | 91,7% |
+| TANDTC | 144 | 137 | 95,1% |
+| VKSNDTC | 48 | 44 | 91,7% |
+| VKSND tối cao | 189 | 152 | 80,4% |
+| LuatVietnam | 548 | 412 | 75,2% |
+| luatsuhcm.com | 328 | 173 | 52,7% |
 
-Nguồn chính thống (TANDTC, VKSNDTC) giữ được trên 90%, vì câu trả lời luôn ghi rõ Điều và bộ luật.
-luatsuhcm chỉ giữ được 53%: nhiều bài trả lời chung chung, hoặc dẫn luật đất đai, hôn nhân gia đình, thi hành án
-thay vì 4 bộ luật.
+Tỉ lệ giữ lại phản ánh mức độ trích dẫn chặt chẽ của từng nguồn:
 
-Theo lĩnh vực: hình sự giữ 499/613 (81,4%), dân sự giữ 419/644 (65,1%). Câu dân sự hay dựa vào luật chuyên ngành
-(Luật Đất đai, Luật Hôn nhân và gia đình) nằm ngoài kho.
+- Với hai cơ quan TANDTC và VKSNDTC, trên 90% câu được giữ, vì câu trả lời luôn ghi rõ số Điều và tên bộ luật.
+- Với luatsuhcm.com, chỉ giữ được khoảng một nửa. Nhiều câu trả lời mang tính hướng dẫn chung, hoặc dựa vào luật
+  chuyên ngành (đất đai, hôn nhân và gia đình, thi hành án) nằm ngoài phạm vi kho.
 
-### 4.2. Nhãn
+Theo lĩnh vực:
+
+- Hình sự giữ được 499/613 câu (81,4%).
+- Dân sự giữ được 419/644 câu (65,1%). Tỉ lệ thấp hơn vì các vấn đề dân sự thường được giải quyết bằng luật chuyên
+  ngành thay vì BLDS và BLTTDS.
+
+### 4.2. Đặc điểm của nhãn
 
 | Thông số | Giá trị |
 |---|---|
-| Tổng số nhãn (cặp câu – Điều) | 2.252 |
+| Tổng số cặp (câu, Điều) | 2.252 |
 | Số Điều khác nhau | 749 |
-| Nhãn trung bình / câu | 2,45 (trung vị 2) |
-| Câu có đúng 1 nhãn | 405 (44%) |
-| Câu có nhãn ở 2 bộ luật trở lên | 133 |
-| Nhiều nhất | 72 (VM-0192) |
+| Số nhãn trung bình mỗi câu | 2,45 (trung vị 2) |
+| Câu có đúng một nhãn | 405 (44,1%) |
+| Câu có nhãn thuộc từ hai bộ luật trở lên | 133 (14,5%) |
+| Số nhãn lớn nhất của một câu | 72 |
 
 ![Phân bố số nhãn mỗi câu](hinh/2_so_nhan_moi_cau.png)
 
-Phần lớn câu có 1–3 nhãn. Có 24 câu từ 10 nhãn trở lên, thường là bài tổng hợp liệt kê cả loạt tội danh
-(VM-0192: 72 Điều, HS-0342: 31 Điều). Khi tính Recall@k với k nhỏ, những câu này luôn cho điểm thấp, nên báo thêm
-kết quả riêng cho nhóm câu có ≤ 5 nhãn.
+Phần lớn câu hỏi có từ một đến ba nhãn, phù hợp với thực tế: một tình huống pháp lý thường xoay quanh một vài điều
+luật chính.
 
-**Theo bộ luật, độ phủ của kho:**
+Có 24 câu mang từ 10 nhãn trở lên, ví dụ VM-0192 có 72 nhãn và HS-0342 có 31 nhãn. Đây là các bài tổng hợp, liệt kê
+nhiều tội danh cùng lúc. Với những câu này, chỉ số đo trên top-k nhỏ sẽ thấp một cách tất yếu, nên khi đánh giá cần
+xét riêng nhóm này.
 
-| Bộ luật | Số nhãn | Số câu | Điều khác nhau | Tổng Điều trong kho | Độ phủ |
+### 4.3. Phân bố theo bộ luật và độ phủ
+
+| Bộ luật | Số nhãn | Số câu | Số Điều khác nhau | Tổng số Điều | Độ phủ |
 |---|---|---|---|---|---|
 | BLHS | 1.064 | 493 | 212 | 428 | 49,5% |
 | BLTTHS | 282 | 122 | 151 | 511 | 29,5% |
 | BLDS | 708 | 355 | 265 | 689 | 38,5% |
 | BLTTDS | 198 | 84 | 121 | 517 | 23,4% |
 
-![Độ phủ](hinh/3_do_phu_bo_luat.png)
+![Độ phủ theo bộ luật](hinh/3_do_phu_bo_luat.png)
 
-Benchmark nghiêng về luật nội dung (BLHS, BLDS) hơn luật tố tụng. Đây cũng là những gì người dân hay hỏi.
-Khoảng 63% số Điều trong kho chưa có câu hỏi nào, nên benchmark không đo được hệ truy xuất trên các Điều đó.
+Bộ benchmark nghiêng về luật nội dung (BLHS, BLDS) hơn luật tố tụng, đúng với những vấn đề người dân thường hỏi.
+Tính trên cả bốn bộ luật, 749 trên 2.145 Điều (34,9%) xuất hiện trong ít nhất một nhãn. Nghĩa là bộ benchmark không
+đánh giá được khả năng truy xuất đối với khoảng hai phần ba số Điều còn lại.
 
 ![15 Điều được hỏi nhiều nhất](hinh/4_top_dieu.png)
 
-Các Điều được hỏi nhiều nhất là tội phạm phổ biến (cố ý gây thương tích, lừa đảo, trộm cắp, đánh bạc, ma túy), tình
-tiết giảm nhẹ/tăng nặng (Điều 51, 52 BLHS) và thừa kế, bồi thường (BLDS 651, 584, 590).
+Các Điều được hỏi nhiều nhất chia thành ba nhóm:
 
-### 4.3. Độ dài (số từ)
+- **Tội phạm phổ biến:** cố ý gây thương tích, lừa đảo và lạm dụng tín nhiệm chiếm đoạt tài sản, trộm cắp, đánh bạc,
+  ma túy.
+- **Tình tiết giảm nhẹ và tăng nặng:** Điều 51, 52 BLHS.
+- **Dân sự:** thừa kế theo pháp luật, bồi thường thiệt hại ngoài hợp đồng (Điều 651, 584, 590 BLDS).
 
-| | Trung bình | Trung vị | 90% câu ngắn hơn | Dài nhất |
+### 4.4. Độ dài văn bản
+
+| Số từ | Trung bình | Trung vị | Phân vị 90 | Lớn nhất |
 |---|---|---|---|---|
 | Câu hỏi | 98 | 83 | 160 | 1.068 |
 | Câu trả lời | 500 | 407 | 926 | 12.911 |
 
-Câu hỏi khá ngắn (trung vị 83 từ), nên embed nguyên câu được, không cần cắt. Câu hỏi của VKSTC ngắn nhất
-(trung vị 51 từ), của VKSND dài nhất (101 từ, thường là tình huống nhiều tình tiết).
+Câu hỏi có độ dài vừa phải (trung vị 83 từ), phù hợp với giới hạn đầu vào của các mô hình embedding thông dụng.
+Câu hỏi từ VKSNDTC ngắn nhất (trung vị 51 từ) vì là câu hỏi nghiệp vụ cô đọng. Câu hỏi gửi tới VKSND tối cao dài
+nhất (trung vị 101 từ) vì thường mô tả tình huống nhiều tình tiết.
 
-## 5. Yếu tố thời gian
+### 4.5. Yếu tố thời gian
 
-![Số câu theo năm](hinh/5_theo_nam.png)
+![Số câu theo năm trả lời](hinh/5_theo_nam.png)
 
-Câu trả lời trải từ 2016 đến 2026, nhiều nhất 2020–2021. 176 câu không có ngày (173 câu luatsuhcm, nguồn này không ghi ngày).
-Với công văn giải đáp, chỉ biết năm.
+Các câu trả lời trải từ năm 2016 đến năm 2026, tập trung nhiều nhất vào 2020–2021. Có 176 câu không xác định được
+ngày, phần lớn từ luatsuhcm.com (nguồn này không ghi ngày đăng). Câu thuộc các công văn giải đáp chỉ xác định được
+năm, và được quy ước là ngày 31/12 của năm đó.
 
-Hệ thống của đồ án lưu luật theo thời gian, nên có thể kiểm: **bản Điều lúc trả lời có còn là bản đang có hiệu lực
-không?** Với câu chỉ có năm, coi như trả lời ngày 31/12 năm đó.
+Do kho luật của đồ án lưu từng phiên bản của mỗi Điều theo thời gian, có thể kiểm tra Điều được viện dẫn tại thời điểm
+trả lời có còn là phiên bản đang có hiệu lực hay không:
 
-| Tình trạng nhãn | Số nhãn |
+| Tình trạng của Điều được viện dẫn | Số nhãn |
 |---|---|
-| Giữ nguyên đến nay | 1.648 |
-| **Đã bị sửa sau ngày trả lời** | **219** |
+| Không thay đổi đến nay | 1.648 |
+| Đã được sửa đổi sau ngày trả lời | 219 |
 | Đã bị bãi bỏ | 24 |
-| Chưa có hiệu lực lúc trả lời (trả lời trước 2017/2018, dựa trên luật cũ) | 23 |
-| Không có ngày | 338 |
+| Chưa có hiệu lực tại ngày trả lời (câu trả lời dựa trên luật cũ) | 23 |
+| Không xác định được ngày | 338 |
 
-**135 câu** có ít nhất một nhãn trỏ tới Điều đã bị sửa sau ngày trả lời. Nhiều nhất là Điều 134 BLHS
-(cố ý gây thương tích, 35 câu) và nhóm tội ma túy (Điều 248–251, 255). Với những câu này, câu trả lời mẫu có thể
-**đã lỗi thời**. Đây là tập con hợp để thử khả năng "trả lời theo luật hiện hành" của hệ thống, đúng với mục tiêu cập
-nhật theo thời gian của đồ án.
+Có 135 câu chứa ít nhất một Điều đã được sửa đổi sau ngày trả lời. Tập trung nhiều nhất ở:
 
-## 6. Hạn chế
+- Điều 134 BLHS (cố ý gây thương tích): 35 câu;
+- nhóm tội phạm về ma túy (Điều 248–251, 255 BLHS).
 
-- **Trích luật cũ mà không ghi năm.** Một số bài (hay gặp ở luatsuhcm) viết "Điều 202 Bộ luật Hình sự" theo số Điều
-  của BLHS 1999. Code không phân biệt được nên gán sang bản 2015, thành nhãn sai. Vì vậy nên báo kết quả riêng cho
-  nhóm nguồn chính thống `tandtc` + `vkstc` + `vksndtc` (333 câu).
-- **Nhãn chỉ đến mức Điều**, không đến khoản/điểm.
-- **Nhãn là những Điều người trả lời đã trích**, chưa chắc là tất cả các Điều liên quan. Hệ truy xuất tìm ra một Điều
-  đúng nhưng không được trích thì vẫn bị tính là sai. Recall đo được vì thế là cận dưới.
-- **Chất lượng rút nhãn mới kiểm tay trên khoảng 30 câu.** Các lỗi tìm thấy đều đã sửa trong code: dấu gạch
-  "Điều 205 - Bộ luật…", Unicode tổ hợp, "Bộ Luật" viết hoa. Nên kiểm thêm 50 câu ngẫu nhiên để có con số độ chính
-  xác đưa vào báo cáo cuối.
+Với các câu này, câu trả lời mẫu có thể không còn đúng theo luật hiện hành. Đây là nhóm câu có giá trị riêng để đánh
+giá khả năng trả lời theo đúng thời điểm của hệ thống, vốn là mục tiêu chính của đồ án.
 
-## 7. Tái tạo
+## 5. Hạn chế
 
-```powershell
-.venv\Scripts\python.exe -m data_processing tat_ca     # dựng kho (nếu chưa có)
-.venv\Scripts\python.exe -m benchmark                  # tạo benchmark/benchmark.csv
-```
+1. **Viện dẫn bộ luật cũ không ghi năm.** Một số câu trả lời, chủ yếu từ nguồn tư vấn, viện dẫn theo số Điều của BLHS
+   1999 nhưng không ghi năm ban hành, ví dụ "Điều 202 Bộ luật Hình sự". Phương pháp dựa trên quy tắc không phân biệt
+   được trường hợp này nên gán nhầm sang Điều cùng số của bản 2015. Lỗi này hầu như không xuất hiện ở nguồn chính
+   thống.
+2. **Nhãn chưa đầy đủ.** Nhãn chỉ gồm những Điều người trả lời đã viện dẫn. Một Điều có liên quan mà không được viện
+   dẫn thì không có trong nhãn. Do đó, kết quả đo trên bộ benchmark là cận dưới của chất lượng truy xuất thực tế.
+3. **Mức chi tiết.** Nhãn dừng ở mức Điều, chưa xét tới khoản và điểm.
+4. **Kiểm định thủ công còn ít.** Kết quả gán nhãn mới được kiểm tra thủ công trên khoảng 30 câu. Các lỗi phát hiện
+   được đã được sửa trong quy tắc. Cần kiểm tra trên một mẫu ngẫu nhiên lớn hơn để ước lượng độ chính xác của nhãn.
 
-Sau đó mở `benchmark/thong_ke.ipynb`, chọn *Run All* để tính lại số liệu và vẽ lại hình.
+## 6. Kết luận
+
+Bộ benchmark gồm 918 câu hỏi pháp luật thực tế, mỗi câu gắn với tập Điều luật đúng (trung bình 2,45 Điều), thuộc bốn
+bộ luật nền tảng về hình sự và dân sự. Bộ dữ liệu được xây dựng hoàn toàn tự động bằng quy tắc và có thể tái tạo khi
+bổ sung dữ liệu nguồn.
+
+Khi đánh giá tầng truy xuất, mỗi câu hỏi được đưa vào hệ thống, và tập Điều truy xuất được so với nhãn theo hai chỉ số:
+
+- **Recall@k:** tỉ lệ nhãn nằm trong k kết quả đầu.
+- **MRR:** nghịch đảo thứ hạng của Điều đúng đầu tiên.
+
+Từ những hạn chế đã nêu, kết quả nên được báo cáo trên toàn bộ 918 câu và trên ba tập con:
+
+- câu từ nguồn chính thống (333 câu), là tập có nhãn tin cậy nhất;
+- câu có không quá 5 nhãn;
+- 135 câu có Điều đã được sửa đổi sau ngày trả lời.

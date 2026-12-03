@@ -1,44 +1,28 @@
 # Hệ thống hỏi đáp luật có khả năng cập nhật theo thời gian
 
-Đồ án gồm hai tầng:
+Đồ án gồm hai tầng.
 
-- **Tầng 1 — xử lý dữ liệu, kho luật theo thời gian** ([data_processing/](data_processing/README.md)): nạp 4 bộ luật gốc (BLHS, BLTTHS, BLDS, BLTTDS 2015),
-  áp dần các văn bản sửa đổi (câu khó thì nhờ LLM), gắn văn bản hướng dẫn vào từng Điều, dùng văn bản hợp nhất để chấm
-  chất lượng. Dữ liệu là các file JSON trong `data_processing/kho/`, không cần database.
-- **Tầng 2 — truy xuất, hỏi đáp** (`retrieval/`, `benchmark/`): đang làm.
+**Tầng 1: kho luật theo thời gian** ([data_processing/](data_processing/README.md))
 
-## Chạy
+- Nạp 4 bộ luật gốc năm 2015: Bộ luật Hình sự, Bộ luật Tố tụng hình sự, Bộ luật Dân sự, Bộ luật Tố tụng dân sự.
+- Áp dần các văn bản sửa đổi theo ngày hiệu lực, nên mỗi Điều có đủ các phiên bản qua thời gian. Chỉ dẫn sửa đổi nào
+  quy tắc không đọc được thì dùng LLM.
+- Gắn văn bản hướng dẫn vào từng Điều.
+- Đối chiếu kết quả với văn bản hợp nhất để chấm chất lượng.
+- Dữ liệu lưu dưới dạng file JSON, có giao diện web để xem.
 
-Cần Python 3.13 (môi trường `.venv` có sẵn; tạo lại: `uv venv .venv -p 3.13` rồi
-`uv pip install -p .venv/Scripts/python.exe -r requirements.txt`).
+**Tầng 2: truy xuất và hỏi đáp** (đang làm)
 
-Dựng lại toàn bộ kho từ `data_raw/` (khoảng 30 giây):
-
-```powershell
-.venv\Scripts\python.exe -m data_processing tat_ca
-```
-
-Mở giao diện xem dữ liệu, nạp văn bản mới: http://127.0.0.1:8001
-
-```powershell
-.venv\Scripts\python.exe -m data_processing.web
-```
-
-Kiểm thử:
-
-```powershell
-.venv\Scripts\python.exe -m pytest -q
-```
-
-LLM (chỉ dùng cho chỉ dẫn sửa đổi mà code không hiểu) cấu hình trong `.env`: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`.
+- Bộ benchmark đánh giá truy xuất ([benchmark/](benchmark/README.md)): 918 câu hỏi pháp luật thực tế, mỗi câu kèm
+  các Điều luật đúng.
 
 ## Thư mục
 
 | Thư mục | Nội dung |
 |---|---|
-| `data_raw/` | văn bản gốc: `bo_luat/`, `sua_doi/`, `huong_dan/`, `vbhn/<bộ luật>/`, `hoi_dap/`, `an_le/` |
-| `data_processing/` | tầng 1: `b1_goc/`, `b2_sua_doi/`, `b3_huong_dan/`, `b4_doi_chieu/`, các file dùng chung (`doc.py`, `thong_tin.py`, `cat.py`, `van_ban.py`, `kho.py`), `web/`, `kho/` (sinh ra) |
-| `benchmark/` | bộ câu hỏi đánh giá truy xuất: `python -m benchmark` → `benchmark/benchmark.csv` (câu hỏi + các Điều phải tìm ra), xem [benchmark/README.md](benchmark/README.md) |
-| `retrieval/` | tầng 2 |
-| `docs/` | báo cáo |
+| `data_raw/` | văn bản gốc: bộ luật, văn bản sửa đổi, văn bản hướng dẫn, văn bản hợp nhất, hỏi đáp, án lệ |
+| `data_processing/` | tầng 1: bốn bước nạp gốc, sửa đổi, hướng dẫn, đối chiếu; kho JSON; giao diện web |
+| `benchmark/` | bộ câu hỏi đánh giá truy xuất, thống kê và báo cáo |
+| `retrieval/` | tầng 2: truy xuất |
+| `docs/` | báo cáo đồ án |
 | `tests/` | kiểm thử |
