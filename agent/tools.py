@@ -1,5 +1,5 @@
-"""Các công cụ của agent luật sư. Mỗi công cụ: một hàm Python chạy tại máy và một mô tả (tên, lời tả, JSON schema của
-tham số); cuối file chúng được bọc thành công cụ LangChain (CONG_CU).
+"""Các công cụ của agent luật sư (LangChain). Mỗi công cụ là một hàm Python gắn @cong_cu: tên hàm là tên công cụ,
+docstring là lời tả gửi cho model (phần Args tả từng tham số), kiểu của tham số thành JSON schema.
 
 Dữ liệu lấy từ hai phần trước của hệ thống:
   phần 1 (kho_luat.kho)  bản Điều luật có hiệu lực vào một ngày, lịch sử sửa đổi, văn bản hướng dẫn
@@ -14,15 +14,16 @@ from __future__ import annotations
 
 import calendar
 import difflib
-import json
+import functools
 import re
 import unicodedata
 import uuid
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
+from typing import Literal
 
-from langchain_core.tools import StructuredTool
+from langchain_core.tools import tool
 
 from kho_luat import kho
 from retrieval import companion, graph, llm
@@ -34,7 +35,7 @@ DATA = Path(__file__).resolve().parent / "data"
 SO_HIEU = {"BLHS": "100/2015/QH13", "BLTTHS": "101/2015/QH13", "BLDS": "91/2015/QH13", "BLTTDS": "92/2015/QH13"}
 TEN_BO = {"BLHS": "Bộ luật Hình sự 2015", "BLTTHS": "Bộ luật Tố tụng hình sự 2015", "BLDS": "Bộ luật Dân sự 2015",
           "BLTTDS": "Bộ luật Tố tụng dân sự 2015"}
-BO = list(SO_HIEU)
+BoLuat = Literal["BLHS", "BLTTHS", "BLDS", "BLTTDS"]
 UNG_VIEN = 50   # số Điều bộ tìm đưa vào bảng tra
 TRANG_WEB = ["thuvienphapluat.vn", "vbpl.vn", "luatvietnam.vn", "chinhphu.vn", "anle.toaan.gov.vn", "toaan.gov.vn",
              "quochoi.vn", "moj.gov.vn"]
@@ -68,13 +69,6 @@ def vb_ten(so_hieu: str) -> str:
     return vb["ten"] if vb else so_hieu
 
 
-def _bo(x: str) -> str:
-    x = (x or "").strip().upper()
-    if x not in SO_HIEU:
-        raise ValueError(f"bo_luat phải là một trong {BO}")
-    return x
-
-
 def _so(x) -> str:
     m = re.search(r"\d+[a-z]?", str(x))
     if not m:
@@ -102,11 +96,36 @@ def _ly_do(cac_ly_do: list[dict], hang: dict[str, int]) -> str:
     return f"{cach.format(f'{so} {bo}')} {r['confidence']:.0%} bản án ({r['support']} bản án)"
 
 
+def cong_cu(ham):
+    """@tool của LangChain, thêm một việc: lỗi đầu vào (ngày sai định dạng, số Điều không đọc được ...) trả về cho model
+    dạng {"loi": ...} để nó tự sửa, thay vì làm hỏng cả lượt trả lời."""
+    @functools.wraps(ham)
+    def chay(*a, **k):
+        try:
+            return ham(*a, **k)
+        except (ValueError, KeyError) as e:
+            return {"loi": f"đầu vào không hợp lệ: {e}"}
+    return tool(parse_docstring=True)(chay)
+
+
 # ---------- các công cụ ----------
 
+@cong_cu
 def tim_dieu_luat(cau_hoi: str, khai_niem: list[str] | None = None, doan_gia_dinh: str = "") -> dict:
-    """Bộ tìm lấy 50 Điều -> bảng tra đề cử thêm 15 Điều tòa hay áp dụng kèm -> LLM chọn các Điều cần viện dẫn.
-    Điều bảng tra đề cử mà LLM không chọn trả riêng trong co_the_lien_quan, để agent hỏi lại người dùng."""
+    """Tìm các Điều luật liên quan trong 4 bộ luật (BLHS, BLTTHS, BLDS, BLTTDS 2015, bản hiện hành). Bộ tìm gộp nhiều
+    tín hiệu: khớp chữ, khớp nghĩa, khái niệm pháp lý, đoạn giả định và câu hỏi đời thường. Kết quả tốt hơn hẳn khi
+    điền khai_niem và doan_gia_dinh. Có thể gọi nhiều lần với các vấn đề khác nhau của cùng một vụ việc. Sau khi tìm,
+    hệ thống thêm các Điều tòa hay áp dụng kèm rồi lọc lại theo câu hỏi: ket_qua là các Điều cần viện dẫn (số Điều,
+    tên, đoạn khớp nhất); co_the_lien_quan là các Điều hay đi kèm nhưng câu hỏi chưa đủ tình tiết, dùng để hỏi lại.
+
+    Args:
+        cau_hoi: câu hỏi hoặc tình tiết cần tìm, viết đầy đủ bằng tiếng Việt
+        khai_niem: 3-8 khái niệm pháp lý mà vấn đề đụng tới, gọi đúng tên như bộ luật dùng (vd 'tội trộm cắp tài
+            sản', 'phạm tội chưa đạt', 'thời hiệu khởi kiện'); không ghi số Điều
+        doan_gia_dinh: đoạn 60-120 từ viết theo văn phong điều luật, như thể trích từ Điều luật quy định đúng vấn đề
+            này; không ghi số Điều
+    """
+    # bộ tìm lấy 50 Điều -> bảng tra đề cử thêm 15 Điều tòa hay áp dụng kèm -> LLM chọn các Điều cần viện dẫn
     ts = tim_kiem()
     _, dieu = do_thi()
     ds = companion.de_cu(ts.tim(cau_hoi, khai_niem, doan_gia_dinh, top=UNG_VIEN))
@@ -133,8 +152,17 @@ def tim_dieu_luat(cau_hoi: str, khai_niem: list[str] | None = None, doan_gia_din
                        "ly_do là thống kê từ bản án, không phải căn cứ pháp lý."}
 
 
-def doc_dieu_luat(bo_luat: str, so_dieu: str, ngay: str | None = None) -> dict:
-    bo, so, ngay = _bo(bo_luat), _so(so_dieu), _ngay(ngay)
+@cong_cu
+def doc_dieu_luat(bo_luat: BoLuat, so_dieu: str, ngay: str = "") -> dict:
+    """Đọc toàn văn một Điều luật, bản có hiệu lực vào ngày chỉ định (mặc định hôm nay), kèm văn bản đã sửa nó và các
+    văn bản hướng dẫn đang áp dụng. Dùng ngày xảy ra hành vi / giao dịch khi cần xác định luật áp dụng tại thời điểm đó.
+
+    Args:
+        bo_luat: BLHS, BLTTHS, BLDS hoặc BLTTDS
+        so_dieu: số Điều, ví dụ 173
+        ngay: YYYY-MM-DD; bỏ trống = hôm nay
+    """
+    bo, so, ngay = bo_luat, _so(so_dieu), _ngay(ngay)
     d = kho.lay_dieu(SO_HIEU[bo], so, ngay)
     if not d:
         ls = kho.lich_su(SO_HIEU[bo], so)
@@ -151,8 +179,17 @@ def doc_dieu_luat(bo_luat: str, so_dieu: str, ngay: str | None = None) -> dict:
             "so_ban_trong_lich_su": len(kho.lich_su(SO_HIEU[bo], so))}
 
 
-def lich_su_dieu_luat(bo_luat: str, so_dieu: str) -> dict:
-    bo, so = _bo(bo_luat), _so(so_dieu)
+@cong_cu
+def lich_su_dieu_luat(bo_luat: BoLuat, so_dieu: str) -> dict:
+    """Danh sách các bản của một Điều luật theo thời gian (ngày hiệu lực, văn bản sửa đổi, bãi bỏ); nội dung mỗi bản
+    bị cắt ngắn. Chỉ dùng để biết Điều đã được sửa khi nào. Muốn biết sửa chỗ nào thì dùng so_sanh_dieu; muốn đọc
+    toàn văn bản cũ thì dùng doc_dieu_luat với ngay.
+
+    Args:
+        bo_luat: BLHS, BLTTHS, BLDS hoặc BLTTDS
+        so_dieu: số Điều, ví dụ 173
+    """
+    bo, so = bo_luat, _so(so_dieu)
     ls = kho.lich_su(SO_HIEU[bo], so)
     if not ls:
         return {"loi": f"{TEN_BO[bo]} không có Điều {so}."}
@@ -161,9 +198,20 @@ def lich_su_dieu_luat(bo_luat: str, so_dieu: str) -> dict:
                          "tieu_de": b.get("tieu_de"), "noi_dung": cat(b.get("noi_dung") or "", 600)} for b in ls]}
 
 
-def so_sanh_dieu(bo_luat: str, so_dieu: str, ngay_cu: str, ngay_moi: str | None = None) -> dict:
-    """Chỗ khác nhau giữa bản có hiệu lực ngày ngay_cu và bản có hiệu lực ngày ngay_moi (mặc định hôm nay)."""
-    bo, so = _bo(bo_luat), _so(so_dieu)
+@cong_cu
+def so_sanh_dieu(bo_luat: BoLuat, so_dieu: str, ngay_cu: str, ngay_moi: str = "") -> dict:
+    """So sánh hai bản của một Điều luật: bản có hiệu lực ngày ngay_cu và bản có hiệu lực ngày ngay_moi (mặc định hôm
+    nay). Trả về đủ từng chỗ bị bỏ / được thêm, trên toàn văn. Đây là cách chính để xem một Điều đã thay đổi gì: dùng
+    mỗi khi vụ việc xảy ra trước ngày Điều được sửa (doc_dieu_luat báo so_ban_trong_lich_su > 1), để xem luật cũ hay
+    luật mới có lợi hơn (BLHS Điều 7).
+
+    Args:
+        bo_luat: BLHS, BLTTHS, BLDS hoặc BLTTDS
+        so_dieu: số Điều, ví dụ 173
+        ngay_cu: YYYY-MM-DD, thường là ngày xảy ra vụ việc
+        ngay_moi: YYYY-MM-DD; bỏ trống = hôm nay
+    """
+    bo, so = bo_luat, _so(so_dieu)
     cu, moi = (kho.lay_dieu(SO_HIEU[bo], so, _ngay(n)) for n in (ngay_cu, ngay_moi))
     for ban, n in ((cu, ngay_cu), (moi, ngay_moi or "hôm nay")):
         if not ban:
@@ -186,8 +234,16 @@ def so_sanh_dieu(bo_luat: str, so_dieu: str, ngay_cu: str, ngay_moi: str | None 
                             "doc_dieu_luat trước khi viện dẫn; với BLHS cân nhắc bản có lợi cho người phạm tội."}
 
 
-def dieu_lien_quan(bo_luat: str, so_dieu: str) -> dict:
-    bo, so = _bo(bo_luat), _so(so_dieu)
+@cong_cu
+def dieu_lien_quan(bo_luat: BoLuat, so_dieu: str) -> dict:
+    """Các Điều được Điều này dẫn chiếu tới hoặc dẫn chiếu tới Điều này (kể cả giữa các bộ luật), và các Điều cùng
+    chương. Dùng để không bỏ sót quy định đi kèm (vd tình tiết giảm nhẹ, thủ tục).
+
+    Args:
+        bo_luat: BLHS, BLTTHS, BLDS hoặc BLTTDS
+        so_dieu: số Điều, ví dụ 173
+    """
+    bo, so = bo_luat, _so(so_dieu)
     g, dieu = do_thi()
     m = f"{bo} - {so}"
     if m not in dieu:
@@ -203,8 +259,19 @@ def dieu_lien_quan(bo_luat: str, so_dieu: str) -> dict:
             "cung_chuong": [mo_ta(x) for x in cung_chuong][:60]}
 
 
-def dieu_di_kem(bo_luat: str, so_dieu: str, loai_an: str | None = None) -> dict:
-    m = f"{_bo(bo_luat)} - {_so(so_dieu)}"
+@cong_cu
+def dieu_di_kem(bo_luat: BoLuat, so_dieu: str, loai_an: Literal["hinh_su", "dan_su"] | None = None) -> dict:
+    """Các Điều tòa án thường áp dụng kèm một Điều, thống kê từ phần quyết định của bản án (đã bỏ Điều thủ tục). Dùng
+    sau khi đã xác định Điều chính (tội danh, loại hợp đồng, căn cứ bồi thường ...) để biết các Điều phần chung tòa
+    thường áp dụng kèm, và để quyết định có cần hỏi thêm tình tiết không. muc: gan_nhu_luon (từ 80% bản án),
+    tuy_tinh_tiet (30-80%, có áp dụng hay không tùy tình tiết vụ việc), hiem (dưới 30%).
+
+    Args:
+        bo_luat: BLHS, BLTTHS, BLDS hoặc BLTTDS
+        so_dieu: số Điều, ví dụ 173
+        loai_an: chỉ tính trên án hình sự hoặc án dân sự; bỏ trống = cả hai
+    """
+    m = f"{bo_luat} - {_so(so_dieu)}"
     _, dieu = do_thi()
     if m not in dieu:
         return {"loi": f"Không có {m} trong kho hiện hành."}
@@ -215,8 +282,15 @@ def dieu_di_kem(bo_luat: str, so_dieu: str, loai_an: str | None = None) -> dict:
                        if ds else "Kho bản án có quá ít vụ áp dụng Điều này nên không có thống kê."}
 
 
-def muc_luc(bo_luat: str, chuong: str = "") -> dict:
-    bo = _bo(bo_luat)
+@cong_cu
+def muc_luc(bo_luat: BoLuat, chuong: str = "") -> dict:
+    """Mục lục một bộ luật: không có chuong thì trả danh sách Phần / Chương; có chuong thì trả các Điều trong chương đó.
+
+    Args:
+        bo_luat: BLHS, BLTTHS, BLDS hoặc BLTTDS
+        chuong: một phần tên chương hoặc số La Mã, vd 'Chương XVI'
+    """
+    bo = bo_luat
     _, dieu = do_thi()
     ds = [v for v in dieu.values() if v["bo_luat"] == bo]
     if not chuong:
@@ -229,7 +303,14 @@ def muc_luc(bo_luat: str, chuong: str = "") -> dict:
             "cac_dieu": [{"dieu": f"Điều {v['so_dieu']}", "ten": v["tieu_de"], "muc": v["muc"]} for v in khop]}
 
 
+@cong_cu
 def tim_van_ban_huong_dan(truy_van: str, so_ket_qua: int = 5) -> dict:
+    """Tìm trong các văn bản hướng dẫn áp dụng (Nghị quyết Hội đồng Thẩm phán TANDTC ...) có trong kho.
+
+    Args:
+        truy_van: vấn đề cần tìm hướng dẫn
+        so_ket_qua: số kết quả, tối đa 15
+    """
     muc, bm = chi_muc_huong_dan()
     d = bm.diem(truy_van)
     tt = [int(i) for i in d.argsort()[::-1][:max(1, min(int(so_ket_qua), 15))] if d[i] > 0]
@@ -237,7 +318,14 @@ def tim_van_ban_huong_dan(truy_van: str, so_ket_qua: int = 5) -> dict:
                          "trich": cat(muc[i][2], 80)} for i in tt]}
 
 
+@cong_cu
 def doc_van_ban_huong_dan(so_hieu: str, dieu: str = "") -> dict:
+    """Đọc một văn bản hướng dẫn theo số hiệu: không có dieu thì trả danh sách Điều, có dieu thì trả toàn văn Điều đó.
+
+    Args:
+        so_hieu: số hiệu văn bản, vd 02/2018/NQ-HĐTP
+        dieu: số Điều trong văn bản
+    """
     vb = kho.doc("huong_dan", so_hieu.strip())
     if not vb:
         ds = [v["so_hieu"] for v in kho.tat_ca("huong_dan")]
@@ -261,37 +349,56 @@ def _cong_thang(d: date, n: int) -> date:
     return date(y, m, min(d.day, calendar.monthrange(y, m)[1]))
 
 
-def tinh_ngay(ngay_bat_dau: str, so_luong: int = 0, don_vi: str = "ngay", ngay_ket_thuc: str = "") -> dict:
-    """Cộng thời hạn vào một ngày, hoặc đếm số ngày giữa hai ngày. Không tự áp quy tắc tính thời hạn của luật."""
+@cong_cu
+def tinh_ngay(ngay_bat_dau: str, so_luong: int = 0, don_vi: Literal["ngay", "tuan", "thang", "nam"] = "ngay",
+              ngay_ket_thuc: str = "") -> dict:
+    """Tính ngày: cộng so_luong ngày / tuần / tháng / năm vào ngay_bat_dau, hoặc đếm số ngày từ ngay_bat_dau tới
+    ngay_ket_thuc. Chỉ là phép tính lịch; quy tắc bắt đầu tính thời hạn, ngày nghỉ... phải tự áp theo luật (BLDS Điều
+    144-148).
+
+    Args:
+        ngay_bat_dau: YYYY-MM-DD
+        so_luong: số ngày / tuần / tháng / năm cần cộng
+        don_vi: đơn vị của so_luong
+        ngay_ket_thuc: YYYY-MM-DD; có thì đếm số ngày giữa hai ngày thay vì cộng
+    """
     a = date.fromisoformat(ngay_bat_dau)
     if ngay_ket_thuc:
         b = date.fromisoformat(ngay_ket_thuc)
         return {"tu": a.isoformat(), "den": b.isoformat(), "so_ngay": (b - a).days}
-    don_vi = don_vi.lower()
-    if don_vi.startswith("ngay"):
-        kq = a + timedelta(days=int(so_luong))
-    elif don_vi.startswith("tuan"):
-        kq = a + timedelta(weeks=int(so_luong))
-    elif don_vi.startswith("thang"):
-        kq = _cong_thang(a, int(so_luong))
-    elif don_vi.startswith("nam"):
-        kq = _cong_thang(a, 12 * int(so_luong))
+    if don_vi in ("ngay", "tuan"):
+        kq = a + timedelta(days=so_luong * (7 if don_vi == "tuan" else 1))
     else:
-        raise ValueError("don_vi: ngay, tuan, thang hoặc nam")
+        kq = _cong_thang(a, so_luong * (12 if don_vi == "nam" else 1))
     thu = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"][kq.weekday()]
     return {"ngay_bat_dau": a.isoformat(), "cong": f"{so_luong} {don_vi}", "ket_qua": kq.isoformat(), "thu": thu}
 
 
+@cong_cu
 def tinh_lai(so_tien: float, lai_suat_nam: float, tu_ngay: str, den_ngay: str) -> dict:
-    """Lãi đơn theo ngày: tiền × lãi suất năm × số ngày / 365."""
+    """Tính tiền lãi đơn: gốc × lãi suất năm (%) × số ngày / 365.
+
+    Args:
+        so_tien: tiền gốc
+        lai_suat_nam: phần trăm mỗi năm, vd 10
+        tu_ngay: YYYY-MM-DD
+        den_ngay: YYYY-MM-DD
+    """
     n = (date.fromisoformat(den_ngay) - date.fromisoformat(tu_ngay)).days
     lai = float(so_tien) * float(lai_suat_nam) / 100 * n / 365
     return {"so_ngay": n, "lai_suat_nam_phan_tram": lai_suat_nam, "tien_lai": round(lai),
             "tong_goc_va_lai": round(float(so_tien) + lai), "cach_tinh": "gốc × lãi suất năm × số ngày / 365"}
 
 
+@cong_cu
 def soan_van_ban(tieu_de: str, noi_dung: str) -> dict:
-    """Ghi văn bản (đơn, hợp đồng, bản tư vấn ...) ra file Word. Dòng bắt đầu bằng '# ' là đề mục."""
+    """Xuất một văn bản pháp lý đã soạn (đơn khởi kiện, đơn tố giác, hợp đồng, văn bản tư vấn ...) ra file Word để
+    người dùng tải. Chỉ gọi khi người dùng muốn có văn bản.
+
+    Args:
+        tieu_de: tên văn bản, vd 'Đơn khởi kiện'
+        noi_dung: toàn văn; dòng bắt đầu bằng '# ' là đề mục
+    """
     from docx import Document
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.shared import Pt
@@ -320,111 +427,7 @@ def soan_van_ban(tieu_de: str, noi_dung: str) -> dict:
     return {"file": ten, "duong_dan_tai": f"/tai/{ten}"}
 
 
-# ---------- mô tả cho model ----------
-
-def _s(**props):
-    return {"type": "object", "properties": props, "required": [k for k, v in props.items() if v.pop("_bat_buoc", False)]}
-
-
-BO_LUAT = {"type": "string", "enum": BO, "description": "BLHS, BLTTHS, BLDS hoặc BLTTDS", "_bat_buoc": True}
-SO_DIEU = {"type": "string", "description": "số Điều, ví dụ 173", "_bat_buoc": True}
-
-MO_TA = [
-    {"name": "tim_dieu_luat",
-     "description": "Tìm các Điều luật liên quan trong 4 bộ luật (BLHS, BLTTHS, BLDS, BLTTDS 2015, bản hiện hành). "
-                    "Bộ tìm gộp nhiều tín hiệu: khớp chữ, khớp nghĩa, khái niệm pháp lý, đoạn giả định và câu hỏi đời "
-                    "thường. Kết quả tốt hơn hẳn khi điền khai_niem và doan_gia_dinh. Có thể gọi nhiều lần với các "
-                    "vấn đề khác nhau của cùng một vụ việc. Sau khi tìm, hệ thống thêm các Điều tòa hay áp dụng "
-                    "kèm rồi lọc lại theo câu hỏi: ket_qua là các Điều cần viện dẫn (số Điều, tên, đoạn khớp nhất); "
-                    "co_the_lien_quan là các Điều hay đi kèm nhưng câu hỏi chưa đủ tình tiết, dùng để hỏi lại.",
-     "input_schema": _s(
-         cau_hoi={"type": "string", "_bat_buoc": True,
-                  "description": "câu hỏi hoặc tình tiết cần tìm, viết đầy đủ bằng tiếng Việt"},
-         khai_niem={"type": "array", "items": {"type": "string"},
-                    "description": "3-8 khái niệm pháp lý mà vấn đề đụng tới, gọi đúng tên như bộ luật dùng "
-                                   "(vd 'tội trộm cắp tài sản', 'phạm tội chưa đạt', 'thời hiệu khởi kiện'); "
-                                   "không ghi số Điều"},
-         doan_gia_dinh={"type": "string",
-                        "description": "đoạn 60-120 từ viết theo văn phong điều luật, như thể trích từ Điều luật quy "
-                                       "định đúng vấn đề này; không ghi số Điều"})},
-    {"name": "doc_dieu_luat",
-     "description": "Đọc toàn văn một Điều luật, bản có hiệu lực vào ngày chỉ định (mặc định hôm nay), kèm văn bản "
-                    "đã sửa nó và các văn bản hướng dẫn đang áp dụng. Dùng ngày xảy ra hành vi / giao dịch khi cần "
-                    "xác định luật áp dụng tại thời điểm đó.",
-     "input_schema": _s(bo_luat=dict(BO_LUAT), so_dieu=dict(SO_DIEU),
-                        ngay={"type": "string", "description": "YYYY-MM-DD; bỏ trống = hôm nay"})},
-    {"name": "lich_su_dieu_luat",
-     "description": "Danh sách các bản của một Điều luật theo thời gian (ngày hiệu lực, văn bản sửa đổi, bãi bỏ); nội "
-                    "dung mỗi bản bị cắt ngắn. Chỉ dùng để biết Điều đã được sửa khi nào. Muốn biết sửa chỗ nào thì "
-                    "dùng so_sanh_dieu; muốn đọc toàn văn bản cũ thì dùng doc_dieu_luat với ngay.",
-     "input_schema": _s(bo_luat=dict(BO_LUAT), so_dieu=dict(SO_DIEU))},
-    {"name": "so_sanh_dieu",
-     "description": "So sánh hai bản của một Điều luật: bản có hiệu lực ngày ngay_cu và bản có hiệu lực ngày ngay_moi "
-                    "(mặc định hôm nay). Trả về đủ từng chỗ bị bỏ / được thêm, trên toàn văn. Đây là cách chính để "
-                    "xem một Điều đã thay đổi gì: dùng mỗi khi vụ việc xảy ra trước ngày Điều được sửa (doc_dieu_luat "
-                    "báo so_ban_trong_lich_su > 1), để xem luật cũ hay luật mới có lợi hơn (BLHS Điều 7).",
-     "input_schema": _s(bo_luat=dict(BO_LUAT), so_dieu=dict(SO_DIEU),
-                        ngay_cu={"type": "string", "description": "YYYY-MM-DD, thường là ngày xảy ra vụ việc",
-                                 "_bat_buoc": True},
-                        ngay_moi={"type": "string", "description": "YYYY-MM-DD; bỏ trống = hôm nay"})},
-    {"name": "dieu_lien_quan",
-     "description": "Các Điều được Điều này dẫn chiếu tới hoặc dẫn chiếu tới Điều này (kể cả giữa các bộ luật), và "
-                    "các Điều cùng chương. Dùng để không bỏ sót quy định đi kèm (vd tình tiết giảm nhẹ, thủ tục).",
-     "input_schema": _s(bo_luat=dict(BO_LUAT), so_dieu=dict(SO_DIEU))},
-    {"name": "dieu_di_kem",
-     "description": "Các Điều tòa án thường áp dụng kèm một Điều, thống kê từ phần quyết định của bản án (đã bỏ Điều "
-                    "thủ tục). Dùng sau khi đã xác định Điều chính (tội danh, loại hợp đồng, căn cứ bồi thường ...) để "
-                    "biết các Điều phần chung tòa thường áp dụng kèm, và để quyết định có cần hỏi thêm tình tiết "
-                    "không. muc: gan_nhu_luon (từ 80% bản án), tuy_tinh_tiet (30-80%, có áp dụng hay không tùy tình "
-                    "tiết vụ việc), hiem (dưới 30%).",
-     "input_schema": _s(bo_luat=dict(BO_LUAT), so_dieu=dict(SO_DIEU),
-                        loai_an={"type": "string", "enum": ["hinh_su", "dan_su"],
-                                 "description": "chỉ tính trên án hình sự hoặc án dân sự; bỏ trống = cả hai"})},
-    {"name": "muc_luc",
-     "description": "Mục lục một bộ luật: không có chuong thì trả danh sách Phần / Chương; có chuong (một phần tên "
-                    "hoặc số La Mã, vd 'Chương XVI') thì trả các Điều trong chương đó.",
-     "input_schema": _s(bo_luat=dict(BO_LUAT), chuong={"type": "string"})},
-    {"name": "tim_van_ban_huong_dan",
-     "description": "Tìm trong các văn bản hướng dẫn áp dụng (Nghị quyết Hội đồng Thẩm phán TANDTC ...) có trong kho.",
-     "input_schema": _s(truy_van={"type": "string", "_bat_buoc": True}, so_ket_qua={"type": "integer"})},
-    {"name": "doc_van_ban_huong_dan",
-     "description": "Đọc một văn bản hướng dẫn theo số hiệu (vd 02/2018/NQ-HĐTP): không có dieu thì trả danh sách "
-                    "Điều, có dieu thì trả toàn văn Điều đó.",
-     "input_schema": _s(so_hieu={"type": "string", "_bat_buoc": True}, dieu={"type": "string"})},
-    {"name": "tinh_ngay",
-     "description": "Tính ngày: cộng so_luong ngày / tuần / tháng / năm vào ngay_bat_dau, hoặc đếm số ngày từ "
-                    "ngay_bat_dau tới ngay_ket_thuc. Chỉ là phép tính lịch; quy tắc bắt đầu tính thời hạn, ngày "
-                    "nghỉ... phải tự áp theo luật (BLDS Điều 144-148).",
-     "input_schema": _s(ngay_bat_dau={"type": "string", "description": "YYYY-MM-DD", "_bat_buoc": True},
-                        so_luong={"type": "integer"},
-                        don_vi={"type": "string", "enum": ["ngay", "tuan", "thang", "nam"]},
-                        ngay_ket_thuc={"type": "string", "description": "YYYY-MM-DD"})},
-    {"name": "tinh_lai",
-     "description": "Tính tiền lãi đơn: gốc × lãi suất năm (%) × số ngày / 365.",
-     "input_schema": _s(so_tien={"type": "number", "_bat_buoc": True},
-                        lai_suat_nam={"type": "number", "description": "phần trăm mỗi năm, vd 10", "_bat_buoc": True},
-                        tu_ngay={"type": "string", "_bat_buoc": True}, den_ngay={"type": "string", "_bat_buoc": True})},
-    {"name": "soan_van_ban",
-     "description": "Xuất một văn bản pháp lý đã soạn (đơn khởi kiện, đơn tố giác, hợp đồng, văn bản tư vấn ...) ra "
-                    "file Word để người dùng tải. Chỉ gọi khi người dùng muốn có văn bản. Dòng bắt đầu bằng '# ' là "
-                    "đề mục.",
-     "input_schema": _s(tieu_de={"type": "string", "_bat_buoc": True}, noi_dung={"type": "string", "_bat_buoc": True})},
-]
 WEB = {"type": "web_search_20260318", "name": "web_search", "max_uses": 5, "allowed_domains": TRANG_WEB}
-
-
-def _cong_cu(mo_ta: dict) -> StructuredTool:
-    """Bọc một hàm ở trên thành công cụ LangChain. Lỗi đầu vào trả về cho model dạng {"loi": ...} để nó tự sửa."""
-    ham = globals()[mo_ta["name"]]
-
-    def chay(**dau_vao) -> str:
-        try:
-            return json.dumps(ham(**dau_vao), ensure_ascii=False)
-        except (TypeError, ValueError, KeyError) as e:
-            return json.dumps({"loi": f"đầu vào không hợp lệ: {e}"}, ensure_ascii=False)
-
-    return StructuredTool.from_function(chay, name=mo_ta["name"], description=mo_ta["description"],
-                                        args_schema=mo_ta["input_schema"])
-
-
-CONG_CU = [_cong_cu(m) for m in MO_TA] + [WEB]   # WEB chạy phía Anthropic, LangChain chuyển nguyên mô tả đi
+CONG_CU = [tim_dieu_luat, doc_dieu_luat, lich_su_dieu_luat, so_sanh_dieu, dieu_lien_quan, dieu_di_kem, muc_luc,
+           tim_van_ban_huong_dan, doc_van_ban_huong_dan, tinh_ngay, tinh_lai, soan_van_ban,
+           WEB]   # WEB chạy phía Anthropic: LangChain chuyển nguyên mô tả này cho model

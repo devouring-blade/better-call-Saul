@@ -37,3 +37,12 @@ def test_thread_moi_duoc_nhac_cac_luot_cu(tmp_path, monkeypatch):
     list(ls.tra_loi(7, "Hỏi tiếp", truoc=[("user", "Câu cũ"), ("assistant", "Trả lời cũ")]))
     tin = ls.agent().get_state({"configurable": {"thread_id": "7"}}).values["messages"]
     assert [m.content for m in tin] == ["Câu cũ", "Trả lời cũ", "Hỏi tiếp", "Vâng."]
+
+
+def test_dau_vao_sai_thi_model_duoc_bao_loi_de_sua(tmp_path, monkeypatch):
+    sai_kieu = {"name": "muc_luc", "args": {"bo_luat": "blhs"}, "id": "g1"}                     # không thuộc 4 mã bộ luật
+    sai_ngay = {"name": "tinh_ngay", "args": {"ngay_bat_dau": "31/01/2026"}, "id": "g2"}       # ngày sai định dạng
+    ls = luat_su(tmp_path, monkeypatch, [AIMessage("", tool_calls=[sai_kieu, sai_ngay]), AIMessage("Xin lỗi, tôi gọi lại.")])
+    su = list(ls.tra_loi(3, "Mục lục BLHS"))
+    assert [(s["ten"], s["loi"]) for s in su if s["loai"] == "ket_qua"] == [("muc_luc", True), ("tinh_ngay", True)]
+    assert su[-1] == {"loai": "tra_loi", "noi_dung": "Xin lỗi, tôi gọi lại."}                  # lượt trả lời không bị hỏng

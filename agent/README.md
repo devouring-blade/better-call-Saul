@@ -18,7 +18,7 @@ model Claude) tra kho luật
 
 | File | Loại | Nội dung |
 |---|---|---|
-| `tools.py` | công cụ | 12 hàm bọc thành công cụ LangChain, cộng công cụ tìm web chạy phía Anthropic: tìm và đọc Điều luật, lịch sử và so sánh phiên bản, Điều liên quan, Điều đi kèm, mục lục, văn bản hướng dẫn, tính ngày, tính lãi, soạn văn bản |
+| `tools.py` | công cụ | 12 công cụ LangChain (hàm gắn `@cong_cu`, tức `@tool` có thêm bắt lỗi đầu vào; docstring là lời tả, kiểu tham số thành schema), cộng công cụ tìm web chạy phía Anthropic: tìm và đọc Điều luật, lịch sử và so sánh phiên bản, Điều liên quan, Điều đi kèm, mục lục, văn bản hướng dẫn, tính ngày, tính lãi, soạn văn bản |
 | `lawyer.py` | agent | lời nhắc hệ thống; agent ReAct của LangGraph (`create_agent`), model lấy bằng `init_chat_model`, trí nhớ là checkpointer SQLite |
 | `db.py` | lưu trữ | cơ sở dữ liệu SQLite: tài khoản, phiên đăng nhập, phần hiển thị của hội thoại |
 | `__main__.py` | vận hành | server web: đăng ký, đăng nhập, đổi mật khẩu, chat, lịch sử hội thoại, tải file |
