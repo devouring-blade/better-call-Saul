@@ -1,0 +1,39 @@
+"""Agent LangGraph với model giả: gọi công cụ, trả lời, nhớ qua checkpointer, quên khi xóa."""
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage
+
+from agent import db, lawyer
+
+
+class ModelGia(GenericFakeChatModel):
+    def bind_tools(self, tools, **kw):
+        return self
+
+
+def luat_su(tmp_path, monkeypatch, cac_tra_loi):
+    monkeypatch.setattr(db, "DUONG_DAN", tmp_path / "app.db")
+    monkeypatch.setattr(lawyer, "init_chat_model", lambda *a, **k: ModelGia(messages=iter(cac_tra_loi)))
+    return lawyer.LuatSu()
+
+
+def test_goi_cong_cu_roi_tra_loi_va_nho(tmp_path, monkeypatch):
+    goi = {"name": "tinh_ngay", "args": {"ngay_bat_dau": "2026-01-01", "so_luong": 3, "don_vi": "thang"}, "id": "g1"}
+    ls = luat_su(tmp_path, monkeypatch, [AIMessage("", tool_calls=[goi]), AIMessage("Hạn là 01/04/2026."),
+                                         AIMessage("Như đã nói ở trên.")])
+    su = list(ls.tra_loi(1, "Ba tháng sau ngày 01/01/2026 là ngày nào?"))
+    assert [s["loai"] for s in su] == ["cong_cu", "ket_qua", "tra_loi"]
+    assert su[0]["ten"] == "tinh_ngay" and su[1]["loi"] is False and su[2]["noi_dung"] == "Hạn là 01/04/2026."
+
+    list(ls.tra_loi(1, "Nhắc lại giúp tôi", truoc=[("user", "không được dùng vì thread đã có trí nhớ")]))
+    tin = ls.agent().get_state({"configurable": {"thread_id": "1"}}).values["messages"]
+    assert [m.type for m in tin] == ["human", "ai", "tool", "ai", "human", "ai"]                # nhớ cả kết quả công cụ
+
+    ls.quen(1)
+    assert not ls.agent().get_state({"configurable": {"thread_id": "1"}}).values
+
+
+def test_thread_moi_duoc_nhac_cac_luot_cu(tmp_path, monkeypatch):
+    ls = luat_su(tmp_path, monkeypatch, [AIMessage("Vâng.")])
+    list(ls.tra_loi(7, "Hỏi tiếp", truoc=[("user", "Câu cũ"), ("assistant", "Trả lời cũ")]))
+    tin = ls.agent().get_state({"configurable": {"thread_id": "7"}}).values["messages"]
+    assert [m.content for m in tin] == ["Câu cũ", "Trả lời cũ", "Hỏi tiếp", "Vâng."]

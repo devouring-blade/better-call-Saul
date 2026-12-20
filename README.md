@@ -7,7 +7,7 @@ mỗi Điều luật đã thay đổi thế nào qua các lần sửa đổi. G�
 |---|---|---|
 | 1. Kho luật theo thời gian | [kho_luat/](kho_luat/README.md) | cắt bộ luật gốc thành Điều, khoản, điểm; một agent đọc văn bản sửa đổi và đề xuất thay đổi, người duyệt trên web; chấm bằng văn bản hợp nhất |
 | 2. Truy xuất | [retrieval/](retrieval/README.md) | cắt Điều hiện hành thành chunk, tìm Điều luật bằng cách gộp nhiều tín hiệu, đề cử thêm Điều tòa hay áp dụng kèm, rồi LLM lọc lấy các Điều cần viện dẫn |
-| 3. Agent trả lời | [agent/](agent/README.md) | ứng dụng chat có đăng nhập, lưu hội thoại bằng SQLite; luật sư ảo: gọi bộ tìm, hỏi lại tình tiết còn thiếu, đọc Điều luật theo ngày, so các phiên bản, xem văn bản hướng dẫn, soạn văn bản |
+| 3. Agent trả lời | [agent/](agent/README.md) | ứng dụng chat có đăng nhập, lưu hội thoại bằng SQLite; luật sư ảo dựng bằng LangGraph: gọi bộ tìm, hỏi lại tình tiết còn thiếu, đọc Điều luật theo ngày, so các phiên bản, xem văn bản hướng dẫn, soạn văn bản |
 
 Phần sau chỉ đọc kết quả của phần trước: truy xuất đọc kho luật, agent đọc cả hai.
 

@@ -1,23 +1,31 @@
-"""Agent luật sư: vòng lặp gọi Claude (Messages API) với các công cụ trong tools.py.
+"""Agent luật sư, dựng bằng LangGraph: một agent ReAct (model gọi công cụ, đọc kết quả, lặp tới khi trả lời xong).
 
-Mỗi lượt: gửi cả hội thoại cho Claude; nếu Claude gọi công cụ thì chạy công cụ tại máy, gửi kết quả lại, lặp tới khi
-Claude trả lời xong. Khóa API đọc từ biến môi trường hoặc .env (ANTHROPIC_API_KEY); model đặt bằng AGENT_MODEL, mặc
-định Claude Sonnet 5.5. Nếu bộ lọc an toàn của model chính từ chối, Anthropic tự chạy lại bằng model dự phòng
-(fallbacks "default").
+  model         init_chat_model, mặc định Claude Sonnet 5.5 của Anthropic (đổi bằng AGENT_MODEL trong .env)
+  công cụ       tools.CONG_CU: 12 công cụ chạy tại máy và công cụ tìm web chạy phía Anthropic
+  trí nhớ       checkpointer SQLite của LangGraph, mỗi cuộc trò chuyện một thread; nằm chung file với db.py
+  middleware    cache lời nhắc hệ thống; tự chạy tiếp khi lượt tìm web bị tạm dừng
+Khóa API đọc từ biến môi trường hoặc .env (ANTHROPIC_API_KEY).
 """
 from __future__ import annotations
 
 import json
 import os
+import sqlite3
 from datetime import date
 from pathlib import Path
 
 import anthropic
+from langchain.agents import create_agent
+from langchain.chat_models import init_chat_model
+from langchain_anthropic.middleware import AnthropicPauseTurnMiddleware, AnthropicPromptCachingMiddleware
+from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.errors import GraphRecursionError
 
-from agent import tools
+from agent import db, tools
 
 GOC = Path(__file__).resolve().parent.parent
-SO_VONG = 30  # số lần gọi Claude tối đa trong một lượt trả lời
+SO_VONG = 30  # số lần gọi model tối đa trong một lượt trả lời
 
 HE_THONG = """Bạn là luật sư Việt Nam giàu kinh nghiệm, tư vấn cho người dân về hình sự, dân sự và tố tụng. Bạn làm việc
 với kho luật của hệ thống: Bộ luật Hình sự 2015, Bộ luật Tố tụng hình sự 2015, Bộ luật Dân sự 2015, Bộ luật Tố tụng
@@ -71,62 +79,68 @@ def nap_env() -> None:
 class LuatSu:
     def __init__(self):
         nap_env()
-        self.client = anthropic.Anthropic()
-        self.model = os.environ.get("AGENT_MODEL", "claude-sonnet-5-5")
-        self.tools = tools.MO_TA + [tools.WEB]
+        self.model = init_chat_model(os.environ.get("AGENT_MODEL", "claude-sonnet-5-5"), model_provider="anthropic",
+                                     max_tokens=16000, output_config={"effort": "high"})
+        db.DUONG_DAN.parent.mkdir(parents=True, exist_ok=True)
+        self.tri_nho = SqliteSaver(sqlite3.connect(db.DUONG_DAN, check_same_thread=False))
+        self._agent = {}   # ngày -> agent (lời nhắc hệ thống có ngày hôm nay)
 
-    def tra_loi(self, lich_su: list, cau_hoi: str):
-        """Thêm câu hỏi vào lich_su (sửa tại chỗ) và sinh ra từng sự kiện:
+    def agent(self):
+        hom_nay = date.today().isoformat()
+        if hom_nay not in self._agent:
+            self._agent = {hom_nay: create_agent(
+                self.model, tools.CONG_CU, system_prompt=HE_THONG + f"\n\nHôm nay là {hom_nay}.",
+                middleware=[AnthropicPromptCachingMiddleware(), AnthropicPauseTurnMiddleware()], checkpointer=self.tri_nho)}
+        return self._agent[hom_nay]
+
+    def quen(self, hoi_thoai: int) -> None:
+        self.tri_nho.delete_thread(str(hoi_thoai))
+
+    def tra_loi(self, hoi_thoai: int, cau_hoi: str, truoc: list | None = None):
+        """Trả lời cau_hoi trong cuộc trò chuyện hoi_thoai và sinh ra từng sự kiện:
         {"loai": "cong_cu", "ten", "dau_vao"} | {"loai": "ket_qua", "ten", "loi"} | {"loai": "tra_loi", "noi_dung"}
-        | {"loai": "file", "duong_dan"} | {"loai": "loi", "noi_dung"}"""
-        lich_su.append({"role": "user", "content": cau_hoi})
-        he_thong = HE_THONG + f"\n\nHôm nay là {date.today().isoformat()}."
-        for _ in range(SO_VONG):
-            try:
-                r = self.client.beta.messages.create(
-                    model=self.model, max_tokens=16000, system=he_thong, tools=self.tools, messages=lich_su,
-                    output_config={"effort": "high"}, cache_control={"type": "ephemeral"},
-                    betas=["server-side-fallback-2026-07-01"], fallbacks="default")
-            except anthropic.AuthenticationError:
-                yield {"loai": "loi", "noi_dung": "Khóa API Anthropic không hợp lệ hoặc chưa đặt ANTHROPIC_API_KEY."}
-                return
-            except anthropic.RateLimitError:
-                yield {"loai": "loi", "noi_dung": "Đang vượt giới hạn gọi API, thử lại sau ít phút."}
-                return
-            except anthropic.APIStatusError as e:
-                yield {"loai": "loi", "noi_dung": f"Lỗi API {e.status_code}: {e.message}"}
-                return
-            except anthropic.APIConnectionError:
-                yield {"loai": "loi", "noi_dung": "Không kết nối được tới Anthropic."}
-                return
-            lich_su.append({"role": "assistant", "content": r.content})
-            for b in r.content:
-                if b.type == "server_tool_use":
-                    yield {"loai": "cong_cu", "ten": b.name, "dau_vao": b.input}
-            if r.stop_reason == "pause_turn":
-                continue
-            if r.stop_reason == "refusal":
-                lich_su.pop()
+        | {"loai": "file", "duong_dan"} | {"loai": "loi", "noi_dung"}
+        truoc = các lượt cũ dạng [(vai, văn bản)], dùng khi thread chưa có trí nhớ (hội thoại lưu từ trước, hoặc
+        trí nhớ đã bị xóa sau một lượt lỗi)."""
+        cau_hinh = {"configurable": {"thread_id": str(hoi_thoai)}, "recursion_limit": 2 * SO_VONG + 1}
+        agent = self.agent()
+        tin = ([] if agent.get_state(cau_hinh).values else list(truoc or [])) + [("user", cau_hoi)]
+        try:
+            for buoc in agent.stream({"messages": tin}, cau_hinh, stream_mode="updates"):
+                for nut in buoc.values():
+                    for m in (nut or {}).get("messages", []):
+                        yield from self._su_kien(m)
+            return
+        except anthropic.AuthenticationError:
+            loi = "Khóa API Anthropic không hợp lệ hoặc chưa đặt ANTHROPIC_API_KEY."
+        except anthropic.RateLimitError:
+            loi = "Đang vượt giới hạn gọi API, thử lại sau ít phút."
+        except anthropic.APIStatusError as e:
+            loi = f"Lỗi API {e.status_code}: {e.message}"
+        except anthropic.APIConnectionError:
+            loi = "Không kết nối được tới Anthropic."
+        except GraphRecursionError:
+            loi = f"Dừng sau {SO_VONG} lần gọi model."
+        self.quen(hoi_thoai)   # lượt dở dang để lại trí nhớ không dùng tiếp được; lượt sau dựng lại từ `truoc`
+        yield {"loai": "loi", "noi_dung": loi}
+
+    @staticmethod
+    def _su_kien(m):
+        """Một tin nhắn trong đồ thị -> các sự kiện cho giao diện."""
+        if isinstance(m, ToolMessage):
+            loi = m.status == "error" or str(m.content).startswith('{"loi"')
+            yield {"loai": "ket_qua", "ten": m.name, "loi": loi}
+            if m.name == "soan_van_ban" and not loi:
+                yield {"loai": "file", "duong_dan": json.loads(m.content)["duong_dan_tai"]}
+        elif isinstance(m, AIMessage):
+            for k in m.content if isinstance(m.content, list) else []:      # công cụ chạy phía Anthropic (tìm web)
+                if isinstance(k, dict) and k.get("type") == "server_tool_use":
+                    yield {"loai": "cong_cu", "ten": k.get("name"), "dau_vao": k.get("input") or {}}
+            for g in m.tool_calls:
+                yield {"loai": "cong_cu", "ten": g["name"], "dau_vao": g["args"]}
+            ly_do = m.response_metadata.get("stop_reason")
+            if ly_do == "refusal":
                 yield {"loai": "loi", "noi_dung": "Model từ chối trả lời yêu cầu này."}
-                return
-            goi = [b for b in r.content if b.type == "tool_use"]
-            if not goi:
-                chu = "".join(b.text for b in r.content if b.type == "text")
-                if r.stop_reason == "max_tokens":
-                    chu += "\n\n*(Câu trả lời bị cắt vì quá dài.)*"
-                yield {"loai": "tra_loi", "noi_dung": chu}
-                return
-            if r.stop_reason == "max_tokens":
-                lich_su.pop()
-                yield {"loai": "loi", "noi_dung": "Lời gọi công cụ bị cắt giữa chừng; hãy hỏi lại ngắn hơn."}
-                return
-            ket_qua = []
-            for b in goi:
-                yield {"loai": "cong_cu", "ten": b.name, "dau_vao": b.input}
-                noi_dung, loi = tools.chay(b.name, b.input)
-                yield {"loai": "ket_qua", "ten": b.name, "loi": loi}
-                if b.name == "soan_van_ban" and not loi:
-                    yield {"loai": "file", "duong_dan": json.loads(noi_dung)["duong_dan_tai"]}
-                ket_qua.append({"type": "tool_result", "tool_use_id": b.id, "content": noi_dung, "is_error": loi})
-            lich_su.append({"role": "user", "content": ket_qua})
-        yield {"loai": "loi", "noi_dung": f"Dừng sau {SO_VONG} lần gọi model."}
+            elif not m.tool_calls:
+                yield {"loai": "tra_loi", "noi_dung": m.text + ("\n\n*(Câu trả lời bị cắt vì quá dài.)*"
+                                                                 if ly_do == "max_tokens" else "")}

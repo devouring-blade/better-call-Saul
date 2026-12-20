@@ -1,4 +1,5 @@
-"""Các công cụ của agent luật sư. Mỗi công cụ: một mô tả (JSON schema gửi cho Claude) và một hàm Python chạy tại máy.
+"""Các công cụ của agent luật sư. Mỗi công cụ: một hàm Python chạy tại máy và một mô tả (tên, lời tả, JSON schema của
+tham số); cuối file chúng được bọc thành công cụ LangChain (CONG_CU).
 
 Dữ liệu lấy từ hai phần trước của hệ thống:
   phần 1 (kho_luat.kho)  bản Điều luật có hiệu lực vào một ngày, lịch sử sửa đổi, văn bản hướng dẫn
@@ -20,6 +21,8 @@ import uuid
 from datetime import date, timedelta
 from functools import cache
 from pathlib import Path
+
+from langchain_core.tools import StructuredTool
 
 from kho_luat import kho
 from retrieval import companion, graph, llm
@@ -317,7 +320,7 @@ def soan_van_ban(tieu_de: str, noi_dung: str) -> dict:
     return {"file": ten, "duong_dan_tai": f"/tai/{ten}"}
 
 
-# ---------- mô tả cho Claude ----------
+# ---------- mô tả cho model ----------
 
 def _s(**props):
     return {"type": "object", "properties": props, "required": [k for k, v in props.items() if v.pop("_bat_buoc", False)]}
@@ -407,22 +410,21 @@ MO_TA = [
                     "đề mục.",
      "input_schema": _s(tieu_de={"type": "string", "_bat_buoc": True}, noi_dung={"type": "string", "_bat_buoc": True})},
 ]
-HAM = {"tim_dieu_luat": tim_dieu_luat, "doc_dieu_luat": doc_dieu_luat, "lich_su_dieu_luat": lich_su_dieu_luat,
-       "so_sanh_dieu": so_sanh_dieu, "dieu_lien_quan": dieu_lien_quan, "dieu_di_kem": dieu_di_kem,
-       "muc_luc": muc_luc, "tim_van_ban_huong_dan": tim_van_ban_huong_dan,
-       "doc_van_ban_huong_dan": doc_van_ban_huong_dan, "tinh_ngay": tinh_ngay, "tinh_lai": tinh_lai,
-       "soan_van_ban": soan_van_ban}
 WEB = {"type": "web_search_20260318", "name": "web_search", "max_uses": 5, "allowed_domains": TRANG_WEB}
 
 
-def chay(ten: str, dau_vao: dict) -> tuple[str, bool]:
-    """Chạy một công cụ; trả (kết quả JSON, có lỗi không)."""
-    if ten not in HAM:
-        return json.dumps({"loi": f"không có công cụ {ten}"}, ensure_ascii=False), True
-    if not isinstance(dau_vao, dict):
-        return json.dumps({"loi": "đầu vào phải là JSON object"}, ensure_ascii=False), True
-    try:
-        kq = HAM[ten](**dau_vao)
-    except (TypeError, ValueError, KeyError) as e:
-        return json.dumps({"loi": f"đầu vào không hợp lệ: {e}"}, ensure_ascii=False), True
-    return json.dumps(kq, ensure_ascii=False), "loi" in kq
+def _cong_cu(mo_ta: dict) -> StructuredTool:
+    """Bọc một hàm ở trên thành công cụ LangChain. Lỗi đầu vào trả về cho model dạng {"loi": ...} để nó tự sửa."""
+    ham = globals()[mo_ta["name"]]
+
+    def chay(**dau_vao) -> str:
+        try:
+            return json.dumps(ham(**dau_vao), ensure_ascii=False)
+        except (TypeError, ValueError, KeyError) as e:
+            return json.dumps({"loi": f"đầu vào không hợp lệ: {e}"}, ensure_ascii=False)
+
+    return StructuredTool.from_function(chay, name=mo_ta["name"], description=mo_ta["description"],
+                                        args_schema=mo_ta["input_schema"])
+
+
+CONG_CU = [_cong_cu(m) for m in MO_TA] + [WEB]   # WEB chạy phía Anthropic, LangChain chuyển nguyên mô tả đi

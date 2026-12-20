@@ -9,19 +9,21 @@ from agent import db
 
 
 class LuatSuGia:
-    def tra_loi(self, lich_su, cau_hoi):
-        lich_su.append({"role": "user", "content": cau_hoi})
+    da_quen = []
+
+    def tra_loi(self, hoi_thoai, cau_hoi, truoc=None):
         yield {"loai": "cong_cu", "ten": "tim_dieu_luat", "dau_vao": {"cau_hoi": cau_hoi}}
         yield {"loai": "ket_qua", "ten": "tim_dieu_luat", "loi": False}
-        yield {"loai": "tra_loi", "noi_dung": f"Trả lời cho: {cau_hoi} (lượt {len(lich_su)})"}
-        lich_su.append({"role": "assistant", "content": "..."})
+        yield {"loai": "tra_loi", "noi_dung": f"Trả lời cho: {cau_hoi} (đã có {len(truoc)} tin)"}
+
+    def quen(self, hoi_thoai):
+        self.da_quen.append(hoi_thoai)
 
 
 @pytest.fixture
 def may(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DUONG_DAN", tmp_path / "app.db")
     monkeypatch.setattr(ung_dung, "luat_su", lambda: LuatSuGia())
-    ung_dung.lich_su.clear()
     return lambda: TestClient(ung_dung.app)
 
 
@@ -85,11 +87,11 @@ def test_hoi_thoai_duoc_luu_va_mo_lai(may):
     assert [t["vai"] for t in tin] == ["nguoi", "luat_su", "nguoi", "luat_su"]
     assert [s["loai"] for s in tin[1]["noi_dung"]] == ["cong_cu", "tra_loi"]                   # kết quả không lỗi thì không lưu
 
-    ung_dung.lich_su.clear()                                                                   # như khi server khởi động lại
     su = hoi(c, "Còn bồi thường thì sao?", id_)
-    assert "(lượt 5)" in su[-1]["noi_dung"]                                                    # 4 tin cũ được dựng lại + câu mới
+    assert "(đã có 4 tin)" in su[-1]["noi_dung"]                                               # agent được nhắc 4 tin cũ
 
     assert c.delete(f"/api/hoi-thoai/{id_}").status_code == 200
+    assert LuatSuGia.da_quen[-1] == id_                                                        # trí nhớ của agent cũng bị xóa
     assert c.get("/api/hoi-thoai").json() == []
 
 

@@ -3,8 +3,9 @@
 Người dùng đăng ký, đăng nhập (cookie phiên), mỗi người có các cuộc trò chuyện riêng lưu trong SQLite (db.py). Câu trả
 lời gửi về dần dần, mỗi dòng một sự kiện JSON: công cụ đang gọi, câu trả lời, file văn bản đã soạn.
 
-Hội thoại đầy đủ gửi cho Claude (kể cả kết quả công cụ) giữ trong bộ nhớ khi server đang chạy. Sau khi khởi động lại,
-hội thoại cũ được dựng lại từ câu hỏi và câu trả lời đã lưu, nên agent vẫn nhớ nội dung nhưng phải đọc lại Điều luật.
+Có hai thứ được lưu cho mỗi cuộc trò chuyện, cùng trong một file SQLite: phần hiển thị (db.py: câu hỏi và các bước của
+từng lượt trả lời) và trí nhớ của agent (checkpointer của LangGraph trong lawyer.py: toàn bộ tin nhắn, kể cả kết quả
+công cụ). Nếu trí nhớ của một cuộc trò chuyện không có, agent được nhắc lại các lượt cũ từ phần hiển thị.
 """
 from __future__ import annotations
 
@@ -25,8 +26,7 @@ from agent.lawyer import LuatSu
 THU_MUC = Path(__file__).resolve().parent
 TEN_HOP_LE = re.compile(r"[A-Za-z0-9_.-]{3,30}")
 app = FastAPI(title="Better Call Saul - luật sư AI")
-lich_su: dict[int, list] = {}            # id hội thoại -> hội thoại đầy đủ đang gửi cho Claude
-khoa: dict[int, threading.Lock] = {}
+khoa: dict[int, threading.Lock] = {}     # mỗi cuộc trò chuyện một lượt trả lời tại một thời điểm
 
 
 @cache
@@ -135,19 +135,19 @@ def mot_hoi_thoai(id_: int = Depends(hoi_thoai_cua)):
 @app.delete("/api/hoi-thoai/{id_}")
 def xoa_hoi_thoai(id_: int = Depends(hoi_thoai_cua)):
     db.xoa_hoi_thoai(id_)
-    lich_su.pop(id_, None)
+    luat_su().quen(id_)
     return {"ok": True}
 
 
-def dung_lai(id_: int) -> list:
-    """Hội thoại gửi cho Claude, dựng từ phần đã lưu: mỗi lượt chỉ còn câu hỏi và câu trả lời cuối."""
+def cac_luot_cu(id_: int) -> list[tuple[str, str]]:
+    """Các lượt đã lưu dạng [(vai, văn bản)]: mỗi lượt chỉ còn câu hỏi và câu trả lời cuối."""
     ds = []
     for t in db.cac_tin(id_):
         if t["vai"] == "nguoi":
-            ds.append({"role": "user", "content": t["noi_dung"]})
+            ds.append(("user", t["noi_dung"]))
         else:
             chu = "\n\n".join(s["noi_dung"] for s in t["noi_dung"] if s["loai"] == "tra_loi")
-            ds.append({"role": "assistant", "content": chu or "(Lượt này không có câu trả lời vì lỗi.)"})
+            ds.append(("assistant", chu or "(Lượt này không có câu trả lời vì lỗi.)"))
     return ds
 
 
@@ -168,11 +168,10 @@ def chat(h: Hoi, nguoi: dict = Depends(nguoi_dung)):
         yield json.dumps({"loai": "hoi_thoai"} | ht, ensure_ascii=False) + "\n"
         su_kien = []
         with khoa.setdefault(id_, threading.Lock()):
-            if id_ not in lich_su:
-                lich_su[id_] = dung_lai(id_)
+            truoc = cac_luot_cu(id_)
             db.them_tin(id_, "nguoi", cau)
             try:
-                for su in luat_su().tra_loi(lich_su[id_], cau):
+                for su in luat_su().tra_loi(id_, cau, truoc):
                     if su["loai"] != "ket_qua" or su["loi"]:
                         su_kien.append(su)
                     yield json.dumps(su, ensure_ascii=False, default=str) + "\n"
