@@ -1,0 +1,46 @@
+{
+ "so_hieu": "41/2017/QH14",
+ "loai": "Nghị quyết",
+ "ten": "Nghị quyết về việc thi hành Bộ luật Hình sự số 100/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 12/2017/QH14 và về hiệu lực thi hành của Bộ luật Tố tụng hình sự số 101/2015/QH13, Luật tổ chức cơ quan điều tra hình sự số 99/2015/QH13,",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2017-06-20",
+ "ngay_hieu_luc": "2017-07-05",
+ "cau_hieu_luc": "1. Nghị quyết này có hiệu lực thi hành từ ngày 05 tháng 7 năm 2017.",
+ "thay_the": [
+  "109/2015/QH13",
+  "144/2016/QH13"
+ ],
+ "file": "41-2017-QH14__Nghị quyết số 41-2017-QH14 Về việc thi hành Bộ luật Hình sự số 100-2015-QH13 đã được .docx",
+ "lenh": [
+  {
+   "lenh": "doi_ngay",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bộ luật Hình sự số 100/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 12/2017/QH14 (sau đây gọi là Bộ luật Hình sự năm 2015);",
+   "khoan": null,
+   "diem": null,
+   "dieu": "*",
+   "ngay": "2018-01-01"
+  },
+  {
+   "lenh": "doi_ngay",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "b) Bộ luật Tố tụng hình sự số 101/2015/QH13;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "*",
+   "ngay": "2018-01-01"
+  }
+ ],
+ "duyet": {},
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 6,
+   "ghi_cache": 12556,
+   "doc_cache": 12030,
+   "ra": 720
+  },
+  "usd": 0.041,
+  "ket_luan": "Tôi đã xử lý 2 chỉ dẫn. Cả hai đều đổi ngày có hiệu lực sang 01/01/2018, ở dòng 17 và 18 của Điều 1:\n- Bộ luật Hình sự 100/2015/QH13.\n- Bộ luật Tố tụng hình sự 101/2015/QH13.\n\nTôi không xử lý chỉ dẫn nào khác, vì không có chỉ dẫn nào khác làm thay đổi 4 bộ luật trong kho. Dòng 21 sửa Nghị quyết 110/2015/QH13, và Điều 4 chỉ cho hết hiệu lực các Nghị quyết 109/2015 và 144/2016. Hai văn bản này không thuộc kho."
+ }
+}

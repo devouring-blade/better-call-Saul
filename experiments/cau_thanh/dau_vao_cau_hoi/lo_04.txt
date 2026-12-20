@@ -1,0 +1,388 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô câu hỏi pháp luật của người dân. Với MỖI câu hỏi, hãy rút ra một **phiếu cấu thành** dạng JSON theo mẫu bên dưới, mô tả các yếu tố pháp lý của TÌNH HUỐNG được kể và VẤN ĐỀ người hỏi muốn biết.
+
+Phiếu này sẽ được so khớp với phiếu cấu thành của từng Điều Bộ luật Hình sự, nên hãy diễn đạt bằng **từ ngữ pháp lý** (vd: "cố ý gây thương tích", "chiếm đoạt tài sản", "điều kiện hưởng án treo").
+
+# QUY TẮC
+
+1. **Chỉ dựa vào nội dung câu hỏi.** Không bịa thêm tình tiết. Câu hỏi không nói thì để `null` hoặc `[]`.
+2. **KHÔNG ghi số Điều, tên tội cụ thể theo số Điều, hay đoán Điều luật.** Chỉ mô tả các yếu tố.
+3. Ghi ngắn bằng cụm từ.
+4. **Làm đủ mọi câu trong lô, đúng thứ tự**, giữ nguyên `id`.
+5. **Đầu ra: mỗi câu một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` , không chú thích.
+
+# MẪU PHIẾU
+
+```
+{
+  "id": "HS-0001",
+  "khach_the": "lợi ích bị xâm phạm, vd: sức khỏe của người khác; quyền sở hữu tài sản",
+  "doi_tuong_tac_dong": "vd: người khác; xe máy; ma túy",
+  "chu_the": "đặc điểm người thực hiện hành vi nếu có ý nghĩa pháp lý, vd: 17 tuổi; cán bộ xã; đã có tiền án",
+  "hanh_vi": ["hành vi khách quan, diễn đạt theo kiểu pháp lý, vd: cố ý gây thương tích", "dùng dao"],
+  "hau_qua": "vd: thương tích; chết người; thiệt hại tài sản",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "vd: chiếm đoạt tài sản; trả thù",
+  "tinh_tiet": ["tình tiết có thể ảnh hưởng định khung hoặc tăng nặng/giảm nhẹ, vd: dùng hung khí nguy hiểm", "tự thú", "bồi thường cho bị hại"],
+  "dinh_luong": [
+    {"dai_luong": "ty_le_ton_thuong", "gia_tri": 15, "don_vi": "%"}
+  ],
+  "van_de_xu_ly": ["điều người hỏi muốn biết, vd: định tội danh", "khung hình phạt", "điều kiện hưởng án treo", "tổng hợp hình phạt", "thời hiệu truy cứu"],
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường trong câu hỏi, vd: đánh người bị thương"]
+}
+```
+
+# HƯỚNG DẪN
+
+- **`dinh_luong`**: chỉ ghi con số có trong câu hỏi. Tên đại lượng dùng đúng danh sách: `ty_le_ton_thuong` (%), `so_nguoi`, `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan`, `tuoi_nguoi_pham_toi`, `khoi_luong` (gam/kilogam, thêm `"vat"`), `so_lan`, `dien_tich`, `thoi_gian`, `khac` (thêm `"ten"`). Tiền ghi số nguyên đồng (vd 50 triệu → `50000000`).
+- **`van_de_xu_ly`**: luôn điền ít nhất một mục. Nếu người hỏi chỉ hỏi "có phạm tội không / tội gì" thì ghi `"định tội danh"`. Nếu hỏi "bị phạt bao nhiêu năm" thì ghi `"khung hình phạt"`.
+- Nếu câu hỏi là thủ tục tố tụng hoặc không phải tình huống phạm tội, các trường tội danh để `null`/`[]`, chỉ điền `van_de_xu_ly` và `cach_nguoi_dan_noi`.
+
+
+# DỮ LIỆU — LÔ 04 (110 câu)
+
+### HS-0356
+Hiện nay, dịch tả lợn Châu Phi và sán lợn đang phổ biến tại các địa phương nuôi heo. Một số chủ trang tại và hộ dân có heo bị dịch nhưng vì ham lợi nên đã mổ và bán trên thị trường. Tôi muốn hỏi Luật sư trong trường hợp này người bán đã có hành vi gây hại cho sức khỏe xã hội như vậy thì sẽ bị xử lý như thế nào? Tôi xin chân thành cảm ơn!
+
+### HS-0358
+Tôi là Nguyễn Văn T, hiện đang sinh sống tại Hà Nội. Cách đây ít tháng có 1 nhóm người đến nhà em trai tôi đòi nợ trong khi em trai tôi cũng không hề vay bất cứ một khoản tiền nào. Số tiền đó là do vợ của em trai tôi (ly hôn) đã vay và dùng vào việc kinh doanh của cô ấy và cũng không bàn bạc trước với em trai tôi. Được biết vợ cũ của em trai tôi đã mượn số tiền là 20 triệu đồng với lãi suất hàng tháng là 3 triệu đồng/tháng. Đối với chúng tôi thì đây là một khoản tiền rất lớn. Cả gia đình tôi đã tìm kiếm cô ấy để đứng ra giải quyết nhưng không thể tìm được. Trước những lần nhóm người này tới đòi tiền bằng hung khí và đe dọa nếu không trả tiền thì sẽ làm hại các cháu của tôi. Mặc dù em trai đã đưa các cháu đến ở tại gia đình tôi để tránh bị đe dọa. Tuy nhiên nhóm người tìm đến nhà tôi và dùng nhiều hành động như dọa nạt hoặc dùng mắm tôm, sơn, dầu nhớt bẩn,… ném vào nhà nhằm ép chúng tôi trả đầy đủ các khoản nợ.
+Vậy tôi xin hỏi: mức lãi suất của họ đưa ra như vậy có được quy định cụ thể trong luật hay không? Em trai tôi có phải chịu trách nhiệm về số tiền gốc và lãi mà em dâu (đã ly hôn) đã vay hay không? Đối với hành vi ném mắm tôm, sơn, dầu nhớt bẩn vào nhà tôi thì tôi có thể kiện hoặc báo công an để xử lý không?
+
+### HS-0361
+Xin chào luật sư, tôi có giao dịch mua gà với một người trên Mèo Vạc - Hà Giang cách đây gần 02 tháng.
+Đợt đầu tiên là 1,3 triệu đồng, đợt 02 là 02 triệu đồng, đợt 03 là 1,7 triệu đồng. Tổng cả 03 đợt là 05 triệu đồng. Chúng tôi mua bán với nhau trên mạng qua nhóm chợ gà H' Mông Việt Nam.
+Bên bán gà yêu cầu tôi chuyển khoản trước sau đó gửi gà về cho. Sau khi tôi đã chuyển khoản xong xuôi đâu đấy tôi trao đổi với bên bán gà gửi về cho tôi. Nhưng bên bán lấy hết lí do nhỡ xe, trời lạnh, thời tiết mưa không gửi được gà.
+Tôi có yêu cầu trời lạnh vẫn gửi nhưng họ bảo là sợ bị bệnh nhưng tôi bảo cứ gửi về tôi chịu trách nhiệm nhưng họ vẫn không gửi về. Ngày nào cũng gọi điện nhưng họ không nghe, đến tối tôi nhắn tin qua facebook thì họ trả lời không trách nhiệm lấy lí do nọ lí do kia.
+Đến nay cũng gần 02 tháng rồi mà họ vẫn không gửi gà về. Gọi điện giờ họ không nghe.
+Xin hỏi luật sư hành vi như vậy có phải là lừa đảo không? Và tôi cần làm gì để lấy lại số tiền của mình đã chuyển khoản? (Tôi vẫn lưu lại những lần giao dịch chuyển tiền, những cuộc nói chuyện qua tin nhắn và có biết cả nơi ở hiện nay). Tôi xin chân thành cảm ơn!
+
+### HS-0362
+Cho em hỏi là em nhắn tin cho chồng của tình nhân bố em là “Chú bất lực để vợ chú đi ngủ với người khác mà không giải quyết được gì?”... Rồi chú đó đòi cầm tin nhắn đi kiện em nói vợ ông ngủ với người khác là xúc phạm danh dự! Cho em hỏi nếu kiện thì em có bị gì không?
+
+### HS-0363
+Tôi năm nay 26 tuổi. Tôi bị kết án 01 năm tù về tội lừa đảo chiếm đoạt tài sản nhưng hiện giờ tôi đang bị nhồi máu não liệt nửa người không đi lại được. Chồng tôi đã ra tòa xin tòa giảm án mà phiên tòa không đồng ý. Cho tôi hỏi trường hợp của tôi có được giảm thi hành án không.
+
+### HS-0364
+Gia đình em lúc trước có khai hoang một mảnh đất để nuôi tôm. Năm nay mới chính thức vào làm. Nhưng lại bị một người cùng làng giành và không cho đào. Và bên người dành có làm đơn gửi lên phường tại nơi cư trú. Đang trong thời gian kiện tụng thì bên người kiện có vào nhà chửi bới và phá hoại nhiều lần. Đỉnh điểm chịu không nổi nên bên em có ra nói chuyện đúng sai, nhưng không được nên hai bên có xô xát. Bên người kiện có đập phá tài sản, và đánh gia đình bên e. Cũng may là ba em tránh được và có chống cự lại, thì vô tình làm bên người kiện bị thương ở đầu, theo kết quả giám định bị 2% ạ. Vậy cho em hỏi nếu bị bên em có chịu trách nhiệm hình sự hay một trách nhiệm gì không ạ?
+
+### HS-0365
+Tôi có một người chị họ tên Ly. Chị ấy lấy chồng tên An được gần 3 năm rồi. Trong quá trình hôn nhân do có xích mích hiểu lầm, anh An hành hung chị Ly quá mức nên 2 người phải ly hôn. Trong quá trình chờ toà ly hôn thì chị Ly về nhà bố mẹ ruột để sống nhưng anh An liên tiếp qua nhà ngoại để chửi bới, nói năng quá mức rồi còn nhắn tin bảo khi toà ly hôn xong thì sẽ giết chị Ly. Nghe chị Ly kể là anh An còn gọi video đưa súng chỉ vào chị Ly bảo không gặp mặt thì sẽ giết cả nhà. Mới đây, anh An có qua nhà ngoại gây sự và còn hành hung chị Ly. Thấy vậy nên em họ tôi (em trai chị Ly) đã can, ôm anh An lại nhưng anh An còn hành hung cả em họ tôi và cả chị Ly. Em họ tôi mất bình tĩnh đã đánh anh An tử vong tại chỗ. Vậy xin cho hỏi em họ tôi sẽ bị xử như thế nào ạ?
+
+### HS-0366
+Anh tôi bị công an kiểm soát nhà, phát hiện trong bóp tiền có 1 tép nhỏ chứa ma túy. Bây giờ anh tôi bị bắt. Cho tôi hỏi là trong thời gian này anh tôi có được thả hay được vào thăm không ạ? Mức phạt tù với anh tôi như thế nào?
+
+### HS-0367
+Vợ em vừa qua có trộm cắp số tiền 13 triệu đồng của cô giáo, cô giáo đã báo công an và vợ em bị bắt và lấy lời khai, sau đó em trả lại số tiền 13 triệu đồng cho cô giáo và cô giáo đã xin với công an để vợ em được nhẹ tội và công an cho em bảo lãnh vợ em về nhà rồi, trong trường hợp này vợ em có bị tù hay không? Xin ý kiến của luật sư! Cám ơn!
+
+### HS-0368
+Tôi xin đựơc hỏi: Gia đình tôi bị người ta lấn chiếm đất đai và phá hoại mất 20 cây cà phê và 60 cây bông gòn. Trong khi chờ cơ quan chức năng xử lý sự việc thì vào ngày 15/02/2019, trong lúc đang chuẩn bị bơm nước tưới cho cây cà phê, ông này lại sang đe doạ, uy hiếp tôi ngăn cản không cho tôi được làm công việc của mình. Do quá bức xúc tôi đã bắt trói ông lại rồi trình báo tới chính quyền điạ phương. Nay tôi đang bị cơ quan cảnh sát điều tra khởi tố bị can về tội bắt giữ người trái pháp luật. Vậy tôi xin hỏi tôi sẽ bị xử lý thế nào, hình phạt dành cho tôi ra sao?
+
+### HS-0369
+Cho em hỏi, có những đối tượng chuyên đi ghép ảnh người khác rồi tung tin đồn thất thiệt nhằm bôi nhọ nhân phẩm và danh dự của người khác thì điều kiện hình thành để định tội danh là như nào? Và mức xử phạt bồi thường đối với những người đó là như nào ạ? Em xin cảm ơn
+
+### HS-0371
+H là công nhân công ty giầy da Đ lấy trộm một đôi giầy của công ty Đ, rồi buộc từng chiếc giầy vào ống chân của H, sau đó phủ ống quần lên và đi về. Khi ra đến cổng bảo vệ của công ty Đ, thì K phát hiện H giấu đôi giầy trong ống quần, K yêu cầu H vào phòng bảo vệ thì lập tức H bỏ chạy, thấy thế K đuổi theo và túm được tay H để giữ H lại, liền lúc đó H rút dao trong người ra đâm vào tay K để cố giữ bằng được đôi giầy. Vậy H phạm tội gì và theo điều khoản nào của Bộ luật hình sự?
+
+### HS-0373
+Do có mẫu thuẫn từ trước nên khi thấy xe máy của C có giá trị 20 triệu đồng để ở ria đường và C đang ở trong quán ăn thì T đã dùng bật lửa châm vào bình xăng xe của C làm xe bị cháy hoàn toàn. Vậy T phạm tội gì và theo Điều nào của Bộ luật hình sự?
+
+### HS-0375
+Hội đồng P tổ chức trao trả tiền đền bù cho một số hộ dân trong thôn K bị lấy đất ruộng để làm đường. Khi Hội đồng P gọi tên Nguyễn Văn T là người được nhận tiền đền bù đến để nhận tiền thì Nguyễn Văn T chưa có mặt. Trong khi đó Hoàng Đình T đang có mặt ở đó chơi và tưởng là gọi mình nên đã đến chỗ Hội đồng P thì ngay lúc đó Hội đồng P đã đưa cho Hoàng Đình T 20 triệu đồng. Sau khi trao trả tiền thì Hội đồng P mới phát hiện là đã trao trả nhầm tiền đền bù cho Hoàng Đình T nên Hội đồng P đã đến nhà Hoàng Đình T đề nghị T trả lại số tiền 20 triệu đồng nhưng Hoàng Đình T kiên quyết không trả. Vậy T có phạm tội không? Nếu có thì đó là tội gì?
+
+### HS-0376
+T chở S bằng xe máy đang đi chơi trên đường thì T nhìn thấy chị A đang đi xe máy loại xe LX đeo túi xách ở bên vai, T bảo S giật túi xách của chị A để lấy tiền và điện thoại di động. Ngay khi S đồng ý thì T cho xe chạy áp sát xe của chị A và S đưa tay giật lấy túi xách của chị A, rồi T cho xe máy chạy trốn, chị A thấy vậy liền kêu cứu để các đồng chí Công an đang làm nhiệm vụ ở đó bắt giữ T và S. Vậy T và S có phạm tội không? Nếu có thì đó là tội gì?
+
+### HS-0378
+Biết nhà ông K là chủ tiệm vàng ở thành phố H có con trai là C 5 tuổi đang học mẫu giáo nên T và S đã lái xe ô tô đến cổng trường mầm non nơi C đang học và chờ ở đó. Khi C tan học và đi ra cổng trường thì S đi đến bảo với C là mẹ C bảo S đón hộ C về nhà. Khi C đi theo S lên xe ô tô thì T lái xe ô tô đưa C đến tỉnh C. Tại đây, T và S điện thoại về nhà ông K yêu cầu ông K nộp 50 lượng vàng thì mới giao C cho gia đình ông K. Vậy T và S phải bị truy cứu trách nhiệm hình sự về tội gì?
+
+### HS-0389
+Quy định “Làm cho quan hệ hôn nhân của một hoặc hai bên dẫn đến ly hôn” tại điểm a khoản 1 Điều 182 của Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) được hiểu như thế nào?
+
+### HS-0395
+Trường hợp thu được 02 chất ma túy trở lên, nhưng đều được quy định trong một điểm của điều luật (ví dụ Heroine và MDMA) thì có cộng tổng các chất ma túy và xử lý theo điểm đó hay xử lý theo điểm “có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ….khoản này”?
+
+### HS-0402
+Sau khi Q lập kế hoạch trộm cắp xe máy của công ty K thì Q rủ rê P, T và V cùng trộm cắp xe máy. Sau khi P, T và V đồng ý Q đã chủ động bàn bạc về kế hoạch trộm cắp. Q có nhiệm vụ chuẩn bị các dụng cụ phá khoá cửa và theo dõi, chỉ huy hoạt động trộm cắp, Q phân công P thực hiện việc phá khoá, phân công T dắt xe máy ra và phân công V đưa xe máy đến nơi cất giấu mà Q đã chuẩn bị sẵn. Q, P, T và V trộm cắp đến lần thứ ba với tổng cộng là 7 chiếc xe máy thì bị phát hiện và bị bắt giữ. Vậy Q, P, T và V phạm tội gì và theo điều khoản nào của Bộ luật hình sự?Sau khi Q lập kế hoạch trộm cắp xe máy của công ty K thì Q rủ rê P, T và V cùng trộm cắp xe máy. Sau khi P, T và V đồng ý Q đã chủ động bàn bạc về kế hoạch trộm cắp. Q có nhiệm vụ chuẩn bị các dụng cụ phá khoá cửa và theo dõi, chỉ huy hoạt động trộm cắp, Q phân công P thực hiện việc phá khoá, phân công T dắt xe máy ra và phân công V đưa xe máy đến nơi cất giấu mà Q đã chuẩn bị sẵn. Q, P, T và V trộm cắp đến lần thứ ba với tổng cộng là 7 chiếc xe máy thì bị phát hiện và bị bắt giữ. Vậy Q, P, T và V phạm tội gì và theo điều khoản nào của Bộ luật hình sự?
+
+### HS-0403
+H đang đi xe máy loại xe Jupiter vừa mới mua với giá 24 triệu đồng thì K là người quen của H vẫy tay xin đi nhờ. H dừng xe lại và đèo K đi cùng. Khi đi được một lúc thì H dừng xe trước quán nước và bảo K cùng vào quán uống nước. Lợi dụng lúc H đi rửa tay thấy xe vẫn đang mở khoá, K liền nổ máy phóng xe máy của H đi đến chợ T bán xe lấy tiền tiêu sài. Khi H rửa tay quay ra và hỏi Đ là chủ quán về xe của mình thì Đ vẫn tưởng xe đó là xe của K. Vậy K phạm tội gì?
+
+### HS-0408
+H là thợ điện dựng xe máy loại xe LEAD có giá trị 35 triệu đồng ở ria đường để trèo lên cột điện sửa chữa điện nhưng quên không rút chìa khoá. C đi qua thấy vậy liền tiến đến xe máy của H, gạt chân chống xe lên rồi nổ xe phóng đi. H ở trên cột điện nhìn thấy C lấy xe máy của mình nhưng không làm gì được. Vậy C có phạm tội không? Nếu có thì đó là tội gì?
+
+### HS-0409
+T lập kế hoạch và bàn bạc với M và P cướp tiền của những người mới lĩnh tiền từ Ngân hàng Đ. T phân công cho M dùng dao đe doạ người bị tấn công, còn M lao vào cướp tiền rồi lên xe máy do T đang đứng đợi sẵn. Vậy T, M và P phạm tội gì và theo điều khoản nào của Bộ luật hình sự?
+
+### HS-0415
+B thấy chị H đeo hai nhẫn vàng ở ngón tay nên T dùng gậy đánh vào sau gáy của chị H làm chị H ngất, sau đó B lấy hai chiếc nhẫn vàng của chị H. Vậy B phạm tội gì?
+
+### TV-0008
+Vào ngày 15 vừa rồi tôi có bị bắt vì tội đánh bạc. Trong người tôi có dưới 5 triệu đồng, sau đó tôi bị giam vì 1 tháng và được tại ngoại, nên tôi muốn biết rõ hơn dấu hiệu của tội đánh bạc như thế nào? Để họ có thể truy cứu.
+
+### TV-0012
+Cho anh hỏi những hành vi nào được xem là hành vi dâm ô đối với người dưới 16 tuổi? Câu hỏi của anh Phú (Hưng Yên)
+
+### TV-0015
+Xin hỏi hướng dẫn cảnh giác thủ đoạn gọi điện lừa đảo của Sở Giáo dục và Đào tạo Thành phố Hà Nội được quy định như thế nào? - Câu hỏi của Thanh Đào (Thái Bình).
+
+### TV-0017
+Khi nào thì pháp nhân thương mại bị cấm kinh doanh? Cơ quan nào được giao nhiệm vụ thi hành án đối với pháp nhân thương mại bị cấm kinh doanh?
+
+### TV-0018
+Tôi bị người khác đăng clip nói những thông tin sai sự thật lên mạng xã hội gây mất uy tín. Vậy người đó có truy cứu trách nhiệm hình sự không? Mức bồi thường cho hành vi đó là gì?
+
+### TV-0019
+Người bị kết án tử hình bằng một bản án có hiệu lực pháp luật thì có được xin giảm án không? Câu hỏi của chị Trúc Như đến từ tỉnh Long An
+
+### TV-0022
+Cho anh hỏi trường hợp cha chồng hiếp dâm con dâu có được xem là có tính chất loạn luân hay không? Câu hỏi của anh Tú (Bình Thuận)
+
+### TV-0023
+Hình phạt đối với tội xâm nhập trái phép vào mạng máy tính, mạng viễn thông hoặc phương tiện điện tử của người khác như thế nào?
+Nhờ anh chị tư vấn, cảm ơn anh chị đã hỗ trợ.
+
+### TV-0027
+Sử dụng súng giả vào cướp ngân hàng có bị truy cứu về hành vi sử dụng vũ khí không? Mức án đối với hành vi cướp ngân hàng? Thời hạn điều tra tội cướp tài sản là bao lâu? Câu hỏi của anh Thanh - An Giang
+
+### TV-0028
+Trường hợp người có dấu hiệu rối loạn nhân cách giết người. Vậy trong trường hợp nào rối loạn nhân cách vẫn phải chịu trách nhiệm hình sự?- Câu hỏi của chị Ly (Hà Giang).
+
+### TV-0029
+Cho tôi hỏi pháp nhân thương mại bị đình chỉ hoạt động vĩnh viễn có được cấp giấy chứng nhận chấp hành xong hình phạt, giấy chứng nhận chấp hành xong biện pháp tư pháp không? Câu hỏi của anh Tiến (Bắc Giang)
+
+### TV-0030
+Vi phạm các quy định về khu vực khai thác khoáng sản thì bị xử phạt hành chính như thế nào? Khai thác khoáng sản trái phép sẽ bị xử lý hình sự như thế nào? Câu hỏi của anh Thành (Hưng Yên)
+
+### TV-0033
+Cho tôi hỏi: Vứt bỏ con 1 tháng tuổi khiến con chết có bị truy cứu về tội giết hoặc vứt bỏ con mới đẻ không?
+Mong được tư vấn
+
+### TV-0034
+Cho hỏi mức bồi thường thiệt hại do danh dự, nhân phẩm, uy tín bị xâm phạm năm 2023 là bao nhiêu?- Thắc mắc của chú Hải (Nam Định).
+
+### TV-0037
+Cho tôi hỏi: Người có hành vi gian lận trong đấu thầu sẽ bị xử lý như thế nào?
+Câu hỏi của anh Văn đến từ Quảng Ninh
+
+### TV-0039
+Cho hỏi hiện nay tội hiếp dâm phải chịu hình phạt cao nhất là gì? Như thế nào thì được xem là hiếp dâm? Chị Hoa - Bình Dương
+
+### TV-0042
+Có được tha tù trước thời hạn có điều kiện nếu trước đó phạm tội nhưng đã được xóa án tích? Câu hỏi của anh Hưng (Bắc Ninh)
+
+### TV-0049
+Cho hỏi: Đặc quyền của xe biển số đỏ? Sản xuất, sử dụng biển số xe quân sự giả để thực hiện hành vi trái pháp luật sẽ bị xử lý như thế nào? - Câu hỏi của anh Tín (Long An)
+
+### TV-0053
+Cho anh hỏi chưa được xóa án tích mà phạm tội thì có được tha tù trước thời hạn có điều kiện không? Câu hỏi của anh Khang (Long An)
+
+### TV-0058
+Cho tôi hỏi phạm tội gì thì thuộc trường hợp đương nhiên được xóa án tích? Tôi muốn làm thủ tục xóa án tích thì cần làm gì? Câu hỏi của bạn Thanh Đa (Khánh Hòa)
+
+### TV-0059
+Cho tôi hỏi, chủ kinh doanh bể bơi để xảy ra chết đuối bị xử lý như thế nào? chị Khanh (TP. Hồ Chí Minh)
+
+### TV-0060
+Cho hỏi: Con thương binh có được giảm án theo pháp luật quy định không? Có Huân chương Kháng chiến thì có được giảm nhẹ đối với người nhà không? Câu hỏi của Chị Uyên (Đồng Nai)
+
+### TV-0061
+Cho tôi hỏi lãi suất cho vay một năm tối đa là bao nhiêu % ? Tội cho vay nặng lãi bị phạt bao như thế nào? Câu hỏi của chị Thảo (Hậu Giang)
+
+### TV-0062
+Cho tôi hỏi, đối với người phạm tội khủng bố thì có phải chịu mức án tử hình không?
+Rất mong được giải đáp thắc mắc!
+
+### TV-0067
+Cho tôi hỏi, Có thể đòi lại phần lãi trả cao hơn mức quy định khi vay nặng lãi không? Nhờ anh chị giải đáp.
+
+### TV-0069
+Cho tôi hỏi hành vi thông thầu bị truy cứu trách nhiệm hình sự như thế nào?
+Mong được giải đáp thắc mắc!
+
+### TV-0074
+Cho tôi hỏi, tôi đang hưởng án treo thì có được đi khỏi địa phương không? Câu hỏi từ anh Châu (Bạc Liêu)
+
+### TV-0075
+Cho hỏi: Hưởng án treo có phải là tiền án không? Có bị án tích không? Câu hỏi của chị Bé (Cà Mau)
+
+### TV-0077
+Cho tôi hỏi nhận hối lộ bao nhiêu tiền thì bị tử hình và nếu nộp lại tiền hối lộ có được giảm án không?
+Mong được giải đáp!
+
+### TV-0089
+Thủ tục lựa chọn nhà thầu đối với mua sắm trực tiếp áp dụng từ ngày 01/01/2024 như thế nào? Nhờ anh chị giải đáp.
+
+### TV-0096
+Cho tôi hỏi, người phạm tội thành khẩn khai báo, ăn năn hối cải được hiểu như thế nào? Nhờ anh chị giải đáp.
+
+### TV-0100
+Cho tôi hỏi, bị xử tù bao nhiêu năm thì được hưởng án treo? Nhờ anh chị giải đáp.
+
+### TV-0102
+Cho tôi hỏi, các trường hợp chuyển nhượng thầu nào bị cấm từ ngày 01/01/2024? Nhờ anh chị giải đáp.
+
+### TV-0106
+Cho tôi hỏi hành vi không cung cấp tài liệu, chứng cứ theo yêu cầu của Tòa án trong tố tụng dân sự thì bị xử phạt như thế nào? Câu hỏi từ anh Hùng (Ninh Bình)
+
+### TV-0109
+Cho hỏi: Hướng dẫn về tội cho vay lãi nặng và thu lợi bất chính trong giao dịch dân sự? Câu hỏi của anh Khải (Đà Nẵng)
+
+### TV-0114
+Cho tôi hỏi Người thực hiện giao dịch mua bán chứng khoán có thuộc chủ thể tội Cố ý công bố thông tin sai lệch hoặc che giấu thông tin trong hoạt động chứng khoán Điều 209 BLHS 2015 hay không? (Câu hỏi của anh Phương - TP.HCM)
+
+### TV-0115
+Cho tôi hỏi mức xử phạt đối với hành vi thu lợi bất chính từ việc cho vay lãi nặng? (Chị T- Bình Thuận)
+
+### TV-0120
+Cho tôi hỏi khi nào trẻ bị đưa vào trường giáo dưỡng và học sinh trường giáo dưỡng có tiêu chuẩn định lượng mỗi tháng là bao nhiêu? Câu hỏi từ bạn Thập (Đồng Nai)
+
+### TV-0121
+Cho tôi hỏi người mắc bệnh hiểm nghèo nào thì được miễn trách nhiệm hình sự? Bị can bị bệnh hiểm nghèo thì có tạm đình chỉ điều tra không? Câu hỏi từ anh Thập (Sơn La)
+
+### TV-0122
+Cho tôi hỏi, hành vi quan hệ tình dục được xác định như thế nào? Có bị truy cứu trách nhiệm hình sự khi người dưới 16 tuổi tự nguyện quan hệ tình dục? Nhờ anh chị giải đáp.
+
+### TV-0123
+Cho tôi hỏi trường hợp lãi suất trong quan hệ hụi, họ vượt quá lãi suất giới hạn theo quy định thì có thể bị truy cứu trách nhiệm hình sự không? Câu hỏi từ anh Vương (Đà Nẵng)
+
+### TV-0124
+Cho tôi hỏi cho vay với lãi suất bao nhiêu là cho vay lãi nặng và người có hành vi cho vay lãi nặng trong giao dịch dân sự thì bị phạt bao nhiêu năm tù? Câu hỏi từ chị Trúc (Huế)
+
+### TV-0125
+Cho tôi hỏi hoạt động cho vay nặng lãi bị xử phạt hành chính hay bị truy cứu trách nhiệm hình sự? Người vay nặng lãi tham gia tố tụng với tư cách gì? Câu hỏi từ chị Liễu (Đà Nẵng)
+
+### TV-0126
+Cho tôi hỏi tài sản thu được từ hoạt động cho vay nặng lãi mà người cho vay bị truy cứu trách nhiệm hình sự thì xử lý tài sản như thế nào? Câu hỏi từ anh Đạt (Đồng Nai)
+
+### TV-0129
+Xin cho tôi được biết, Thành khẩn khai báo là gì? Có thể căn cứ vào tình tiết thành khẩn khai báo để cho hưởng án treo không? Nhờ anh chị ban biên tập giải đáp.
+
+### TV-0135
+Cho tôi hỏi người có hành vi dâm ô đối với người dưới 16 tuổi làm nạn nhân tự sát thì bị phạt bao nhiêu năm tù? Mong được giải đáp thắc mắc!
+
+### TV-0137
+Hành vi nào là hành vi gian lận bảo hiểm xã hội? Mức xử phạt tội gian lận bảo hiểm xã hội năm 2024 như thế nào?
+
+### TV-0140
+Cho tôi hỏi: Bí mật công tác là gì? Tội vô ý làm lộ bí mật công tác bị xử lý như thế nào?
+Câu hỏi từ anh Quân - Hà Nội
+
+### TV-0144
+Cho hỏi: Người phạm tội thành khẩn khai báo nhưng không ăn năn hối cải có được giảm nhẹ trách nhiệm hình sự? Câu hỏi của anh Thịnh (Đà Lạt)
+
+### TV-0150
+Cho tôi hỏi: Cá nhân cố ý truyền HIV cho cộng đồng sẽ bị xử phạt như thế nào? Lây truyền HIV cho người khác thì mức phạt như thế nào?
+Chị Hằng tại Bình Dương.
+
+### TV-0165
+Cho tôi hỏi: Khi nhận được tiền chuyển nhầm, người nhận có nghĩa vụ phải trả lại hay không?
+Chị Sương - Đồng Nai
+
+### TV-0168
+Thu nhập thực tế bị mất do danh dự, nhân phẩm, uy tín bị xâm phạm được xác định như thế nào?
+
+### TV-0174
+Hành vi nào được gọi là hành vi thông thầu, người có hành vi thông thầu thì sẽ bị xử phạt như thế nào?
+
+### TV-0175
+Cho tôi hỏi cản trở trong hoạt động đấu thầu gồm những hành vi nào? Hành vi cản trở bị phạt bao nhiêu? Câu hỏi từ anh Thành Nhân đến từ Bình Dương.
+
+### TV-0176
+Cho tôi hỏi: Trốn truy nã 25 năm, đã hết thời hiệu truy cứu trách nhiệm hình sự thì có bị khởi tố nữa hay không? Câu hỏi của anh Hoàng Sơn đến từ Hà Nội.
+
+### TV-0181
+Cho tôi hỏi Tội lợi dụng chức vụ quyền hạn gây ảnh hưởng đối với người khác để trục lợi bị phạt bao nhiêu năm tù theo Điều 358 Bộ luật Hình sự 2015? Câu hỏi từ anh Thanh (Phú Thọ)
+
+### TV-0183
+Cho tôi hỏi tội giết người và tội vô ý làm chết người theo pháp luật Hình sự khác nhau như thế nào? Câu hỏi từ anh Quyết Thắng đến từ TP Hồ Chí Minh.
+
+### TV-0185
+Cho tôi hỏi Các yếu tố nào cấu thành tội lợi dụng chức vụ quyền hạn gây ảnh hưởng đối với người khác để trục lợi theo Điều 358 Bộ luật Hình sự 2015? Câu hỏi từ anh Công (Hà Nội)
+
+### TV-0187
+Cho tôi hỏi các yếu tố nào cấu thành tội lợi dụng các quyền tự do dân chủ xâm phạm lợi ích theo Điều 331 Bộ luật Hình sự 2015? Câu hỏi từ anh Lý (Quảng Bình)
+
+### TV-0191
+Cho tôi hỏi các yếu tố nào cấu thành tội giết người trong trạng thái tinh thần bị kích động mạnh theo Điều 125 Bộ luật Hình sự? Câu hỏi từ anh Ngọc (Nghệ An)
+
+### TV-0195
+Cho tôi hỏi: Làm thủ tục xóa án tích ở đâu? Tòa án bác bỏ đơn xin xóa án tích lần đầu thì bao nhiêu lâu mới được tiếp tục xin xóa án tích? (Câu hỏi của anh Quân - Phú Thọ)
+
+### TV-0196
+Cho hỏi: Cho vay nặng lãi là gì? Cho vay nặng lãi có bị truy cứu trách nhiệm hình sự không? - Chị Trang, Hà Nội.
+
+### TV-0197
+Cho tôi hỏi các yếu tố nào cấu thành tội vi phạm quy định về phòng cháy chữa cháy theo Điều 313 Bộ luật Hình sự 2015? Câu hỏi từ anh Phát (Bắc Ninh)
+
+### TV-0199
+Trường hợp nào loại trừ xử lý hình sự về tội sử dụng người dưới 16 tuổi vào mục đích khiêu dâm?
+
+### TV-0202
+Dấu hiệu nào để đánh giá cấu thành tội làm nhục người khác theo Bộ luật Hình sự? Luật Hình sự phân loại tội phạm thành bao nhiêu loại?
+
+### TV-0206
+Hướng dẫn truy cứu trách nhiệm hình sự Tội vi phạm quy định về phòng cháy chữa cháy từ 18/6/2024 cụ thể ra sao? Cho ví dụ?
+
+### TV-0211
+Tội tham ô tài sản có được giảm án tử hình xuống tù chung thân? Tham ô tài sản bao nhiêu tiền thì bị tử hình? Thời hiệu truy cứu hình sự đối với người phạm tội tham ô tài sản?
+
+### TV-0214
+Truy cứu hình sự hành vi Môi giới cho người khác nhập cảnh để đưa ngư dân khai thác thủy sản trái phép ở ngoài vùng biển Việt Nam như thế nào?
+
+### TV-0216
+Người phạm tội phản bội Tổ quốc có bị tử hình không? Cha, mẹ che giấu con thực hiện hành vi phạm tội phản bội Tổ quốc có được miễn truy cứu trách nhiệm hình sự không?
+
+### TV-0218
+Quy định về bắt buộc chữa bệnh đối với người thực hiện hành vi nguy hiểm cho xã hội như thế nào? Thẩm quyền quyết định áp dụng biện pháp bắt buộc chữa bệnh thuộc về cơ quan nào?
+
+### TV-0223
+Bôi nhọ danh dự người khác trên tiktok bị xử phạt vi phạm hành chính bao nhiêu tiền? Bôi nhọ danh dự người khác trên tiktok có thể bị truy cứu trách nhiệm hình sự bao nhiêu năm?
+
+### TV-0225
+Tổng hợp các tội phạm tham nhũng theo Bộ luật Hình sự 2015? Tội phạm tham nhũng nộp lại tài sản thì có giảm nhẹ tội? Tội phạm tham nhũng có các tình tiết tăng nặng nào?
+
+### TV-0230
+Chủ động nộp lại tiền hối lộ thì có được giảm án hay không? Tội nhận hối lộ bị phạt bao nhiêu năm tù?
+
+### TV-0232
+Con cái đuổi cha mẹ ra khỏi nhà có bị coi là xâm phạm chỗ ở không? Trách nhiệm của con cái đối với cha mẹ như thế nào?
+
+### TV-0234
+Mẫu yêu cầu truy nã bị can của Viện kiểm sát nhân dân tối cao mới nhất 2024? Bị can bỏ trốn trong giai đoạn điều tra xử lý thế nào?
+
+### TV-0239
+Mẫu đơn trình báo mất xe mới nhất năm 2024? Gửi đơn trình báo mất xe ở đâu? Tội trộm cắp tài sản đi tù bao nhiêu năm?
+
+### TV-0242
+Các yếu tố cấu thành tội đua xe trái phép theo Điều 266 Bộ luật Hình sự? Thời hiệu truy cứu trách nhiệm hình sự tội đua xe trái phép là bao lâu?
+
+### TV-0243
+Các yếu tố cấu thành tội đe dọa giết người theo Điều 133 Bộ luật Hình sự? Thời hiệu truy cứu trách nhiệm hình sự tội đe dọa giết người là bao lâu?
+
+### TV-0246
+Các yếu tố cấu thành tội lôi kéo người khác sử dụng trái phép chất ma túy theo Điều 258 Bộ luật Hình sự? Nhà nước có những chính sách nào về phòng chống ma tùy?
+
+### TV-0250
+Xóa án tích có cần làm đơn không? Đương nhiên được xóa án tích trong trường hợp nào? Mẫu Đơn xin xóa án tích mới nhất hiện nay?
+
+### TV-0253
+Điều 218 Bộ luật Hình sự 2015 quy định về tội gì? Tổng hợp tình tiết giảm nhẹ cho người phạm tội? Tài sản đấu giá hợp pháp là những tài sản nào?
+
+### TV-0257
+Điều 132 Bộ luật Hình sự 2015 quy định về tội gì? Nguyên tắc xử lý người phạm tội không cứu giúp người đang ở trong tình trạng nguy hiểm đến tính mạng như thế nào?
+
+### TV-0258
+Điều 260 Bộ luật Hình sự 2015 sửa đổi bổ sung 2017 nói về tội gì? Theo Luật Trật tự an toàn giao thông đường bộ 2024 thì những hành vi nào bị nghiêm cấm từ 01/01/2025?
+
+### TV-0259
+Tội vận chuyển trái phép chất ma túy được quy định như thế nào? Hành vi vận chuyển trái phép chất ma túy cũng có thể chỉ bị xử phạt vi phạm hành chính không?
+
+### TV-0267
+Mẫu giấy vay tiền cá nhân với cá nhân 2025 chuẩn pháp lý? Lãi suất bao nhiêu là cho vay lãi nặng? Tội cho vay lãi nặng trong giao dịch dân sự bị phạt tối đa bao nhiêu năm tù?
+
+### TV-0268
+Tội trộm cắp tài sản đi tù nhiều nhất bao nhiêu năm? Người dưới 16 tuổi trộm cắp tài sản có phải đi tù không? Theo pháp luật Việt Nam có bao nhiêu loại tội phạm?
+
+### TV-0271
+Dự thảo Bộ luật Hình sự sửa đổi 2025: Bổ sung hình phạt tù chung thân không xét giảm án?

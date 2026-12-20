@@ -1,0 +1,37 @@
+{
+ "so_hieu": "13/2022/QH15",
+ "loai": "Luật",
+ "ten": "Luật phòng, chống bạo lực gia đình",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2022-11-14",
+ "ngay_hieu_luc": "2023-07-01",
+ "cau_hieu_luc": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2023.",
+ "thay_the": [],
+ "file": "13-2022-QH15__Luật Phòng, chống bạo lực gia đình số 13-2022-QH15.docx",
+ "lenh": [
+  {
+   "lenh": "thay",
+   "bo_luat": "92/2015/QH13",
+   "chi_dan": "Sửa đổi, bổ sung Điều 135 của Bộ luật Tố tụng dân sự số 92/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Bộ luật số 45/2019/QH14 và Luật số 59/2020/QH14 như sau:",
+   "khoan": null,
+   "diem": null,
+   "moi": [
+    "Điều 135. Tòa án tự mình ra quyết định áp dụng biện pháp khẩn cấp tạm thời",
+    "Tòa án tự mình ra quyết định áp dụng biện pháp khẩn cấp tạm thời quy định tại các khoản 1, 2, 3, 4, 5 và 14 Điều 114 của Bộ luật này trong trường hợp đương sự không yêu cầu áp dụng biện pháp khẩn cấp tạm thời."
+   ],
+   "dieu": "135"
+  }
+ ],
+ "duyet": {},
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 6,
+   "ghi_cache": 6663,
+   "doc_cache": 6491,
+   "ra": 362
+  },
+  "usd": 0.0216,
+  "ket_luan": "Tôi đã xử lý 1 chỉ dẫn. Đó là Điều 55, sửa đổi, bổ sung Điều 135 của Bộ luật Tố tụng dân sự (92/2015/QH13). Tôi đã thay cả Điều bằng các dòng 427–428.\n\nVăn bản không có chỉ dẫn nào khác làm thay đổi 4 bộ luật. Điều 56 (hiệu lực thi hành) chỉ có nội dung được lược, và tôi không thấy chỉ dẫn đổi ngày hiệu lực của bộ luật nào."
+ }
+}

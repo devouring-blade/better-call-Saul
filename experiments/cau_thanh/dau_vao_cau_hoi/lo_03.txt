@@ -1,0 +1,373 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô câu hỏi pháp luật của người dân. Với MỖI câu hỏi, hãy rút ra một **phiếu cấu thành** dạng JSON theo mẫu bên dưới, mô tả các yếu tố pháp lý của TÌNH HUỐNG được kể và VẤN ĐỀ người hỏi muốn biết.
+
+Phiếu này sẽ được so khớp với phiếu cấu thành của từng Điều Bộ luật Hình sự, nên hãy diễn đạt bằng **từ ngữ pháp lý** (vd: "cố ý gây thương tích", "chiếm đoạt tài sản", "điều kiện hưởng án treo").
+
+# QUY TẮC
+
+1. **Chỉ dựa vào nội dung câu hỏi.** Không bịa thêm tình tiết. Câu hỏi không nói thì để `null` hoặc `[]`.
+2. **KHÔNG ghi số Điều, tên tội cụ thể theo số Điều, hay đoán Điều luật.** Chỉ mô tả các yếu tố.
+3. Ghi ngắn bằng cụm từ.
+4. **Làm đủ mọi câu trong lô, đúng thứ tự**, giữ nguyên `id`.
+5. **Đầu ra: mỗi câu một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` , không chú thích.
+
+# MẪU PHIẾU
+
+```
+{
+  "id": "HS-0001",
+  "khach_the": "lợi ích bị xâm phạm, vd: sức khỏe của người khác; quyền sở hữu tài sản",
+  "doi_tuong_tac_dong": "vd: người khác; xe máy; ma túy",
+  "chu_the": "đặc điểm người thực hiện hành vi nếu có ý nghĩa pháp lý, vd: 17 tuổi; cán bộ xã; đã có tiền án",
+  "hanh_vi": ["hành vi khách quan, diễn đạt theo kiểu pháp lý, vd: cố ý gây thương tích", "dùng dao"],
+  "hau_qua": "vd: thương tích; chết người; thiệt hại tài sản",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "vd: chiếm đoạt tài sản; trả thù",
+  "tinh_tiet": ["tình tiết có thể ảnh hưởng định khung hoặc tăng nặng/giảm nhẹ, vd: dùng hung khí nguy hiểm", "tự thú", "bồi thường cho bị hại"],
+  "dinh_luong": [
+    {"dai_luong": "ty_le_ton_thuong", "gia_tri": 15, "don_vi": "%"}
+  ],
+  "van_de_xu_ly": ["điều người hỏi muốn biết, vd: định tội danh", "khung hình phạt", "điều kiện hưởng án treo", "tổng hợp hình phạt", "thời hiệu truy cứu"],
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường trong câu hỏi, vd: đánh người bị thương"]
+}
+```
+
+# HƯỚNG DẪN
+
+- **`dinh_luong`**: chỉ ghi con số có trong câu hỏi. Tên đại lượng dùng đúng danh sách: `ty_le_ton_thuong` (%), `so_nguoi`, `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan`, `tuoi_nguoi_pham_toi`, `khoi_luong` (gam/kilogam, thêm `"vat"`), `so_lan`, `dien_tich`, `thoi_gian`, `khac` (thêm `"ten"`). Tiền ghi số nguyên đồng (vd 50 triệu → `50000000`).
+- **`van_de_xu_ly`**: luôn điền ít nhất một mục. Nếu người hỏi chỉ hỏi "có phạm tội không / tội gì" thì ghi `"định tội danh"`. Nếu hỏi "bị phạt bao nhiêu năm" thì ghi `"khung hình phạt"`.
+- Nếu câu hỏi là thủ tục tố tụng hoặc không phải tình huống phạm tội, các trường tội danh để `null`/`[]`, chỉ điền `van_de_xu_ly` và `cach_nguoi_dan_noi`.
+
+
+# DỮ LIỆU — LÔ 03 (110 câu)
+
+### HS-0191
+Cho tôi hỏi, theo quy định mới thì người tham gia giao thông đường bộ vi phạm quy định về an toàn giao thông sẽ bị xử phạt vi phạm hành chính. Vậy trường hợp nào sẽ bị truy cứu trách nhiệm hình sự? Mức hình phạt được quy định như thế nào? Xin cảm ơn!
+
+### HS-0192
+Thời gian Tết nguyên đán thôi thấy có nhiều nơi tổ chức chơi bắn cá ăn xu, nhưng tôi không biết với hình thức chơi này thì có bị phạt không? Nếu có thì sẽ bị xử lý thế nào? Xin cảm ơn!
+
+### HS-0196
+Khi nào cho vay nặng lãi bị xử lý hình sự? Cần cung cấp bằng chứng cho vay nặng lãi thế nào? Chẳng là em có vay của app trên điện thoại với mức 5%/tháng thì có kiện được không?
+
+### HS-0197
+Ngoại tình được hiểu là hành vi như thế nào? Hành vi này bị truy cứu trách nhiệm hình sự trong trường hợp nào? Mức phạt hình sự áp dụng đối với tội danh ngoại tình ra sao? Xin cảm ơn!
+
+### HS-0198
+Tôi có nghe nói tội danh xâm phạm chỗ ở, nhà ở hợp pháp của người khác có thể phải đi tù, không rõ thông tin này có đúng không? Như thế nào thì được coi là xâm phạm chỗ ở của người khác theo quy định của pháp luật hình sự? Nếu bị khởi tố với tội danh này thì người phạm tội phải chịu mức án phạt cao nhất là gì? Xin cảm ơn!
+
+### HS-0199
+Tôi có nghe nói đến tội khai báo gian dối nhưng chưa hiểu rõ về tội danh này, xin được giải đáp cụ thể. Nếu một người bị khởi tố với tội danh này thì mức phạt tối đa mà họ phải chịu là gì ạ? Xin cảm ơn!
+
+### HS-0200
+Nếu người chưa thành niên có quan hệ tình dục với người chưa thành niên thì có bị truy cứu trách nhiệm hình sự không hay chỉ bị phạt hành chính? Trường hợp người chưa thành niên tự nguyện hoặc không tự nguyện thì hình thức xử phạt có khác nhau không ạ?
+
+### HS-0205
+Tôi có nghe nhiều người nói hành vi cho mượn nhà để đánh bạc cũng là vi phạm pháp luật. Vậy xin hỏi, mức xử phạt hành chính đối với hành vi này là bao nhiêu tiền? Hành vi này có bị xử lý hình sự không? Xin cảm ơn!
+
+### HS-0207
+Tội làm nhục người khác được hiểu như thế nào? Người nào gây gổ, chửi bới, nhiếc móc người khác ở chỗ đông người có phạm tội làm nhục người khác không? Người phạm tội làm nhục người khác bị xử lý thế nào? Có bị đi tù không?
+
+### HS-0209
+Tôi có 1 nhà xưởng để sản xuất gia công mỹ nghệ, tội cho một nhóm thanh niên trong thôn để chơi đánh bạc. Vậy luật sư cho tôi hỏi, việc cho mượn địa điểm để đánh bạc có bị xử lý hình sự không? Xin cảm ơn!
+
+### HS-0211
+Tôi có người bạn 29 tuổi, phạm tội buôn bán trái phép chất ma túy, phạt tù 5 năm. Vào thời điểm đó bạn tôi đang mang thai 4 tháng cho nên được hoãn chấp hành án phạt tù. Tuy nhiên, trong thời gian được hoãn chấp hành án phạt tù thì bạn của tôi lại tiếp tục buôn bán trái phép chất ma túy. Vậy xin hỏi, người mang thai đang được hoãn thi hành án tiếp tục phạm tội thì xử lý thế nào? Xin cảm ơn!
+
+### HS-0212
+Do có mâu thuẫn, nên có 1 số các đối tượng dùng bom xăng tự chế ném vào nhà tôi, rất may không gây thiệt hại về người, chỉ thiệt hại tài sản. Vậy, luật sư cho tôi hỏi, trường hợp ném bom xăng vào nhà người khác bị phạt thế nào? Xin cảm ơn!
+
+### HS-0213
+Cháu của tôi bị tuyên án phạt tù 2 năm 9 tháng về tội trộm cắp tài sản, tuy nhiên tòa án cho hưởng án treo. Trước khi tuyên án, cháu của tôi đã bị tạm giam khoảng 6 tháng. Vậy xin hỏi, thời gian tạm giam có được trừ vào thời hạn chấp hành hình phạt tù nhưng hưởng án treo không? Xin cảm ơn!
+
+### HS-0221
+Em trai tôi cách đây không lâu có hành vi cố ý gây thương tích và đang được hưởng án treo. Trong thời gian hưởng án treo, em trai tôi đi chơi, xảy ra mâu thuẫn với nhóm bạn nên có dùng dao đâm tử vong 1 người. Xin hỏi trong trường hợp này em tôi có bị tử hình không? Xin cảm ơn!
+
+### HS-0223
+Đưa tiền cho nhân viên của trung tâm đăng kiểm để quá trình đăng kiểm được dễ dàng thì tôi sẽ bị xử lý như thế nào? Có bị đi tù về tội đưa hối lộ không? Xin cảm ơn!
+
+### HS-0224
+Tôi mới thành lập một công ty vào tháng 10/2023. Hiện tại, tôi chưa nắm được việc mua bán hóa đơn sẽ bị xử lý như thế nào? Nếu có sai phạm thì có bị đi tù không? Xin cảm ơn!
+
+### HS-0226
+Tôi có em trai đang đi lính nhưng trước khi vào lính có quan hệ với 1 em gái dưới 16 tuổi và giờ em gái đó đâm đơn kiện em tôi. Vậy cho tôi hỏi nếu phải chịu án thì em tôi có bị tước quân hàm và đuổi ra khỏi đơn vị không? Xin cảm ơn!
+
+### HS-0227
+Cách đây 03 ngày, em trai tôi đi ăn cưới, sau khi ăn xong có chơi xóc đĩa với mấy người bạn. Công an ập đến và thu giữ số tiền trên chiếu bạc là 57 triệu đồng. Em tôi đã bị tạm giữ 3 ngày vẫn chưa được thả. Xin hỏi cơ quan chức năng bắt tạm giữ em tôi trong trường hợp này có đúng không? Việc tạm giữ người giữa thủ tục tố tụng hình sự và thủ tục hành chính khác nhau như thế nào ạ? Xin cảm ơn!
+
+### HS-0229
+Em trai tôi có trộm cắp tài sản, đã bị bắt quả tang nhưng sau đó bỏ trốn đến nay là 25 năm và đã có quyết định truy nã. Gia đình tôi không ai liên hệ được với em trai từ thời điểm đó đến nay. Vậy xin hỏi, sau bao lâu kể từ khi em trai tôi phạm tội thì có thể bị truy nã? Nếu em trai của tôi trốn đến khi hết thời hiệu truy cứu trách nhiệm hình sự thì sẽ không bị khởi tố nữa đúng không ạ? Xin cảm ơn!
+
+### HS-0230
+Cháu sinh năm 2005 và người yêu cháu sinh năm 2008 bọn cháu đã chia tay cách nay cũng đã 4-5 tháng rồi. Nhưng trong khoảng thời gian yêu nhau bọn cháu có một vài hành động thân mật như là hôn hít, hickey, sờ ngực,... Nhưng hoàn toàn có sự cho phép của bạn ấy. Cháu biết là làm như vậy là không đúng và đến giờ cháu rất hối hận. Xin hỏi, nếu cô ấy trình báo công an thì cháu có bị truy cứu trách nhiệm hình sự không? Xin cảm ơn!
+
+### HS-0233
+Công ty của tôi làm về công nghệ, các vấn đề liên quan đến bí mật kinh doanh hay chiến lược công ty được bảo mật rất kĩ. Tuy nhiên, ngày 15/02 vừa qua tất cả dữ liệu quan trọng của công ty và khách hàng đều bị một tài khoản lạ cố ý xâm nhập trái phép vào mạng máy tính của sếp tôi để lấy cắp dữ liệu. Xin hỏi, với hành vi cố ý xâm nhập trái phép vào mạng máy tính của người khác để lấy cắp dữ liệu thì bị xử lý như thế nào? Trường hợp bị phạt tù thì có cơ hội nào được hưởng án treo không? Xin cảm ơn!
+
+### HS-0234
+Theo quy định hiện hành, nhân thân xấu có được hưởng án treo không ạ? Tôi thấy trong quy định của Bộ luật Hình sự hiện hành thì chỉ nói căn cứ vào nhân thân chứ không nói nhân thân tốt mới được, trong khi Bộ luật Hình sự cũ thì quy định khá rõ. Xin cảm ơn!
+
+### HS-0236
+Năm 2012 tôi phạm tội đánh bạc và bị xử 2 năm tù giam. Tôi đã chấp hành xong hình phạt được 5 năm. Nay tôi có nhu cầu đi xin việc, công ty yêu cầu phải có phiếu lý lịch tư pháp. Tôi liên hệ với Sở tư pháp để xin phiếu lý lịch tư pháp thì họ nói tôi chưa được xóa án tích do chưa nộp tiền án phí. Xin hỏi chưa nộp tiền án phí thì chưa được xóa án tích có đúng không? Nếu bây giờ tôi nộp tiền thì sau bao lâu tôi được xóa án tích? Thủ tục nộp tiền như thế nào? Xin cảm ơn!
+
+### HS-0238
+Chiều tối ngày 27/8/2022, sau khi làm việc xong tôi có nhậu với đám bạn tại một quán nhậu, trên đường về nhà, tôi thấy một bé gái (khoảng 11 tuổi) đang đi một mình nên tôi nảy sinh ý định quan hệ tình dục với bé gái này. Tôi khống chế bé gái vào bãi đất trống, sau đó tiến hành thực hiện hành vi, tuy nhiên vì say rượu nên tôi chưa thực hiện được hành vi quan hệ, tôi bỏ về. Xin hỏi, với trường hợp của tôi thì tôi có bị truy cứu trách nhiệm hình sự hay không? Xin cảm ơn!
+
+### HS-0239
+Xin hỏi LuatVietnam, tôi là giám đốc công ty cổ phần nhưng không phải là người đại diện theo pháp luật của công ty. Hiện công ty đang bị khởi tố tội buôn lâu. Xin hỏi nếu công ty bị xử lý tội buôn lậu theo Bộ luật Hình sự thì ai sẽ phải ngồi tù? Xin cảm ơn!
+
+### HS-0240
+Gia đình tôi có mâu thuẫn nên xảy ra xô xát. Trong lúc tức giận, tôi đã nhỡ tay đập vỡ tài sản có giá trị trong gia đình. Thiệt hại ước tính khoảng 150 triệu đồng. Vợ tôi nói rằng sẽ kiện tôi vì tội hủy hoại tài sản. Tuy nhiên, đó thực chất là tài sản của tôi. Vậy cho tôi hỏi là nếu trong trường hợp tôi phá hoại tài sản của mình có bị phạt không? Xin cảm ơn!
+
+### HS-0241
+Tôi hiện tại đang là Chủ tịch UBND huyện X. Ngày 14/6/2022, tôi có tiếp nhận được thông báo từ cơ quan công an về việc tiếp nhận đơn tố cáo của anh A về việc tôi có thực hiện hanh vi tham nhũng. Tuy nhiên, anh A không cung cấp được những bằng chứng, chứng cứ về việc tôi tham nhũng. Vậy trong trường hợp này, tôi có thể đề nghị cơ quan công an xử lý anh A về tội vu khống được không? Xin cảm ơn!
+
+### HS-0242
+Ngày 20/9/2021, tôi có lái xe trên tuyến đường cao tốc A. Đến trạm thu phí, do mức phi trạm thu phí đưa ra không hợp lí nên tôi từ chối không thanh toán và cố tình dừng xe tại trạm thu phí gây ách tắc giao thông gần 2 tiếng. Vậy trong trường hợp trên, tôi có phạm tội gây rối trật tự công cộng với tình tiết gây cản trở giao thông nghiêm trọng không? Tôi sẽ bị xử phạt như thế nào? Xin cảm ơn!
+
+### HS-0243
+Xin hỏi Luatvietnam. Hiện tại, tôi đang có 2 quốc tịch là Việt Nam và Mỹ. Ngày 20/4/2022, tôi bị cơ quan công an bắt giữ về tội cướp tài sản. Tôi đang muốn thôi quốc tịch Việt Nam. Vậy trong trường hợp này, tôi có được phép thôi quốc tịch Việt Nam không? Giả sử tôi được phép thôi quốc tịch Việt Nam thì việc xử lý hình sự đối với tôi sẽ được thực hiện như thế nào? Xin cảm ơn!
+
+### HS-0244
+Con tôi có sử dụng mạng xã hội Tiktok, thời gian gần đây cháu có phàn nàn với tôi là thường xuyên bị các bạn bè ở trường có ghi hình cháu nhưng không được sự đồng ý của cháu rồi đăng những clip này lên tiktok. Xin hỏi hành vi này của các bạn cháu có vi phạm pháp luật không? Xin cảm ơn!
+
+### HS-0246
+Ngày 4/4/2022, tôi có ngồi ăn chung với anh A. Anh A do đang thiếu tiền nên có ý định thuê xe ô tô để mang đi cầm cố. Tôi có giới thiệu cho anh A đến công ty X chuyên cho thuê xe ô tô. Vậy trong trường hợp trên, tôi có phải chịu trách nhiệm hình sự không? Xin cảm ơn!
+
+### HS-0247
+Hiện tại, tôi đang sở hữu tài khoản ngân hàng X. Ngày 24/02/2022, anh A có hỏi mượn thông tin số tài khoản ngân hàng, mất khẩu và điện thoại của tôi để thực hiện giao dịch chuyển tiền. Ngay sau đó, anh A có lừa đảo một người và yêu cầu họ chuyển tiền vào số tài khoản của tôi. Vậy việc tôi cho anh A mươn tài khoản ngân hàng thì có phải là đồng phạm tội lừa đảo chiếm đoạt tài sản không? Xin cảm ơn!
+
+### HS-0250
+Ngày 27/1/2022, tôi có uống rượu tại nhà anh A. Do hai bên có mâu thuẫn từ đầu, anh A có dùng gậy gỗ đánh vào chân tôi. Sau đó, tôi và anh A đã hòa giải với nhau và không trình báo vụ việc với bên cơ quan công an. Tuy nhiên, ngày 28/1/2022, cơ quan công an có tiến hành ra quyết định trưng cầu giám định vết thương ở chân của tôi để xác định trách nhiệm hình sự của anh A. Vậy việc cơ quan công an tự ý ra quyết định trưng cầu giám định trong khi không có đơn yêu cầu của tôi thì có đúng quy định pháp luật không? Xin cảm ơn
+
+### HS-0251
+Em trai tôi do bị bệnh tâm thần mà nhiều lúc không thể nhận thức, làm chủ được hành vi của mình. A là hàng xóm của nhà tôi thường xuyên có những hành vi trêu chọc em trai tôi. Một lần, A và em trai tôi đang nói chuyện thì bỗng dưng em tôi chạy vào nhà lấy gậy mà đánh A bị gẫy tay. Xin hỏi trường hợp này, em tôi mắc bệnh tâm thần thì có bị xử phạt theo quy định của luật không? Xin cảm ơn!
+
+### HS-0252
+Tôi và gia đình có về quê ăn Tết 2022. Gia đình tôi ở vùng 3 (Vùng cam) nên khi về đến gia đình, chính quyền xã đã cho công an xã vào khóa trái cổng của gia đình tôi và bảo vì từ vùng dịch cấp độ 3 nên phải cách ly tại nhà 7 ngày liên tục. Liền sau đó, họ bỏ mặc gia đình tôi, không tiếp tế lương thực thực phẩm, may mà có hàng xóm tiếp tế, vứt đồ qua cổng thì gia đình tôi mới có cái để ăn. Vậy cho tôi hỏi, hành vi nhốt cả gia đình 4 người chúng tôi trong nhà của chúng tôi, khóa trái cổng có vi phạm pháp luật không? Có thể bị xử lý hình sự về tội giam giữ người trái pháp luật không? Xin cảm ơn!
+
+### HS-0253
+Ngày 24/11/2021, tôi có mang theo súng đến ngân hàng để cướp tiền. Tuy nhiên, tôi vừa đến ngân hàng và dùng súng để uy hiếp nhân viên ngân hàng giao tiền thì đã bị cảnh sát bắt giữ. Trong trường hợp trên, tôi chưa chiếm đoạt được bất kỳ tài sản nào thì có phải chịu trách nhiệm hình sự không? Xin cảm ơn!
+
+### HS-0254
+Ngày 23/11/2021, tôi có đến cửa hàng tạp hóa X. Khi đi tôi có mang theo dao đến ngân hàng để đe dọa nhân viên tạp hóa giao tiền trong két sắt. Tổng số tiền tôi chiếm đoạt được là 200 nghìn đồng. Vậy trong trường hợp trên tôi có phải chịu trách nhiệm hình sự không? Xin cảm ơn!
+
+### HS-0256
+Chồng tôi có mâu thuẫn với ông A là hàng xóm, trong lúc không kiềm chế được đã vẩy xăng để cố ý gây ra thương tích cho ông A. Hành vi này không những gây thương tích cho ông A mà lại còn gây cháy các đồ vật trong nhà ông A, gây ra thiệt hại lớn. Vậy cho tôi hỏi, chồng tôi có bị truy cứu tội cố ý làm hư hỏng tài sản của người khác không? Xin cảm ơn!
+
+### HS-0257
+Do anh chị tôi có mâu thuẫn đất đai với ông C nên trong một lần cãi vã ông C đã cầm dao mổ lợn đâm nhiều nhát vào tay anh tôi. Chị tôi ra can ngăn thì bị đâm vào lưng, do mất máu quá nhiều nên chị tôi tử vong tại chỗ. Tại thời điểm đó chị đang mang thai đôi, vì vậy cả 3 mẹ con đều không qua khỏi. Xin hỏi ông C có bị coi là giết từ hai người trở lên không? Mức phạt mà ông C phải chịu? Xin cảm ơn!
+
+### HS-0258
+Tôi có em trai phạm tội cố ý gây thương tích, vụ việc đã được khởi tố. Nay tôi muốn xin tại ngoại cho em tôi. Xin hỏi trường hợp này tôi phải nộp số tiền bao nhiêu để em trai tôi được tại ngoại. Xin cảm ơn!
+
+### HS-0259
+Ngày 06/12/2021, anh A do có mâu thuẫn với gia đình nhà chúng tôi nên đã có hành vi đập phá bàn thờ của gia đình tôi. Bàn thờ của gia đình tôi được bên Công ty X gia công với giá 1 triệu đồng. Vậy trong trường hợp này, tôi có thể yêu cầu cơ quan nhà nước có thẩm quyền xử lý hình sự đối với hành vi trên không? Nếu có thì mức xử phạt là như thế nào? Xin cảm ơn!
+
+### HS-0262
+Tôi có vay tiền anh A 500 triệu. Ngày 18/11/2021, do không trả được nợ nên tôi giết anh A ngay tại nhà. Sau đó, tôi có đốt xác phi tang. Vậy trong trường hợp trên, tôi phải chịu trách nhiệm về tội giết người hay tội xâm phạm thi thể, mồ mả hay cả hai tội? Xin cảm ơn!
+
+### HS-0263
+Vợ tôi mới sinh, tuy nhiên do áp lực kinh tế và mâu thuẫn vợ chồng nên vợ tôi rơi vào tình trạng trầm cảm sau sinh. Sau 1 tuần khi sinh, tôi đi làm về và phát hiện vợ tôi đã giết chết con. Xin hỏi trường hợp này vợ tôi có phải chịu trách nhiệm hình sự không? Mức phạt như thế nào? Nếu tôi cố tình giấu không báo công an và không cho ai biết thì liệu tôi có bị coi là đồng phạm không? Xin cảm ơn!
+
+### HS-0264
+Tôi là cán bộ địa chính ở xã. Vừa qua tại xã tôi có tiến hành hoạt động giải toả mặt bằng để phục vụ cho dự án kinh tế -xã hội của địa phương. Khi chủ đầu tư dự án đang giải phóng mặt bằng, san nền thì người dân trong xã ra cản trở. Lấy lý do là việc thu hồi đất và đền bù không thoả đáng, một số đối tượng quá khích đã xúi giục nhân dân tụ tập, cản trở hoạt động của chủ đầu tư, phá các xe chuyên dùng san ủi đất và một số máy móc khác, đuổi đánh những cán bộ của huyện, xã đang làm nhiệm vụ giữ trật tự. Hiện tại các đối tượng đang bị triệu tập lên công an để làm rõ vụ việc. Xin hỏi hành vi của những đối tượng này sẽ bị xử lý thế nào? Xin cảm ơn!
+
+### HS-0265
+Ngày 1/6/2021, tôi bị tòa án nhân dân huyện X ra bản án 5 năm tù về tội trộm cắp tài sản. Thời điểm ngày 1/6/2021, tôi dưới 18 tuổi. Ngày 1/7/2021, tôi tiếp tục bị tòa án nhân dân huyện X ra bản án 10 năm tù về tội giết người. Thời điểm ngày 1/7/2021, tôi đã đủ 18 tuổi. Vậy trong trường hợp trên, tòa án sẽ tiến hành tổng hợp hình phạt tù như thế nào? Xin cảm ơn!
+
+### HS-0266
+Ngày 12/11/2021, tôi có thỏa thuận về việc mua dâm bạn A (15 tuổi) với giá 15 triệu. Sau khi tôi thanh toán tiền xong thì hẹn bạn A vào nhà nghỉ X. Tuy nhiên, tôi đang thực hiện hành vi quan hệ tình dục, giao cấu với bạn A thì bị cơ quan công an bắt. Vậy trong trường hợp trên tôi có phải chịu cùng một lúc hai tội là tội mua dâm người dưới 18 tuổi và tội giao cấu người từ 13 đến dưới 16 tuổi không? Xin cảm ơn!
+
+### HS-0267
+Ngày 30/10/2021, trên đường đi làm về, tôi có bắt gặp anh A đang rao bán 5 con tê tê. Do tôi muốn giải cứu 5 con tê tê này để thả về tự nhiên nên có mua lại chúng với giá 20 triệu đồng. Ngay sau khi mua lại thì tôi bị cơ quan công an bắt giữ ngay tại chỗ. Vậy trong trường hợp này tôi có bị xử lý hình sự không nếu mục đích tôi mua động vật hoang dã chỉ để phóng sinh? Xin cảm ơn!
+
+### HS-0269
+Tôi thấy có một số website bán động vật và thịt động vật hoang dã (lợn rừng, chồn), động vật sấy khô (sơn dương, tắc kè) và một số động vật thuộc danh mục loài quý hiếm. Hiện tại tôi muốn làm trang trại và tôi muốn nhập chồn, tắc kè , rắn ráo, rắn hổ mang về nuôi có được không? Việc mua và bán động vật hoang dã có bị xử phạt không? Xin cảm ơn!
+
+### HS-0270
+Tôi và anh A có đăng ký kết hôn vào ngày 1/3/2021. Trong khoảng thời gian từ tháng 7 đến tháng 10/2021, anh A thường xuyên không ở nhà và ngủ ở khách sạn với chị B. Vậy trong trường hợp này, tôi có thể yêu cầu cơ quan nhà nước khởi tố hình sự anh A về tội vi phạm chế độ hôn nhân một vợ một chồng không? Xin cảm ơn!
+
+### HS-0271
+Tôi có quen một người bạn bán súng lục, tôi muốn mua một khẩu để phòng thân. Nếu tôi chỉ để trong nhà, không sử dụng thì khi công an phát hiện tôi có bị xử lý không? Nếu có thì mức xử phạt như thế nào? Xin cảm ơn!
+
+### HS-0272
+Tôi lấy chồng cách đây 2 năm, hai vợ chồng có gom góp mua được mảnh đất. Chồng tôi chơi đánh bạc qua mạng thua hơn 300 triệu. Anh ấy mang bìa đỏ của nhà đi vay ngân hàng 120 triệu và nhờ một người khác giả làm vợ ký vay tiền. Hiện nay chồng tôi đã bỏ đi, tôi muốn ra ngân hàng chuộc lại sổ về có được không? Tôi muốn kiện chồng vì nhờ người giả chữ ký của tôi được không? Liệu chồng tôi hay người được nhờ sẽ bị xử lý? Mức xử phạt là như thế nào? Xin cảm ơn!
+
+### HS-0273
+Xin hỏi LuatVietnam. Ngày 1/1/2020, tôi và chị A ly hôn. Tòa án yêu cầu tôi thực hiện nghĩa vụ cấp dưỡng cho 2 cháu B và C. Tuy nhiên, trong nhiều tháng liền tôi không thực hiện đúng nghĩa vụ cấp dưỡng dẫn đến hậu quả là cháu B và C thiếu dinh dưỡng, thiếu sức khỏe và thường xuyên bị ốm đau. Tôi chưa từng bị xử phạt vi phạm hành chính về hành vi này. Vậy trong trường hợp trên, tôi có phạm tội trốn tránh nghĩa vụ cấp dưỡng không? Xin cảm ơn!
+
+### HS-0274
+Tôi và anh A kết hôn và chung sống với nhau từ năm 2010. Trong suốt quá trình sinh sống từ năm 2010 đến năm 2021, tôi thường xuyên bị anh A xỉ nhục, chửi bới. Ngày 24/9/2021, trong bữa cơm gia đình, anh A tiếp tục có hành vi xỉ nhục, chửi bới tôi. Do cảm xúc dồn nén lâu ngày, tôi có hành vi dùng bát ném vào đầu anh A dẫn đến anh A tử vong. Vậy trong trường hợp trên, tôi có phạm tội giết người trong trạng thái tinh thần kích động mạnh không? Xin cảm ơn!
+
+### HS-0275
+Tôi làm việc tại hiệu cầm đồ X. Ngày 17/6/2021, tôi có tiêu thụ tài sản do anh B trộm cắp được mà có. Ngày 17/7/2021, tôi tiếp tục nhận cầm cố một chiếc xe máy do anh C cướp được. Vậy việc tôi liên tiếp thực hiện 2 hành vi tiêu thụ tài sản do người khác phạm tội có thuộc trường hợp phạm tội có tính chất chuyên nghiệp theo quy định tại điểm b, khoản 2, Điều 323 Bộ luật Hình sự 2015 không? Tôi sẽ bị xử lý như thế nào? Xin cảm ơn!
+
+### HS-0276
+Tôi và em T có quen nhau được 1 năm. Ngày 8/9/2021, tôi có đến nhà em T để hỏi cưới. Tuy nhiên, bố mẹ em T ra điều kiện thách cưới là phải có đủ 500 triệu. Vậy trong trường hợp trên, hành vi của bố mẹ em T có phạm tội cản trở hôn nhân tự nguyện, tiến bộ không? Xin cảm ơn!
+
+### HS-0277
+Ngày 10/5/2021, doanh nghiệp tư nhân C do tôi làm chủ có trúng thầu dự án xây dựng khu nhà tập thể A. Ngày 7/6/2021, tôi có làm giả chứng thư bảo lãnh của ngân hàng X để công ty B tin tưởng và ký hợp đồng mua bán vật liệu xây dựng. Theo hợp đồng mua bán vật liệu xây dựng, hạn thanh toán là ngày 10/9/2021. Đến hạn thanh toán, do bên chủ đầu tư không thanh toán tiền cho tôi nên tôi không thể thanh toán cho công ty B. Công ty B phát hiện chứng thư bảo lãnh của ngân hàng là giả và trình báo với cơ quan công an. Vậy trong trường hợp trên, tôi sẽ bị xử lý hình sự về tội gì? Xin cảm ơn!
+
+### HS-0278
+Ngày 1/1/2021, anh A có vay tôi số tiền 500 triệu. Anh A có sử dụng số tiền trên để chơi Forex dẫn đến việc bị thua lỗ và không còn tài sản để trả nợ cho tôi. Vậy trong trường hợp trên, tôi có thể yêu cầu cơ quan công an khởi tố anh A về tội lạm dụng tín nhiệm chiếm đoạt tài sản theo điểm b, khoản 1, Điều 175 Bộ luật Hình sự 2015 không? Xin cảm ơn!
+
+### HS-0280
+Tôi hiện tại là binh nhất, đang trực chiến đấu ở quân khu X. Ngày 14/9/2021, tôi có làm mất 1 khẩu súng ngắn được cấp trên cấp. Vậy trong trường hợp này, tôi có bị truy cứu trách nhiệm hình sự về tội làm mất vũ khí quân dụng không? Mức xử phạt như thế nào? Xin cảm ơn!
+
+### HS-0281
+Ngày 1/9/2021, cháu Hằng (13 tuổi) có trộm điện thoại của anh Sơn. Sau đó, cháu Hằng có bán cho tôi với giá 10 triệu đồng. Ngày 13/9/2021, anh Sơn phát hiện và báo công an. Tuy nhiên, cháu Hằng chưa đủ tuổi chịu trách nhiệm hình sự nên không bị truy cứu trách nhiệm hình sự về tội trộm cắp tài sản. Vậy trong trường hợp này, tôi có bị truy cứu trách nhiệm hình sự về tội tiêu thụ tài sản do người khác phạm tội mà có không? Xin cảm ơn!
+
+### HS-0282
+Em trai tôi bị bắt về tội tổ chức đánh bạc với số tiền thu lợi gần 30 triệu đồng. Có người bảo rằng em trai tôi tổ chức đánh bạc thuộc trường hợp quy mô lớn nên sẽ bị phạt nặng. Cho tôi hỏi như thế nào được coi là thuộc trường hợp quy mô lớn? Trường hợp này em trai tôi sẽ bị xử phạt theo khung hình phạt nào? Xin cảm ơn!
+
+### HS-0283
+Ngày 20/8/2021, tôi có đánh anh A bị thương tích 40% và bị khởi tố hình sự về tội cố ý gây thương tích. Tôi có đến nhà anh A để đưa số tiền bồi thường là 100 triệu nhưng anh A nhất định không cầm. Vậy trong trường hợp trên, việc tôi đưa tiền bồi thường cho anh A nhưng anh A không nhận thì có được xem xét là tình tiết giảm nhẹ không? Xin cảm ơn!
+
+### HS-0284
+Tôi là giáo viên dạy toán của trường trung học cơ sở A. Năm 2020, tôi có tiếp nhận giảng dạy môn toán cho học sinh của lớp 10A. Trong quá trình giảng dạy, do học sinh B không hiểu bài nên tôi thường xuyên có những lời lẽ xúc phạm, chê bai thành tích học tập của em B. Em B do thành tích học tập kỳ vừa rồi kém cho nên đã tự sát tại trường. Trước khi em B tự sát có để lại lá thư, trong nội dung lá thư có nêu lý do tự sát là vì áp lực học tập và thường xuyên bị thầy giáo áp bức. Vậy trong trường hợp trên, tôi có phạm tội bức tử người khác không? Xin cảm ơn!
+
+### HS-0285
+Ngày 15/9/2020 ông A bị công an bắt về tội Lừa đảo chiếm đoạt tài sản. Trong quá trình điều tra, ông A khai nhận trước đó 33 năm đã từng giết Bà B để trộm cắp tài sản. Sau đó phi tang xác thành nhiều mảnh, róc xương ném xuống sông, thịt thì đem xay nhỏ. Tính từ thời điểm gây án là vào năm 1988, khi đó ông A mới 15 tuổi, đến nay đã được 33 năm 3 tháng. Xin hỏi ông A có bị truy cứu trách nhiệm hình sự về Tội giết người đối với vụ việc đã xảy ra cách đây hơn 33 năm hay không? Xin cảm ơn!
+
+### HS-0286
+Thời gian gần đây, cơ quan chức năng nhiều địa phương đã liên tục triệt phá nhiều đường dây làm giả giấy tờ của cơ quan, tổ chức như làm giả giấy đi đường, căn cước công dân… (Tội làm giả con dấu, tài liệu của cơ quan, tổ chức; tội sử dụng con dấu hoặc tài liệu giả của cơ quan, tổ chức). Cơ quan chức năng cũng đã xử lý không ít trường hợp sử dụng giấy tờ giả như Bằng đại học giả, chứng chỉ tiếng Anh giả. Vậy, pháp luật quy định như thế nào về những trường hợp này? Xin cảm ơn!
+
+### HS-0288
+Bạn tôi sang Nhật Bản để xuất khẩu lao động nay đã được 3 năm. Do mâu thuẫn với bạn trai (cũng là người Việt Nam sang Nhật làm ăn) nên bạn trai đã cầm dao đâm vào bạn tôi. Trên đường đi cấp cứu bạn tôi do mất quá nhiều máu nên đã không qua khỏi và qua đời tại Nhật Bản. Xin hỏi trường hợp này, bạn trai sẽ bị xử lý theo định của pháp luật hình sự Việt Nam hay Nhật Bản (bạn đó cư trú bất hợp pháp)? Xin cảm ơn!
+
+### HS-0289
+Tôi hiện tại đang làm công nhân ở Doanh Nghiệp X. Đây là công việc có nguồn thu nhập chính của tôi. Trong khoảng thời gian từ năm 2015 đến năm 2020, tôi có thực hiện hành vi chiếm đoạt trẻ em dưới 16 tuổi là 5 lần và chưa bị công an phát hiện. Đến 6/9/2021, tôi bị cơ quan công an phát hiện và khởi tố về tội chiếm đoạt trẻ em dưới 16 tuổi. Vậy trong trường hợp này, tôi có thuộc trường hợp phạm tội có tính chất chuyên nghiệp không? Xin cảm ơn!
+
+### HS-0290
+Vừa qua, trong lúc đang uống bia, vì tranh cãi một vụ việc trong đời sống là con bò trên lon bò húc là bò đực hay bò cái mà tôi và nhóm bạn tranh cãi kịch liệt dẫn đến xô xát, đánh nhau chảy máu đầu. kết quả giám định tôi bị thương tích 10%. Vậy xin hỏi, tôi có thể tố giác hành vi cố ý gây thương tích của nhóm bạn tôi với tình tiết phạm tội có tính chất côn đồ hay không? Pháp luật sẽ xử lý trường hợp này như thế nào? Xin cảm ơn!
+
+### HS-0291
+Tôi hiện tại đang làm công nhân cho một công ty X. Từ ngày 20/8/2021 đến ngày 26/8/2021, tôi có trộm cắp tài sản 6 lần ở công ty X. Vậy trong trường hợp trên, hành vi trộm cắp tài sản từ 5 lần trở lên của tôi có được xem xét là tình tiết tăng nặng trách nhiệm hình sự do “phạm tội có tính chất chuyên nghiệp” không? Tôi có thể bị xử lý như thế nào? Xin cảm ơn!
+
+### HS-0292
+Ngày 31/8/2021, tôi có trộm cắp tài sản ở nhà anh A với giá trị là 500 triệu đồng. Trên đường tẩu thoát từ nhà anh A, tôi có gặp 5 đứa trẻ đang kêu cứu ở sông. Tôi liền nhảy xuống và cứu thoát được 5 đứa trẻ. Sau đó, tôi bị cơ quan công an bắt và khởi tố hình sự về tội trộm cắp tài sản. Vậy trong trường hợp này, tôi có được miễn chấp hành hình phạt tù do đã lập công lớn không? Tôi có thể bị xử lý như thế nào? Xin cảm ơn!
+
+### HS-0295
+Tôi có nhập một ít bánh trung thu (chỉ có bao bì nhãn mác tiếng Trung Quốc) từ Trung Quốc về và bán tại Hà Nội. Vừa rồi bị bên thị trường vào kiểm tra và lập biên bản xử phạt nhưng phía cán bộ chưa lập xong biên bản mà hẹn tôi lên cơ quan để xử phạt. Khi tôi hỏi tôi vi phạm hành vi gì thì có vị bảo tôi vi phạm vì buôn bán hàng không rõ nguồn gốc, xuất xứ, có vị lại bảo tôi vi phạm vì buôn bán hàng nhập lậu. Vậy xin hỏi: Hai hành vi trên khác nhau như thế nào? Họ có được yêu cầu tôi lên cơ quan để lập biên bản và nộp phạt hay không? Hành vi của tôi có bị xử lý hình sự không? Xin cảm ơn!
+
+### HS-0296
+Tôi là bố của cháu A đang học tại trường tiểu học X. Ngày 25/8/2021, tôi có nhìn thấy cảnh cô giáo B đánh con tôi. Ngay sau đó, do không kìm chế được cơn giận, tôi có đánh cô giáo A bằng tay không và bị thương tích 2%. Vậy trong trường hợp trên, tôi có bị truy cứu trách nhiệm hình sự về tội cố ý gây thương tích đối với cô giáo theo điểm g khoản 1 Điều 134 Bộ luật hình sự 2015 không? Tôi sẽ bị xử lý như thế nào? Xin cảm ơn!
+
+### HS-0297
+Ngày 27/8/2021, tôi có đến quán tạp hóa A để mua 1 tỷ đồng tiền âm phủ mệnh giá 500 nghìn VNĐ. Do tiền âm phủ nhìn khá giống với tiền thật cho nên tôi có sử dụng số tiền trên để mua chiếc xe ô tô trị giá 700 triệu. Ngay sau khi bàn giao tiền cho nhân viên bán xe, tôi bị cơ quan công an bắt. Vậy trong trường hợp trên, tôi sẽ bị xử lý như thế nào? Xin cảm ơn!
+
+### HS-0298
+Ngày 24/7/2021, tôi có điều khiển xe máy vượt đèn đỏ tại ngã tư huyện X và gây tai nạn với chị A đang mang thai. Chị A bị thương tích 70%. Ngày 24/8/2021, Tôi bị khởi tố hình sự về tội vi phạm quy định về tham gia giao thông đường bộ. Vậy trong trường hợp trên, tôi có thực hiện hành vi phạm tội đối với người đang mang thai có được xem xét là tình tiết tăng nặng trách nhiệm hình sự không? Tôi sẽ bị xử lý như thế nào? Xin cảm ơn!
+
+### HS-0300
+Vào hồi 23h ngày 20/8, anh chị tôi đang điều khiển tàu thì bị người khác điều khiển tàu đi ngược chiều đâm vào làm anh chị gái tôi bị chấn thương, rơi xuống sông. Sau khi tìm kiếm, anh tôi được xác định là đã tử vong, chị tôi bị thương nặng, được đưa vào viện cấp cứu. Thương tích sau khi xuất viện được giám định trên 61% thương tật. Người gây tai nạn cho anh chị lúc này đã có rượu trong người (nhưng không được cơ quan công an đo nồng độ cồn). Lúc đưa chị đi cấp cứu thì bên gây tai nạn có lo viện phí được lúc đầu, khi chị gái tôi qua cơn nguy kịch thì bên gây tai nạn không lo viện phí cho gia đình tôi nữa? Xin hỏi là người gây tai nạn sẽ bị xử lý như thế nào ? Và chị tôi sẽ được hưởng bồi thường thiệt hại sức khỏe , tinh thần như thế nào? Xin cảm ơn!
+
+### HS-0302
+Đợt dịch covid lần này, tôi qua nhà người hàng xóm và chơi bài tiến lên với số tiền mỗi người chỉ 500.000 đồng. Đang chơi thì công an xã đến lập biên bản và xử phạt mỗi người 1.500.000 đồng, họ cũng nói rằng hành vi của chúng tôi có thể bị đi tù. Cho tôi hỏi công an nói như vậy có đúng không? Chỉ chơi bài giải trí thôi mà cũng có thể bị đi tù sao? Xin cảm ơn!
+
+### HS-0305
+Việc buôn bán, sản xuất thuốc điều trị COVID giả bị xử lý thế nào theo quy định của pháp luật Việt Nam hiện hành ạ? Xin cảm ơn!
+
+### HS-0306
+Tôi ghi đề là 4.000.000 đồng, và đến lúc có kết quả thì tôi bị bắt và lúc đó tôi biết được mình trúng được 28.000.000 đồng thì số tiền đó có cộng vào tiền tôi chơi lô không? Xin cảm ơn!
+
+### HS-0308
+Vào đêm ngày 25/4, anh A đang đi bộ trên đê thì bất ngờ bị B xông đến cướp . Trong khi thực hiện hành vi cướp, anh B đã dùng dao đâm anh A vào bụng khiến anh A chết ngay sau đó. Sau đó, tôi đi trên đường gặp anh A đang nằm bất tỉnh ở trên đê. Do tôi và anh A trước đó cũng có xích mích, tư thù cá nhân nên tôi đã dùng dao đâm anh A vào ngực. Trong trường hợp này tôi bị truy cứu trách nhiệm hình sự về tội xâm phạm thi thể, mồ mả hay tội giết người ? Xin cảm ơn.
+
+### HS-0309
+Năm 2015, tôi có ký kết hợp đồng lao động với công ty A hợp đồng lao động không xác định thời hạn. Ngày 4/8/2021, Công ty A tiến hành sa thải tôi với lý do tôi vắng mặt liên tục 5 ngày không có lý do chính đáng. Thời điểm đó, tôi cũng đang mang thai được tháng thứ 4. Vậy trong trường hợp trên công ty tiến hành sa thải tôi là trái quy định của pháp luật và có phải chịu trách nhiệm hình sự về tội sa thải người lao động trái pháp luật không? Xin cảm ơn!
+
+### HS-0310
+Ngày 19/7/2021, tôi, vợ và con tôi bị anh A bắt cóc và nhốt vào một khu nhà bỏ hoang. Anh A có yêu cầu tôi giết vợ tôi nếu không anh A sẽ giết con tôi. Trong tình thế bị ép buộc như vậy, tôi buộc phải giết vợ tôi. Vậy trong trường hợp trên, tôi hay anh A sẽ phải chịu truy cứu trách nhiệm hình sự về tội giết người? Xin cảm ơn!
+
+### HS-0311
+Vừa qua gia đình tôi gặp vấn đề rắc rối, vợ tôi vì mâu thuẫn trong gia đình nên ẵm con chúng tôi mới hơn hai tuổi nhảy sông tự tử. Rất may người dân đi đường kịp thời phát hiện nên đã cứu sống được cả hai mẹ con. Nay cơ quan công an gửi giấy triệu tập khiến gia đình chúng tôi rất lo lắng. Vậy trong trường hợp này, vợ tôi có bị xử lý hình sự không? Xin cảm ơn!
+
+### HS-0312
+Người nước ngoài phạm tội tại Việt Nam thì sẽ bị xử lý như thế nào? Có bị truy tố tại Việt Nam và phải chấp hành hình phạt tù ở Việt Nam hay không? Nếu trục xuất họ về nước thì về nước họ có bị xử phạt tù sau khi trục xuất không? Có thể yêu cầu họ bồi thường dân sự do hành vi phạm tội gây ra ở Việt Nam không? Xin cảm ơn!
+
+### HS-0313
+Ngày 12/7/2021, tôi có tham gia giải bóng đá vô địch quốc gia. Trong quá trình tham gia giải đấu, tôi có bị một số cầu thủ đội bạn vào bóng ác ý dẫn đến gẫy chân. Vậy trong trường hợp này, tôi có thể yêu cầu khởi tố hình sự đối với hành vi trên không? Xin cảm ơn!
+
+### HS-0314
+Ngày 29/6/2021, chị A đang đi trên đường X thì đột nhiên bị bệnh nhồi máu cơ tim và đột ngột chết tại chỗ. Thanh niên B đi qua đoạn đường X thấy chị A nằm ở đường nên có ý định quan hệ tình dục với chị A. Vậy trong trường hợp này, thanh niên B sẽ bị xử lý về tội hiếp dâm hay tội xâm phạm thi thể mồ mả? Xin cảm ơn!
+
+### HS-0316
+Tôi có nơi cư trú rõ ràng, hiện đang bị bệnh viêm phổi muốn làm đơn xin hoãn chấp hành hình phạt tù. Tôi bị tòa tuyên và lĩnh án 3 năm. Vậy viêm phổi có được coi là bị bệnh nặng để hoãn chấp hành phạt tù không? Thủ tục xin hoãn chấp hành phạt tù theo quy định là như thế nào? Xin cảm ơn!
+
+### HS-0317
+Ngày 1/1/2020, tôi và anh A có chung sống với nhau như vợ chồng và không đăng ký kết hôn. Trong quá trình sinh sống, tôi có sinh được cháu B. Trong khoảng thời gian chung sống, tôi và con thường xuyên bị chồng đánh đáp và xúc phạm danh dự nhân phẩm . Vậy tôi có thể yêu cầu khởi tố anh A về tội hành hạ người khác hay tội hành hạ, ngược đãi vợ chồng ? Xin cảm ơn!
+
+### HS-0318
+Vào tháng 1/2021, tôi có lái xe ô tô tải vận chuyển hàng đến tỉnh Bắc Ninh. Vào lúc 22h đêm, tôi có đỗ xe trong khu công nghiệp Bắc Ninh do xe bị hỏng. Tôi có bật tín hiệu đèn báo khi dừng đỗ xe. Ngay lúc đó, anh A đi xe máy trong tình trạng say rượu đã tông thẳng vào xe ô tô và tử vong tại chỗ. Sau sự việc, gia đình tôi có lên nhà anh A để hòa giải và đã bồi thường 100 triệu đồng. Vậy trong trường hợp này tôi có bị truy cứu trách nhiệm hình sự không? Xin cảm ơn!
+
+### HS-0319
+A năm nay lớp 12, chưa có bằng lái xe, đi xe không chính chủ. Trên đường đi học về có đâm phải chị B. Sau một thời gian cấp cứu, chị B đã không qua khỏi. Tuy nhiên gia đình A có ý muốn bồi thường và gia đình chị B chấp nhận rút đơn bãi nại. Vậy, A phải bồi thường trực tiếp cho gia đình Chị B hay thông qua cơ quan nào? Điều kiện gì để A có thể được miễn trách nhiệm hình sự hoặc ít nhất là án treo trong trường hợp này? Xin cảm ơn!
+
+### HS-0320
+Ngày 24/5/2021, tôi có điều khiển xe ô tô tải trên quãng đường từ đèo Hải Vân đến Nghệ An. Trong quá trình tôi đổ đèo thì xe bị mất phanh và lao xuống với tốc độ rất là nhanh. Lòng đường chỉ rông có 5 m và phân ra 2 làn. Khi tôi đang đổ đèo tự do thì gặp 1 người đứng ở làn đường thứ nhất và 10 người đứng ở làn đường thứ hai. Do không muốn đâm chết 10 người ở làn đường thứ hai nên tôi đã chạy xe đâm vào người đứng ở làn đường thứ nhất. Vậy trong trường hợp này tôi có bị phạm tội không? Xin cảm ơn!
+
+### HS-0321
+Ngày 25/5/2021, tôi có thỏa thuận với anh A về việc anh A sẽ đóng giả cướp bắt cóc tôi để đòi tiền chuộc từ ba mẹ tôi. Ngày 26/5/2021, anh A bị công an bắt và bị viện kiểm sát truy tố về tội bắt cóc nhằm chiếm đoạt tài sản. Vậy trong trường hợp này, việc viện kiểm sát truy tố anh A về tội bắt cóc nhằm chiếm đoạt tài sản là đúng hay sai ? Xin cảm ơn!
+
+### HS-0322
+Tôi năm nay 11 tuổi đang cư trú ở huyện X. Vào ngày 26/5/2021, tôi được một người lạ mặt nhờ vận chuyển ma túy từ địa điểm A đến địa điểm B. Trong quá trình vận chuyển, tôi bị công an bắt. Vậy trong trường hợp này tôi sẽ xử lý như thế nào theo quy định của pháp luật ? Xin cảm ơn !
+
+### HS-0324
+Tôi có mua một xe ô tô khách 29 chỗ để kinh doanh dịch vụ vận chuyển hành khách. Ngày 23/4/2021, tôi có chở một khách A và kèm theo hành lý được bọc rất kín của ông A từ Điện Biên về Ninh Bình. Trên đường đi, tôi có bị công an bắt vì phát hiện trong hành lý của khách có chứa tay gấu và một con tê tê còn sống. Vậy trong trường hợp này tôi có bị xử lý hình sự về tội vi phạm quy định về quản lý, bảo vệ động vật hoang dã hay không ? Hiện tại, xe của tôi đang bị công an giữ, vậy bao nhiêu lâu tôi mới có thể lấy xe ra ? Xin cảm ơn!
+
+### HS-0325
+Vào ngày 22/4/2021, tôi có nhận vận chuyển đơn hàng của anh A. Địa chỉ giao hàng: Nhà anh B. Gói hàng được anh A bọc kín và tôi không hề biết bên trong có chứa gì. Trong quá trình vận chuyển, tôi bị công an bắt giữ và phát hiện trong túi hàng có chứa ma túy. Vậy tôi có bị truy cứu trách nhiệm hình sự về tội vận chuyển trái phép chất ma túy không? Xin cảm ơn.
+
+### HS-0326
+A ký hợp đồng lao động với công ty thương mại dịch vụ để làm nhiệm vụ kế toán và thủ quỹ cho công ty. Do là đại lý bán và sửa chữa xe máy Honda cho Honda nên hằng ngày A nhận tiền của người mua xe, sửa chữa sau đó sao lại cho giám đốc công ty. Một lần giám đốc công ty đi vắng trong thời hạn 3 ngày, A thu tiền với số tiền tổng 300 triệu. Khi giám đốc đi công tác về thì A xin nghỉ về quê (có cầm 300 triệu theo) hết thời hạn nghỉ khi A trở về công ty và khi hỏi về số tiền thì A khai là đã sử dụng hết số tiền của công ty và sẽ hứa trả lại. Hỏi A có phạm tội không? Có thì phạm tội gì?
+
+### HS-0327
+Bạn A hiện đang 14 tuổi thực hiện hành vi hiếp dâm chị B 19 tuổi. Do chị B này người nhỏ con nên không thể chống cự lại hành vi của A. Vậy trong trường hợp này, bạn A có phải chịu trách nhiệm hình sự về tội hiếp dâm không và chị B có phải chịu trách nhiệm hình sự về tội giao cấu với người từ đủ 13 đến dưới 16 tuổi không? Xin cảm ơn!
+
+### HS-0331
+Có một người bạn rủ tôi bỏ vốn để đầu tư Bitcoin và nói đây là kênh đầu tư mang nhiều lợi nhuận. Cho tôi hỏi Bitcoin có được giao dịch hay làm phương tiện thanh toán tại Việt Nam không? Và nếu tôi tham gia mua bán thì có bị xử phạt gì không? Xin cảm ơn!
+
+### HS-0332
+Gia đình tôi có người thân phải chịu án tù chung thân. Vậy cho tôi hỏi, tù chung thân có phải ngồi tù cả đời không hay sẽ có chính sách được giảm án? Nếu có thì điều kiện là gì? Xin cảm ơn!
+
+### HS-0333
+Tôi là chủ hộ kinh doanh cho thuê xe ô tô. Tôi có làm hợp đồng cho anh A thuê xe trong 2 ngày nhưng hiện tại đã quá 3 ngày nhưng anh A vẫn không trả xe cho bên tôi. Do anh A là dân “chợ búa” nên rất ngoan cố, tôi có thể tố cáo anh A ra công an tội lừa đảo chiếm đoạt tài sản không? Xin cảm ơn.
+
+### HS-0335
+Xin hỏi LuatVietnam.vn: năm 2000, bạn của tôi bị Tòa phúc thẩm Tòa án nhân dân tối cao tại Hà Nội tuyên án tù chung thân cho tội giết người; tháng 8 năm 2010, bạn tôi được đặc xá và ra tù. Tháng 9 năm 2016, bạn tôi lại bị bắt vì tội Vận chuyển trái phép chất ma túy (03 kg ma túy tổng hợp dạng đá – kết quả giám định cho ra tổng khối lượng là 3005,4 gam, đều có Methamphetamine 64,8%, trong đó, trọng lượng trong từng túi là: 1002,5 gam; 1002,0 gam; 1000,9 gam Methamphetamine là chất ma túy nằm trong danh mục II, STT 67, Nghị định 82 ngày 19 tháng 7 năm 2013 của Chính phủ) và bị tòa án tỉnh Lạng Sơn tuyên án tù chung thân với tình tiết tăng nặng là tái phạm nguy hiểm. Xin hỏi, bạn tôi đã được xóa án tích mà vẫn bị tòa án tuyên là tái phạm nguy hiểm là có đúng không ạ? Nếu họ làm sai – bạn tôi được coi là chưa có tiền án – thì mức hình phạt cho bạn tôi là có thể là khoảng bao nhiêu? Xin cảm ơn!
+
+### HS-0336
+Cho tôi hỏi tại Việt Nam, cần sa, cỏ Mỹ có phải là chất ma tuý không. Nếu có thì sử dụng những chất này sẽ bị xử phạt hành chính hay truy cứu trách nhiệm hình sự như thế nào? Xin cảm ơn.
+
+### HS-0338
+Xin hỏi Luật sư: Bạn tôi thực hiện hành vi buôn lậu (rượu XO) qua biên giới, nhưng sau khi bị phát hiện và bắt tại khu vực biên giới, đưa số rượu đi giám định lại là rượu giả. Vậy, bạn tôi phạm tội buôn lậu hay tội buôn bán hàng giả? Xin cảm ơn Luật sư.
+
+### HS-0340
+Ở xã miền núi nơi tôi sống vẫn còn tình trạng một số hộ dân lén lút trồng cây thuốc phiện, mặc dù các hộ dân này đã được chính quyền địa phương giáo dục nhiều lần, có người đã bị xử phạt vi phạm hành chính về hành vi này, chính quyền xã đã hỗ trợ giống cây trồng để làm ăn, ổn định sản xuất nhưng họ vẫn tiếp tục lén lút trồng cây thuốc phiện. Để ngăn chặn tình trạng nêu trên, ngoài biện pháp giáo dục, thuyết phục, xử phạt vi phạm hành chính, nếu họ vẫn cố tình vi phạm có xử lý về hình sự được không?
+
+### HS-0341
+Anh A điều khiển xe máy và gây tai nạn giao thông dẫn đến chết người. Anh A là người nước ngoài thì có bị truy cứu trách nhiệm hình sự theo pháp luật Việt Nam không và những trường hợp cụ thể áp dụng pháp luật Việt Nam? Xin cảm ơn.
+
+### HS-0343
+Tình huống: Em gái tôi sống chung như vợ chồng với anh A. Anh A có rất nhiều tiền do tổ chức đánh bạc, đánh bạc, tổ chức cá độ bóng đá, chủ lô đề, cung cấp mà tuý đá, thuốc lắc... Em gái tôi mặc dù biết tất cả số tiền đó đều là tiền phạm pháp, và biết những hoạt động phạm pháp của anh A, nhưng em gái tôi vẫn sử dụng tiền đó để mua sắm quần áo, trang sức, vòng vàng, mua xe máy đắt tiền... Cho tôi hỏi nếu anh A bị bắt vì các tội danh trên thì em gái tôi có phạm tội không? Nếu có thì mức hình phạt như thế nào? Các tài sản em gái tôi đã mua sắm có bị tịch thu không?
+
+### HS-0346
+Tôi lái xe và gây tai nạn cho người khác nhưng chỉ gây thiệt hại về tài sản khiến xe của người khác bị hư. Tôi chưa có bằng lái xe. Vậy, tôi có phải chịu trách nhiệm hình sự không?
+
+### HS-0347
+Em có mua 1 chiếc túi xách trị giá hơn 5 triệu đồng và người bán cam kết hàng chính hãng. Sau khi sử dụng được hơn 1 tháng em có nghi ngờ và phát hiện ra đó là túi dởm và em có chủ động liên hệ lại với người bán. Ban đầu họ chỉ trả lời 1 tin nhắn ngắn và sau đó không trả lời nữa mặc dù tài khoản mạng xã hội bên bán dùng để kinh doanh vẫn hoạt động thường ngày. Em nhắn tín họ cũng không trả lời. Em muốn họ đền bù lại số tiền em chi trả cho món hàng đó và em sẽ trả lại chiếc túi đó. Vậy cho em hỏi em phải làm gì để bắt họ đền bù lại tiền và giải quyết vấn đề này ạ? E m cảm ơn!
+
+### HS-0348
+Anh trai mình và người con đang tự kinh doanh hợp pháp. Bị nhóm côn đồ đòi tiền bảo kê. Con của anh trai cùng bạn bè và nhóm côn đồ xảy ra xô xát. Trong lúc 2 nhóm người xô xát thì bạn của người con đã đâm tên côn đồ nhập viện (không rõ bị thương tích bao nhiêu %, nhưng sau 1 tháng đã ra viện và tiếp tục hành nghề bảo kê, đòi nợ thuê). Con của anh trai mình cũng bị thương và còn ảnh để chứng minh. Sự việc trên đã xảy ra vào ngày 31/01/2019. Mỗi lần công an triệu tập đều có mặt. Hôm nay 18/4/2020 công an đã đọc lệnh bắt 2 bố con anh ấy. Vậy tôi xin hỏi trong trường hợp này thì sẽ bị xử lý sao và mức án như thế nào? Có được hưởng án treo không? Trong thời gian tới có cần thuê luật sư bào chữa không? Rất mong quý luật sư tư vấn giúp gia đình ạ.
+
+### HS-0349
+Chào luật sư. Trước đây em từng làm mất chứng minh thư. Có đối tượng xấu nhặt được và dùng chứng minh thư đó đi đăng kí sim điện thoại chính chủ và nhắn tin làm nhục người khác. Quý luật sư cho em hỏi nếu bắt được hắn thì em có thể kiện hắn không, kiện với tội danh gì và hình phạt hắn phải nhận là gì? Em cảm ơn ạ.
+
+### HS-0350
+Em xin chào Luật sư! Em có một câu hỏi muốn hỏi: vừa qua có một số ban kết bạn qua Facebook zalo với em, có chào mời em qua trang kubet đánh bài online, họ bảo trang đó là của quốc tế và có giấy phép kinh doanh công nhận hoạt động hợp pháp. Trong lời mời họ nói, tham gia nạp 02 triệu một người sẽ lời 200 nghìn đồng. Em vẫn chưa tham gia vì em biết cờ bạc là sai trái và chỉ có mất tiền, nhưng mấy đứa bạn em đã tham gia và mất hết sạch tiền. Vậy luật sư cho em hỏi: trường hợp chơi mất hết tiền, thì sau này có bị tra cứu và phạt hình sự không ạ? Em xin chân thành cảm ơn!
+
+### HS-0353
+Tôi có được app vay tiền gọi điện để mời vay app. Qua tìm hiểu kỹ lại thì đó là tín dụng đen của Trung Quốc với mức lãi quá cao, vay 1triệu 6 chỉ được cầm về 1triệu 2 và phí quá hạn sẽ là 2 đến 3 trăm 1 ngày. Do gia đình tôi đang gặp chút trục trặc chưa đi thanh toán được liền bị gọi với những lời nói thiếu văn hoá, đe doạ đến gia đình, con cái. Sự việc đẩy lên đỉnh điểm chính là họ đem hình tôi và gia đình đăng lên tất cả các trang và gửi cho bạn bè người thân với lời lẽ hỗn xược và bôi nhọ nhân phẩm gia đình tôi hết sức nặng nề. Khi tôi xin trả số tiền gốc thì họ không cho trả và bắt phải đóng cho họ phí phạt là 2 triệu 4 trong khi bản thân cầm về được 1 triệu 2. Xin cho tôi hỏi là đăng hình cá nhân chưa được sự cho phép của người khác và bôi nhọ nhân phẩm gia đình họ liệu khi tôi báo cơ quan công an thì họ sẽ bị như thế nào ạ. Xin cảm ơn.

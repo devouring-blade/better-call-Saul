@@ -1,28 +1,22 @@
 # Hệ thống hỏi đáp luật có khả năng cập nhật theo thời gian
 
-Đồ án gồm hai tầng.
+Hệ thống trả lời câu hỏi pháp luật trên 4 bộ luật năm 2015 (Hình sự, Tố tụng hình sự, Dân sự, Tố tụng dân sự), và biết
+mỗi Điều luật đã thay đổi thế nào qua các lần sửa đổi. Gồm ba phần nối tiếp nhau:
 
-**Tầng 1: kho luật theo thời gian** ([data_processing/](data_processing/README.md))
+| Phần | Thư mục | Làm gì |
+|---|---|---|
+| 1. Kho luật theo thời gian | [kho_luat/](kho_luat/README.md) | cắt bộ luật gốc thành Điều, khoản, điểm; một agent đọc văn bản sửa đổi và đề xuất thay đổi, người duyệt trên web; chấm bằng văn bản hợp nhất |
+| 2. Truy xuất | [retrieval/](retrieval/README.md) | cắt Điều hiện hành thành chunk, tìm Điều luật bằng cách gộp nhiều tín hiệu, đề cử thêm Điều tòa hay áp dụng kèm, rồi LLM lọc lấy các Điều cần viện dẫn |
+| 3. Agent trả lời | [agent/](agent/README.md) | ứng dụng chat có đăng nhập, lưu hội thoại bằng SQLite; luật sư ảo: gọi bộ tìm, hỏi lại tình tiết còn thiếu, đọc Điều luật theo ngày, so các phiên bản, xem văn bản hướng dẫn, soạn văn bản |
 
-- Nạp 4 bộ luật gốc năm 2015: Bộ luật Hình sự, Bộ luật Tố tụng hình sự, Bộ luật Dân sự, Bộ luật Tố tụng dân sự.
-- Áp dần các văn bản sửa đổi theo ngày hiệu lực, nên mỗi Điều có đủ các phiên bản qua thời gian. Chỉ dẫn sửa đổi nào
-  quy tắc không đọc được thì dùng LLM.
-- Gắn văn bản hướng dẫn vào từng Điều.
-- Đối chiếu kết quả với văn bản hợp nhất để chấm chất lượng.
-- Dữ liệu lưu dưới dạng file JSON, có giao diện web để xem.
+Phần sau chỉ đọc kết quả của phần trước: truy xuất đọc kho luật, agent đọc cả hai.
 
-**Tầng 2: truy xuất và hỏi đáp** (đang làm)
-
-- Bộ benchmark đánh giá truy xuất ([benchmark/](benchmark/README.md)): 918 câu hỏi pháp luật thực tế, mỗi câu kèm
-  các Điều luật đúng.
-
-## Thư mục
+## Thư mục khác
 
 | Thư mục | Nội dung |
 |---|---|
-| `data_raw/` | văn bản gốc: bộ luật, văn bản sửa đổi, văn bản hướng dẫn, văn bản hợp nhất, hỏi đáp, án lệ |
-| `data_processing/` | tầng 1: bốn bước nạp gốc, sửa đổi, hướng dẫn, đối chiếu; kho JSON; giao diện web |
-| `benchmark/` | bộ câu hỏi đánh giá truy xuất, thống kê và báo cáo |
-| `retrieval/` | tầng 2: truy xuất |
+| `data_raw/` | văn bản gốc: bộ luật, văn bản sửa đổi, văn bản hướng dẫn, văn bản hợp nhất |
+| `benchmark/` | 1.124 câu hỏi pháp luật thực tế, mỗi câu kèm các Điều luật đúng; dùng để đo truy xuất |
+| `experiments/` | các thí nghiệm đã làm để chọn ra cấu hình truy xuất hiện tại, bộ đọc bản án PDF, và phần xử lý dữ liệu đời đầu (`data_processing/`); ba phần trên không phụ thuộc vào thư mục này |
 | `docs/` | báo cáo đồ án |
 | `tests/` | kiểm thử |

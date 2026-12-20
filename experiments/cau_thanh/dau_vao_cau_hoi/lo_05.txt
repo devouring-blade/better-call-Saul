@@ -1,0 +1,376 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô câu hỏi pháp luật của người dân. Với MỖI câu hỏi, hãy rút ra một **phiếu cấu thành** dạng JSON theo mẫu bên dưới, mô tả các yếu tố pháp lý của TÌNH HUỐNG được kể và VẤN ĐỀ người hỏi muốn biết.
+
+Phiếu này sẽ được so khớp với phiếu cấu thành của từng Điều Bộ luật Hình sự, nên hãy diễn đạt bằng **từ ngữ pháp lý** (vd: "cố ý gây thương tích", "chiếm đoạt tài sản", "điều kiện hưởng án treo").
+
+# QUY TẮC
+
+1. **Chỉ dựa vào nội dung câu hỏi.** Không bịa thêm tình tiết. Câu hỏi không nói thì để `null` hoặc `[]`.
+2. **KHÔNG ghi số Điều, tên tội cụ thể theo số Điều, hay đoán Điều luật.** Chỉ mô tả các yếu tố.
+3. Ghi ngắn bằng cụm từ.
+4. **Làm đủ mọi câu trong lô, đúng thứ tự**, giữ nguyên `id`.
+5. **Đầu ra: mỗi câu một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` , không chú thích.
+
+# MẪU PHIẾU
+
+```
+{
+  "id": "HS-0001",
+  "khach_the": "lợi ích bị xâm phạm, vd: sức khỏe của người khác; quyền sở hữu tài sản",
+  "doi_tuong_tac_dong": "vd: người khác; xe máy; ma túy",
+  "chu_the": "đặc điểm người thực hiện hành vi nếu có ý nghĩa pháp lý, vd: 17 tuổi; cán bộ xã; đã có tiền án",
+  "hanh_vi": ["hành vi khách quan, diễn đạt theo kiểu pháp lý, vd: cố ý gây thương tích", "dùng dao"],
+  "hau_qua": "vd: thương tích; chết người; thiệt hại tài sản",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "vd: chiếm đoạt tài sản; trả thù",
+  "tinh_tiet": ["tình tiết có thể ảnh hưởng định khung hoặc tăng nặng/giảm nhẹ, vd: dùng hung khí nguy hiểm", "tự thú", "bồi thường cho bị hại"],
+  "dinh_luong": [
+    {"dai_luong": "ty_le_ton_thuong", "gia_tri": 15, "don_vi": "%"}
+  ],
+  "van_de_xu_ly": ["điều người hỏi muốn biết, vd: định tội danh", "khung hình phạt", "điều kiện hưởng án treo", "tổng hợp hình phạt", "thời hiệu truy cứu"],
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường trong câu hỏi, vd: đánh người bị thương"]
+}
+```
+
+# HƯỚNG DẪN
+
+- **`dinh_luong`**: chỉ ghi con số có trong câu hỏi. Tên đại lượng dùng đúng danh sách: `ty_le_ton_thuong` (%), `so_nguoi`, `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan`, `tuoi_nguoi_pham_toi`, `khoi_luong` (gam/kilogam, thêm `"vat"`), `so_lan`, `dien_tich`, `thoi_gian`, `khac` (thêm `"ten"`). Tiền ghi số nguyên đồng (vd 50 triệu → `50000000`).
+- **`van_de_xu_ly`**: luôn điền ít nhất một mục. Nếu người hỏi chỉ hỏi "có phạm tội không / tội gì" thì ghi `"định tội danh"`. Nếu hỏi "bị phạt bao nhiêu năm" thì ghi `"khung hình phạt"`.
+- Nếu câu hỏi là thủ tục tố tụng hoặc không phải tình huống phạm tội, các trường tội danh để `null`/`[]`, chỉ điền `van_de_xu_ly` và `cach_nguoi_dan_noi`.
+
+
+# DỮ LIỆU — LÔ 05 (110 câu)
+
+### TV-0272
+Đề xuất bỏ án tử hình đối với tội nhận hối lộ? Tù có thời hạn có mức tối thiểu là bao nhiêu năm? Có áp dụng hình phạt tử hình đối với người từ đủ 75 tuổi không?
+
+### TV-0273
+Điều 193 Điều 198 Bộ luật Hình sự 2015 quy định thế nào? Tuổi chịu trách nhiệm hình sự tội lừa dối khách hàng là bao nhiêu?
+
+### TV-0274
+Tội sản xuất hàng giả và lừa dối khách hàng đi tù bao nhiêu năm? Cá nhân kinh doanh có trách nhiệm cung cấp thông tin gì cho khách hàng về sản phẩm?
+
+### TV-0275
+Đề xuất bỏ án tử hình đối với tội vận chuyển trái phép chất ma túy? Phạm tội tổ chức sử dụng trái phép chất ma túy đối với người đang cai nghiện bị phạt bao nhiêu năm?
+
+### TV-0276
+Đề xuất bỏ án tử hình đối với tội tham ô tài sản? Tù có thời hạn có mức tối đa là bao nhiêu năm? Trường hợp nào không thi hành án tử hình đối với người bị kết án?
+
+### TV-0277
+Khung hình phạt tội lừa dối khách hàng theo khoản 2 Điều 198 Bộ luật Hình sự 2015 là bao nhiêu năm tù? Thời hạn xác định thời hiệu truy cứu trách nhiệm hình sự được tính khi nào?
+
+### TV-0278
+Khoản 2 Điều 198 Bộ luật Hình sự 2015 quy định bao nhiêu năm tù? Mức phạt tù có thời hạn cao nhất hiện nay là bao nhiêu?
+
+### TV-0279
+Dự thảo Bộ luật Hình sự sửa đổi 2025: Sửa đổi bổ sung quy định về tử hình? Trường hợp nào người phạm tội không bị coi là có án tích?
+
+### TV-0285
+Bộ Công an đề xuất hình phạt mới tại Dự thảo Bộ luật Hình sự là Tù chung thân không xét giảm án? Hình phạt Tù chung thân không xét giảm án là gì?
+
+
+THÍU TK :V
+
+### TV-0287
+Danh sách 84 sản phẩm sữa đã thu giữ trong vụ án hình sự? Pháp nhân thương mại phạm tội sản xuất sữa giả thì bị xử phạt như thế nào?
+
+### TV-0288
+Che giấu tội phạm được hiểu như thế nào? Tội che giấu tội phạm bao nhiêu năm tù mới nhất 2025? Các tình tiết giảm nhẹ trách nhiệm hình sự theo Bộ luật Hình sự 2015?
+
+### TV-0306
+Cho tôi hỏi phạm nhân bị bệnh hiểm nghèo bỏ trốn bị truy nã ra đầu thú thì có chấp hành án phạt tù nữa không? Câu hỏi từ anh Đức Trung đến từ Quảng Ninh
+
+### TV-0321
+Tội cố ý gây thương tích Điều 134 của Bộ luật Hình sự mới nhất bị phạt bao nhiêu năm tù?
+
+### TV-0326
+Khoản 2 Điều 198 Bộ luật Hình sự 2015 xử phạt vấn đề gì? Các tình tiết giảm nhẹ trách nhiệm hình sự? Đương nhiên được xóa án tích trong trường hợp nào?
+
+### TV-0328
+Tác động vật lý lên người khác bị phạt như thế nào? Thời hiệu truy cứu trách nhiệm hình sự được quy định ra sao?
+
+### TV-0329
+Điều 119 Bộ luật Hình sự quy định về tội chống phá cơ sở giam giữ như thế nào? Cá nhân có hành vi thành lập nhóm chống phá cơ sở giam giữ có phải chịu trách nhiệm hình sự không?
+
+### TV-0330
+Điều 108 Bộ luật Hình sự quy định về tội phản bội Tổ quốc như thế nào? Không áp dụng thời hiệu truy cứu trách nhiệm hình sự trong trường hợp nào?
+
+### TV-0332
+Điều 145 Bộ luật Hình sự quy định về tội giao cấu hoặc thực hiện hành vi quan hệ tình dục khác với người từ đủ 13 tuổi đến dưới 16 tuổi như thế nào?
+
+### TV-0333
+Điều 157 Bộ luật Hình sự quy định về tội bắt, giữ hoặc giam người trái pháp luật như thế nào? Có các hình phạt chính nào đối với người phạm tội?
+
+### TV-0334
+Điều 130 Bộ luật Hình sự quy định tội bức tử thế nào? Nguyên tắc xử lý tội phạm hình sự là gì?
+
+### TV-0335
+Điều 144 Bộ luật Hình sự quy định về tội cưỡng dâm người từ đủ 13 tuổi đến dưới 16 tuổi như thế nào? Nguyên tắc xử lý đối với người phạm tội xâm hại tình dục là gì?
+
+### TV-0336
+Điều 121 Bộ luật Hình sự quy định về tội trốn đi nước ngoài hoặc trốn ở lại nước ngoài nhằm chống chính quyền nhân dân như thế nào? Người phạm tội có những hình phạt chính nào?
+
+### TV-0337
+Điều 117 Bộ luật Hình sự quy định tội làm, tàng trữ, phát tán hoặc tuyên truyền thông tin, tài liệu, vật phẩm nhằm chống Nhà nước CHXHCNVN thế nào?
+
+### TV-0338
+Điều 132 BLHS về tội không cứu giúp người đang ở trong tình trạng nguy hiểm đến tính mạng? Người phạm tội là phụ nữ có thai có được coi là tình tiết giảm nhẹ TNHS không?
+
+### TV-0339
+Điều 137 Bộ luật Hình sự quy định về tội gây thương tích hoặc gây tổn hại cho sức khỏe của người khác trong khi thi hành công vụ thế nào?
+
+### TV-0341
+Điều 125 Bộ luật Hình sự quy định về tội giết người trong Trạng thái tinh thần bị kích động mạnh ra sao?
+
+### TV-0342
+Điều 116 Bộ luật Hình sự quy định khung hình phạt tội phá hoại chính sách đoàn kết như thế nào?
+
+### TV-0343
+Điều 141 Bộ luật Hình sự quy định khung hình phạt tội hiếp dâm ra sao? Thời hiệu truy cứu trách nhiệm hình sự được quy định ra sao?
+
+### TV-0344
+Điều 178 Bộ luật Hình sự quy định tội hủy hoại hoặc cố ý làm hư hỏng tài sản thế nào? Cố ý phạm tội là phạm tội trong những trường hợp nào?
+
+### TV-0345
+Điều 129 Bộ luật Hình sự quy định khung hình phạt tội vô ý làm chết người do vi phạm quy tắc nghề nghiệp hoặc quy tắc hành chính ra sao?
+
+### TV-0346
+Điều 166 Bộ luật Hình sự quy định tội xâm phạm quyền khiếu nại, tố cáo thế nào? Bộ luật hình sự được áp dụng trong phạm vi nào?
+
+### TV-0347
+Điều 133 Bộ luật Hình sự quy định về tội đe dọa giết người như thế nào? Tuổi chịu trách nhiệm hình sự của tội đe dọa giết người là bao nhiêu?
+
+### TV-0348
+Điều 109 Bộ luật Hình sự quy định về tội hoạt động nhằm lật đổ chính quyền nhân dân như thế nào? Người phạm tội hoạt động nhằm lật đổ chính quyền nhân dân bị phạt tù chung thân thì thuộc loại tội phạm nào?
+
+### TV-0350
+Điều 168 Bộ luật Hình sự quy định về tội cướp tài sản như thế nào? Người từ đủ 14 tuổi thành lập nhóm cướp tài sản có phải chịu trách nhiệm hình sự không?
+
+### TV-0351
+Điều 156 Bộ luật Hình sự quy định về tội vu khống như thế nào? Bao nhiêu tuổi trở lên phải chịu trách nhiệm hình sự về tội vu khống?
+
+### TV-0352
+Điều 193 Bộ luật Hình sự quy định về tội sản xuất, buôn bán hàng giả là lương thực, thực phẩm, phụ gia thực phẩm như thế nào? Có bao nhiêu loại tội phạm?
+
+### TV-0353
+Điều 181 Bộ luật Hình sự quy định về tội cưỡng ép kết hôn, ly hôn hoặc cản trở hôn nhân tự nguyện, tiến bộ, cản trở ly hôn tự nguyện như thế nào?
+
+### TV-0354
+Điều 205 Bộ luật Hình sự quy định về tội lập quỹ trái phép như thế nào? Trường hợp nào đương nhiên được xóa án tích? Có bao nhiêu tình tiết giảm nhẹ cho người phạm tội?
+
+### TV-0355
+Điều 143 Bộ luật Hình sự quy định về Tội cưỡng dâm như thế nào? Người phạm tội có thể được miễn trách nhiệm hình sự khi có một trong các căn cứ nào?
+
+### TV-0356
+Điều 128 Bộ luật Hình sự quy định về Tội vô ý làm chết người thế nào? Tội vô ý làm chết người được phân loại tội phạm nào?
+
+### TV-0357
+Điều 177 Bộ luật Hình sự quy định tội sử dụng trái phép tài sản ra sao? Tội sử dụng trái phép tài sản được phân loại tội phạm nào?
+
+### TV-0358
+Điều 265 Bộ luật Hình sự quy định tội tổ chức đua xe trái phép thế nào? Người phạm tội đã tự nguyện sửa chữa có được xem là tình tiết giảm nhẹ không?
+
+### TV-0359
+Điều 180 Bộ luật Hình sự quy định về tội vô ý gây thiệt hại nghiêm trọng đến tài sản như thế nào? Thời hiệu truy cứu trách nhiệm hình sự được tính từ ngày nào?
+
+### TV-0360
+Điều 250 Bộ luật Hình sự quy định tội vận chuyển trái phép chất ma túy thế nào? Sử dụng trái phép chất ma túy bao nhiêu thì bị đi tù?
+
+### TV-0361
+Điều 118 Bộ luật Hình sự 2015 quy định về Tội phá rối an ninh như thế nào? Nguyên tắc xử lý đối với người phạm tội trong Bộ luật Hình sự như thế nào?
+
+### TV-0362
+Điều 226 Bộ luật Hình sự quy định tội xâm phạm quyền sở hữu công nghiệp thế nào? Nguyên tắc xử lý tội phạm hình sự thế nào?
+
+### TV-0363
+Điều 192 Bộ luật Hình sự quy định về tội sản xuất, buôn bán hàng giả như thế nào? Theo Bộ luật Hình sự, mục đích của hình phạt là gì?
+
+### TV-0364
+Điều 165 Bộ luật Hình sự quy định tội xâm phạm quyền bình đẳng giới ra sao? Tội xâm phạm quyền bình đẳng giới được phân loại tội phạm nào?
+
+### TV-0366
+Điều 313 Bộ luật Hình sự quy định tội vi phạm quy định về phòng cháy chữa cháy thế nào? Đối tượng nào được huấn luyện, bồi dưỡng nghiệp vụ phòng cháy, chữa cháy, cứu nạn, cứu hộ?
+
+### TV-0367
+Điều 153 Bộ luật Hình sự quy định tội chiếm đoạt người dưới 16 tuổi ra sao? Tội chiếm đoạt người dưới 16 tuổi được phân loại tội phạm nào?
+
+### TV-0368
+Điều 190 Bộ luật Hình sự quy định tội sản xuất, buôn bán hàng cấm thế nào? Phạm tội nhưng chưa gây thiệt hại hoặc gây thiệt hại không lớn có phải là tình tiết giảm nhẹ trách nhiệm hình sự không?
+
+### TV-0369
+Điều 202 Bộ luật Hình sự quy định tội làm, buôn bán tem giả, vé giả thế nào? Người đồng phạm bao gồm đối tượng nào?
+
+### TV-0370
+Điều 214 Bộ luật Hình sự quy định tội gian lận bảo hiểm xã hội, bảo hiểm thất nghiệp thế nào? Tội phạm do pháp nhân thương mại thực hiện được phân vào loại tội phạm nào?
+
+### TV-0371
+Điều 289 Bộ luật Hình sự quy định tội xâm nhập trái phép vào mạng máy tính, mạng viễn thông hoặc phương tiện điện tử của người khác thế nào?
+
+### TV-0372
+Điều 225 Bộ luật Hình sự quy định tội xâm phạm quyền tác giả, quyền liên quan ra sao? Quyền tác giả, quyền liên quan là gì?
+
+### TV-0373
+Điều 213 Bộ luật Hình sự quy định tội gian lận trong kinh doanh bảo hiểm ra sao? Những hành vi nào bị nghiêm cấm trong kinh doanh bảo hiểm?
+
+### TV-0374
+Điều 216 Bộ luật Hình sự quy định về tội trốn đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp cho người lao động? Pháp nhân thương mại có phải chịu TNHS không?
+
+### TV-0375
+Điều 189 Bộ luật Hình sự quy định tội vận chuyển trái phép hàng hóa, tiền tệ qua biên giới ra sao?
+
+### TV-0376
+Điều 337 Bộ luật Hình sự quy định tội cố ý làm lộ bí mật nhà nước; tội chiếm đoạt, mua bán hoặc tiêu hủy vật hoặc tài liệu bí mật nhà nước thế nào?
+
+### TV-0377
+Điều 134 Bộ luật Hình sự quy định về tội cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác như thế nào? Bộ luật Hình sự 2015 có nhiệm vụ gì?
+
+### TV-0378
+Điều 146 Bộ luật Hình sự quy định về tội dâm ô đối với người dưới 16 tuổi như thế nào? Các tình tiết nào là tình tiết giảm nhẹ trách nhiệm hình sự?
+
+### TV-0379
+Điều 325 Bộ luật Hình sự quy định tội dụ dỗ ép buộc hoặc chứa chấp người dưới 18 tuổi phạm pháp thế nào?
+
+### TV-0380
+Điều 140 Bộ luật Hình sự quy định về Tội hành hạ người khác thế nào? Bao nhiêu tuổi phải chịu trách nhiệm hình sự về Tội hành hạ người khác?
+
+### TV-0381
+Điều 277 Bộ luật Hình sự quy định tội vi phạm quy định điều khiển tàu bay thế nào? Điều kiện đăng ký tàu bay không người lái là gì?
+
+### TV-0382
+Điều 301 Bộ luật Hình sự quy định tội bắt cóc con tin thế nào? Phạm tội vì động cơ đê hèn có phải là tình tiết tăng nặng trách nhiệm hình sự không?
+
+### TV-0383
+Điều 228 Bộ luật Hình sự quy định về tội vi phạm các quy định về sử dụng đất đai như thế nào? Việc sử dụng đất cần tuân thủ theo nguyên tắc nào?
+
+### TV-0384
+Điều 253 Bộ luật Hình sự quy định tội tàng trữ, vận chuyển, mua bán hoặc chiếm đoạt tiền chất dùng vào việc sản xuất trái phép chất ma túy như thế nào?
+
+### TV-0385
+Điều 241 Bộ luật Hình sự quy định tội làm lây lan dịch bệnh nguy hiểm cho động vật, thực vật như thế nào? Không áp dụng hình phạt tử hình đối với ai?
+
+### TV-0386
+Điều 131 Bộ luật Hình sự quy định về Tội xúi giục hoặc giúp người khác tự sát như thế nào? Các tình tiết nào là tình tiết giảm nhẹ trách nhiệm hình sự?
+
+### TV-0387
+Điều 229 Bộ luật Hình sự quy định tội vi phạm các quy định về quản lý đất đai như thế nào? Có bao nhiêu hình phạt chính đối với pháp nhân thương mại phạm tội?
+
+### TV-0388
+Điều 204 Bộ luật Hình sự quy định về tội vi phạm quy định về bảo quản, quản lý hóa đơn, chứng từ thu nộp ngân sách nhà nước? Pháp nhân thương mại có phải chịu TNHS không?
+
+### TV-0389
+Điều 217 Bộ luật Hình sự quy định tội vi phạm quy định về cạnh tranh như thế nào? Hành vi cạnh tranh không lành mạnh là gì? Các hành vi nào cạnh tranh không lành mạnh bị cấm?
+
+### TV-0390
+Điều 124 Bộ luật Hình sự quy định tội giết hoặc vứt bỏ con mới đẻ thế nào? Vô ý phạm tội theo Bộ luật Hình sự là phạm tội trong những trường hợp nào?
+
+### TV-0391
+Điều 169 Bộ luật Hình sự quy định về tội bắt cóc nhằm chiếm đoạt tài sản như thế nào? Không thi hành án tử hình đối với ai? Có bao nhiêu biện pháp tư pháp đối với người phạm tội?
+
+### TV-0392
+Điều 154 Bộ luật Hình sự quy định tội mua bán, chiếm đoạt mô hoặc bộ phận cơ thể người thế nào? Tội phạm được phân thành mấy loại theo Bộ luật Hình sự?
+
+### TV-0393
+Điều 120 Bộ luật Hình sự quy định về tội tổ chức, cưỡng ép, xúi giục người khác trốn đi nước ngoài hoặc trốn ở lại nước ngoài nhằm chống chính quyền nhân dân như thế nào?
+
+### TV-0394
+Điều 286 Bộ luật Hình sự quy định tội phát tán chương trình tin học gây hại cho hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử thế nào?
+
+### TV-0395
+Điều 274 Bộ luật Hình sự quy định tội đưa vào sử dụng phương tiện giao thông đường thủy không bảo đảm an toàn thế nào? Có mấy hình phạt bổ sung đối với người phạm tội?
+
+### TV-0397
+Điều 194 Bộ luật Hình sự quy định tội sản xuất, buôn bán hàng giả là thuốc chữa bệnh, thuốc phòng bệnh thế nào? Không áp dụng hình phạt tử hình đối với những trường hợp nào?
+
+### TV-0398
+Điều 375 Bộ luật Hình sự quy định tội làm sai lệch hồ sơ vụ án, vụ việc thế nào? Hồ sơ vụ án hình sự gồm những gì? Viện kiểm sát ra quyết định trả hồ sơ vụ án khi nào?
+
+### TV-0399
+Điều 362 Bộ luật Hình sự quy định tội vô ý làm lộ bí mật công tác; tội làm mất tài liệu bí mật công tác thế nào? Xử lý pháp nhân thương mại phạm tội theo nguyên tắc nào?
+
+### TV-0400
+Điều 206 Bộ luật Hình sự quy định tội vi phạm quy định về hoạt động ngân hàng, hoạt động khác liên quan đến hoạt động ngân hàng thế nào?
+
+### TV-0401
+Điều 273 Bộ luật Hình sự quy định tội cản trở giao thông đường thủy ra sao? Có những chính sách nào để phát triển giao thông đường thuỷ nội địa?
+
+### TV-0402
+Điều 387 Bộ luật Hình sự quy định tội đánh tháo người bị bắt, bị tạm giữ, tạm giam, người đang bị áp giải, xét xử, chấp hành án phạt tù thế nào?
+
+### TV-0403
+Điều 261 Bộ luật Hình sự quy định tội cản trở giao thông đường bộ ra sao? Nguyên tắc bảo đảm trật tự, an toàn giao thông đường bộ được quy định ra sao?
+
+### TV-0404
+Điều 249 Bộ luật Hình sự quy định tội tàng trữ trái phép chất ma túy ra sao? Nhà nước có những chính sách gì về phòng, chống ma túy?
+
+### TV-0405
+Điều 237 Bộ luật Hình sự quy định tội vi phạm quy định về phòng ngừa, ứng phó, khắc phục sự cố môi trường ra sao? Việc phòng ngừa, ứng phó sự cố môi trường được quy định ra sao?
+
+### TV-0406
+Điều 201 Bộ luật Hình sự quy định tội cho vay lãi nặng trong giao dịch dân sự ra sao?
+
+### TV-0407
+Điều 349 Bộ luật Hình sự quy định tội tổ chức, môi giới cho người khác trốn đi nước ngoài hoặc ở lại nước ngoài trái phép thế nào?
+
+### TV-0408
+Điều 424 Bộ luật Hình sự quy định tội tuyển mộ, huấn luyện hoặc sử dụng lính đánh thuê thế nào? Phạm tội vì động cơ đê hèn có phải là tình tiết tăng nặng trách nhiệm hình sự không?
+
+### TV-0409
+Điều 400 Bộ luật Hình sự quy định tội khai báo hoặc tự nguyện làm việc cho địch khi bị bắt làm tù binh thế nào? Hoãn chấp hành hình phạt tù trong trường hợp nào?
+
+### TV-0410
+Điều 240 Bộ luật Hình sự quy định về tội làm lây lan dịch bệnh truyền nhiễm nguy hiểm cho người như thế nào? Những trường hợp nào được coi là tái phạm nguy hiểm?
+
+### TV-0412
+Điều 310 Bộ luật Hình sự quy định tội vi phạm quy định về quản lý chất phóng xạ, vật liệu hạt nhân thế nào? Bộ luật hình sự có nhiệm vụ bảo vệ chủ quyền quốc gia, an ninh của đất nước không?
+
+### TV-0413
+Điều 252 Bộ luật Hình sự quy định về tội chiếm đoạt chất ma túy như thế nào? Bộ Công an có trách nhiệm gì trong việc phòng chống ma túy?
+
+### TV-0414
+Điều 334 Bộ luật Hình sự quy định tội làm trái quy định về việc thực hiện nghĩa vụ quân sự thế nào?
+
+### TV-0415
+Điều 276 Bộ luật Hình sự quy định về tội giao cho người không đủ điều kiện điều khiển các phương tiện giao thông đường thủy? Thời hiệu truy cứu TNHS được tính từ ngày nào?
+
+### TV-0416
+Điều 288 Bộ luật Hình sự quy định về tội đưa hoặc sử dụng trái phép thông tin mạng máy tính, mạng viễn thông như thế nào? Pháp nhân thương mại có phải chịu TNHS không?
+
+### TV-0417
+Điều 285 Bộ luật Hình sự quy định khung hình phạt tội sản xuất mua bán trao đổi hoặc tặng cho công cụ thiết bị phần mềm để sử dụng vào mục đích trái pháp luật ra sao?
+
+### TV-0418
+Điều 309 Bộ luật Hình sự quy định khung hình phạt tội sản xuất tàng trữ vận chuyển sử dụng phát tán mua bán trái phép hoặc chiếm đoạt chất phóng xạ, vật liệu hạt nhân ra sao?
+
+### TV-0419
+Điều 333 Bộ luật Hình sự quy định khung hình phạt tội không chấp hành lệnh gọi quân nhân dự bị nhập ngũ ra sao?
+
+### TV-0420
+Điều 297 Bộ luật Hình sự quy định khung hình phạt tội cưỡng bức lao động ra sao? Tội cưỡng bức lao động thuộc loại tội phạm nào?
+
+### TV-0421
+Điều 321 Bộ luật Hình sự quy định khung hình phạt tội đánh bạc ra sao? Tội đánh bạc thuộc loại tội phạm nào?
+
+### TV-0422
+Điều 322 Bộ luật Hình sự quy định tội tổ chức đánh bạc hoặc gá bạc thế nào? Tội phạm được phân thành mấy loại theo Bộ luật Hình sự?
+
+### TV-0423
+Điều 182 Bộ luật Hình sự quy định tội vi phạm chế độ một vợ một chồng thế nào? Tội phạm ít nghiêm trọng có mức hình phạt tù cao nhất là bao nhiêu năm?
+
+### TV-0424
+Điều 170 Bộ luật Hình sự quy định tội cưỡng đoạt tài sản như thế nào? Có những biện pháp tư pháp nào đối với người phạm tội?
+
+### TV-0425
+Điều 158 Bộ luật Hình sự quy định tội xâm phạm chỗ ở của người khác như thế nào? Các tình tiết nào được xem là tiết tăng nặng trách nhiệm hình sự?
+
+### TV-0426
+Điều 155 Bộ luật Hình sự quy định về Tội làm nhục người khác như thế nào? Chỉ các tình tiết nào mới là tình tiết tăng nặng trách nhiệm hình sự?
+
+### TV-0427
+Điều 412 Bộ luật Hình sự quy định tội vi phạm quy định về sử dụng vũ khí quân dụng, trang bị kỹ thuật quân sự thế nào?
+
+### TV-0428
+Điều 359 Bộ luật Hình sự quy định tội giả mạo trong công tác thế nào? Tội phạm do pháp nhân thương mại thực hiện được phân loại căn cứ vào đâu?
+
+### TV-0429
+Điều 372 Bộ luật Hình sự quy định tội ép buộc người có thẩm quyền trong hoạt động tư pháp làm trái pháp luật thế nào? Tội phạm được phân loại dựa trên những căn cứ nào?

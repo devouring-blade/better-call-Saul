@@ -1,0 +1,42 @@
+{
+ "so_hieu": "105/2025/QH15",
+ "loai": "Luật",
+ "ten": "Luật giám định tư pháp",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2025-12-05",
+ "ngay_hieu_luc": "2026-05-01",
+ "cau_hieu_luc": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 5 năm 2026.",
+ "thay_the": [
+  "13/2012/QH13",
+  "35/2018/QH14",
+  "56/2020/QH14"
+ ],
+ "file": "105-2025-QH15__Luật Giám định tư pháp số 105-2025-QH15.docx",
+ "lenh": [
+  {
+   "lenh": "thay",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "Sửa đổi, bổ sung khoản 1 Điều 136 như sau:",
+   "khoan": "1",
+   "diem": null,
+   "moi": [
+    "1. Chi phí quy định tại điểm a, chi phí định giá tài sản quy định tại điểm b và chi phí quy định tại điểm c khoản 4 Điều 135 của Bộ luật này do các cơ quan, người đã trưng cầu, yêu cầu, chỉ định chi trả; trường hợp Trung tâm trợ giúp pháp lý nhà nước cử người bào chữa thì do Trung tâm này chi trả. Chi phí giám định tư pháp thực hiện theo quy định của pháp luật về giám định tư pháp."
+   ],
+   "dieu": "136"
+  }
+ ],
+ "duyet": {
+  "101/2015/QH13 136": "duyet"
+ },
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 6,
+   "ghi_cache": 6022,
+   "doc_cache": 5827,
+   "ra": 312
+  },
+  "usd": 0.0194,
+  "ket_luan": "Tôi đã xử lý 1 chỉ dẫn. Đó là chỉ dẫn sửa khoản 1 Điều 136 của Bộ luật Tố tụng hình sự 2015 (chỉ dẫn ở dòng 468, nội dung mới ở dòng 469). Không có chỉ dẫn nào bị bỏ sót hoặc không xử lý được."
+ }
+}

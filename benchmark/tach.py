@@ -6,9 +6,15 @@ Mỗi câu trong file có khuôn:
     Trả lời: ...
     Nguồn: <nguồn> – <lĩnh vực> · Ngày: dd/mm/yyyy · ...
     <url>
+
+Riêng hỏi đáp Thư viện Pháp luật là file .csv (id, cau_hoi, tra_loi, ngay, url), đã lọc sẵn: câu trả lời đăng từ 2018,
+không nhắc bộ luật bản cũ. Câu trả lời ở đó chép nguyên văn điều luật sau câu dẫn "... như sau:" mà không có ngoặc kép,
+nên đặt từng dòng lời luật vào “...” để nhan.py bỏ qua các Điều được dẫn chéo trong lời luật. Lời luật bắt đầu sau
+dòng kết thúc bằng "như sau:" hoặc từ dòng tiêu đề "Điều N. ...".
 """
 from __future__ import annotations
 
+import csv
 import re
 import unicodedata
 from pathlib import Path
@@ -93,5 +99,32 @@ def tach_file(f: Path) -> list[dict]:
     return out
 
 
+# Dòng mở lại lời người trả lời sau một đoạn lời luật.
+TIEU_DE_DIEU = re.compile(r"^Điều \d+\w?\.\s")
+LOI_DAN = re.compile(r"^(Căn cứ|Theo|Tại|Như vậy|Ngoài ra|Đồng thời|Bên cạnh đó|Do đó|Vì vậy|Trường hợp|Lưu ý|Mặt khác|Trên đây)", re.I)
+
+
+def _ngoac_loi_luat(tra_loi: str) -> str:
+    out, trong_luat = [], False
+    for d in tra_loi.split("\n"):
+        if LOI_DAN.match(d) or d.rstrip().endswith("?"):
+            trong_luat = False
+        if TIEU_DE_DIEU.match(d):
+            trong_luat = True
+        out.append(f"“{d}”" if trong_luat and d.strip() else d)
+        if d.rstrip().endswith("như sau:"):
+            trong_luat = True
+    return "\n".join(out)
+
+
+def tach_csv(f: Path) -> list[dict]:
+    """Hỏi đáp Thư viện Pháp luật: lĩnh vực để trống, __main__ điền theo nhãn."""
+    with open(f, encoding="utf-8-sig", newline="") as g:
+        return [{"id": f"TV-{i:04d}", "linh_vuc": "", "nguon": "thuvienphapluat",
+                 "cau_hoi": unicodedata.normalize("NFC", r["cau_hoi"]), "tra_loi": _ngoac_loi_luat(unicodedata.normalize("NFC", r["tra_loi"])),
+                 "ngay": r["ngay"], "url": r["url"]} for i, r in enumerate(csv.DictReader(g), 1)]
+
+
 def tach_thu_muc(thu_muc: Path) -> list[dict]:
-    return [c for f in sorted(thu_muc.glob("*.docx")) for c in tach_file(f)]
+    return ([c for f in sorted(thu_muc.glob("*.docx")) for c in tach_file(f)]
+            + [c for f in sorted(thu_muc.glob("*.csv")) for c in tach_csv(f)])

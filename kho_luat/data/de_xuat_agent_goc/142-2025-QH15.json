@@ -1,0 +1,39 @@
+{
+ "so_hieu": "142/2025/QH15",
+ "loai": "Luật",
+ "ten": "Luật phục hồi, phá sản",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2025-12-11",
+ "ngay_hieu_luc": "2026-03-01",
+ "cau_hieu_luc": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 3 năm 2026, trừ trường hợp quy định tại khoản 3 Điều 38 của Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2026.",
+ "thay_the": [
+  "51/2014/QH13",
+  "85/2025/QH15"
+ ],
+ "file": "142-2025-QH15__Luật Phục hồi, phá sản số 142-2025-QH15.docx",
+ "lenh": [
+  {
+   "lenh": "thay",
+   "bo_luat": "92/2015/QH13",
+   "chi_dan": "1. Sửa đổi, bổ sung điểm g khoản 1 Điều 214 của Bộ luật Tố tụng dân sự số 92/2015/QH13 đã được sửa đổi, bổ sung một số điều theo Bộ luật số 45/2019/QH14, Luật số 59/2020/QH14, Luật số 13/2022/QH15, Luật số 19/2023/QH15, Luật số 34/2024/QH15, Luật số 46/2024/QH15 và Luật số 85/2025/QH15 như sau:",
+   "khoan": "1",
+   "diem": "g",
+   "moi": [
+    "g) Theo quy định của pháp luật về phục hồi, phá sản;"
+   ],
+   "dieu": "214"
+  }
+ ],
+ "duyet": {},
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 6,
+   "ghi_cache": 9974,
+   "doc_cache": 9327,
+   "ra": 1034
+  },
+  "usd": 0.0372,
+  "ket_luan": "Tôi đã xử lý 1 chỉ dẫn: sửa điểm g khoản 1 Điều 214 của Bộ luật Tố tụng dân sự 2015 (dòng 881–882).\n\nCó một chỉ dẫn tôi chưa xử lý được: khoản 5 Điều 86 (dòng 892), thay hàng loạt cụm từ như \"pháp luật về phá sản\" thành \"pháp luật về phục hồi, phá sản\". Khoản này áp dụng chung cho mọi luật và nghị quyết của Quốc hội ban hành trước ngày Luật có hiệu lực, không nêu Điều nào của 4 bộ luật trong kho. Công cụ thay cụm từ lại bắt buộc phải chỉ rõ Điều, nên tôi không thể xác định chính xác các vị trí cần sửa.\n\nCác khoản 2, 3, 4 sửa Luật Bảo hiểm xã hội, Luật Tổ chức Tòa án nhân dân và Luật Phí và lệ phí. Đây đều là luật khác, không thuộc 4 bộ luật trong kho, nên tôi bỏ qua."
+ }
+}

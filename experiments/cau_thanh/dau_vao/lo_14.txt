@@ -1,0 +1,341 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô Điều của Bộ luật Hình sự 2015 (sửa đổi, bổ sung). Với MỖI Điều, hãy rút ra một **phiếu cấu thành** dạng JSON theo đúng mẫu bên dưới.
+
+Phiếu này sẽ được dùng để so khớp với lời kể của người dân (ví dụ: "em tôi 17 tuổi đánh nhau gây thương tích 15% cho người khác…"), nên phải ghi đúng các yếu tố pháp lý mà Điều quy định.
+
+# QUY TẮC
+
+1. **Chỉ dựa vào chữ của Điều.** Không thêm kiến thức ngoài, không suy diễn. Điều không nói thì để `null` hoặc `[]`.
+2. **Ghi ngắn bằng cụm từ**, không chép nguyên câu dài. Dùng từ ngữ pháp lý trong Điều.
+3. **Làm đủ mọi Điều trong lô, đúng thứ tự, không bỏ Điều nào.** Giữ nguyên mã Điều (ví dụ `BLHS_D134`).
+4. **Đầu ra: mỗi Điều một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` . Không viết gì ngoài các dòng JSON.
+5. Nếu bị cắt giữa chừng vì quá dài, dừng ở cuối một dòng hoàn chỉnh. Khi người dùng gõ "tiếp", viết tiếp từ Điều kế tiếp.
+
+# MẪU PHIẾU
+
+```
+{
+  "dieu": "BLHS_D134",
+  "loai": "toi_danh" | "quy_dinh_chung",
+  "ten": "tên Điều",
+
+  // ----- dùng cho loai = "toi_danh" -----
+  "khach_the": "quan hệ xã hội / lợi ích bị xâm phạm, vd: sức khỏe của người khác",
+  "doi_tuong_tac_dong": "người hoặc vật bị tác động, vd: người khác; tài sản; hàng cấm",
+  "chu_the": "chỉ ghi nếu Điều đòi hỏi chủ thể đặc biệt, vd: người có chức vụ, quyền hạn; người từ đủ 18 tuổi; nếu chủ thể thường thì null",
+  "hanh_vi": ["các hành vi khách quan, vd: cố ý gây thương tích", "gây tổn hại cho sức khỏe"],
+  "hau_qua": "hậu quả bắt buộc để cấu thành tội (khung cơ bản), null nếu tội cấu thành hình thức",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "mục đích/động cơ bắt buộc, vd: nhằm chiếm đoạt tài sản; null nếu không có",
+  "dieu_kien_khac": ["điều kiện cấu thành khác, vd: đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm"],
+  "cac_khung": [
+    {
+      "khoan": 1,
+      "hinh_phat": "vd: phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm",
+      "tinh_tiet": ["tình tiết của khoản này, vd: dùng hung khí nguy hiểm", "có tổ chức"],
+      "dinh_luong": [
+        {"dai_luong": "ty_le_ton_thuong", "tu": 11, "den": 30, "don_vi": "%"}
+      ]
+    }
+  ],
+
+  // ----- dùng cho loai = "quy_dinh_chung" (và cả tội danh nếu Điều có nói) -----
+  "van_de_xu_ly": ["vấn đề pháp lý Điều giải quyết, vd: điều kiện hưởng án treo", "thời gian thử thách"],
+  "ap_dung_cho": "đối tượng/trường hợp áp dụng, vd: người dưới 18 tuổi phạm tội; pháp nhân thương mại; null nếu chung",
+  "dieu_kien": ["điều kiện để áp dụng, vd: bị phạt tù không quá 03 năm", "có nhân thân tốt"],
+  "he_qua_phap_ly": ["kết quả khi áp dụng, vd: miễn chấp hành hình phạt tù có điều kiện"],
+
+  // ----- cho mọi Điều -----
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường người dân hay dùng khi gặp tình huống thuộc Điều này, vd: đánh người bị thương", "chém nhau"]
+}
+```
+
+# HƯỚNG DẪN CHI TIẾT
+
+- **`loai`**: Điều mô tả một tội cụ thể (có "Người nào… thì bị phạt…") là `toi_danh`. Còn lại (nguyên tắc, hình phạt, án treo, đồng phạm, thời hiệu, tình tiết tăng nặng/giảm nhẹ, người dưới 18 tuổi, pháp nhân…) là `quy_dinh_chung`.
+- Với `toi_danh`: điền nhóm trường tội danh. Chỉ điền `van_de_xu_ly`, `ap_dung_cho`, `dieu_kien`, `he_qua_phap_ly` nếu Điều thật sự có nói (vd: khoản miễn trách nhiệm hình sự). Còn không thì để `[]`/`null`.
+- Với `quy_dinh_chung`: điền nhóm quy định chung; các trường tội danh để `null`/`[]`, `cac_khung` là `[]`.
+- **`cac_khung`**: mỗi khoản có mức hình phạt riêng là một phần tử, đánh số khoản theo thứ tự xuất hiện (khoản 1, 2, 3…). Khoản chỉ quy định **hình phạt bổ sung** (phạt tiền, cấm đảm nhiệm chức vụ…) cũng ghi thành một phần tử, `tinh_tiet` để `[]`.
+- **`dinh_luong`**: chỉ ghi khi Điều có con số/khoảng cụ thể. Dùng các tên đại lượng sau:
+  - `ty_le_ton_thuong` (%), `so_nguoi` (người), `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan` (tuổi), `tuoi_nguoi_pham_toi` (tuổi), `khoi_luong` (gam/kilogam — ghi đúng đơn vị và thêm `"vat"`: tên chất/vật, vd heroin), `so_lan` (lần), `dien_tich` (m2/ha), `thoi_gian` (ngày/tháng/năm), `khac` (thêm `"ten"`).
+  - Ghi tiền theo số nguyên đồng, vd 50.000.000 đồng → `50000000`.
+  - "từ X trở lên" → `"tu": X, "den": null`; "dưới X" → `"tu": null, "den": X`.
+- **`cach_nguoi_dan_noi`**: là cách nói đời thường, KHÔNG chép lại từ ngữ luật.
+
+
+# DỮ LIỆU — LÔ 14 (17 Điều: BLHS_D281 … BLHS_D298)
+
+### BLHS_D281 | Tội vi phạm quy định về duy tu, sửa chữa, quản lý công trình giao thông
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội xâm phạm an toàn giao thông]
+Người nào có trách nhiệm trong việc duy tu, sửa chữa, quản lý công trình giao thông đường bộ, đường sắt, đường thủy, đường không mà có một trong các hành vi sau đây, dẫn đến hậu quả làm chết người, gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên hoặc gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121% hoặc gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng, thì bị phạt tù từ 06 tháng đến 03 năm:
+Không thực hiện hoặc thực hiện không đúng quy định về duy tu, bảo dưỡng, quản lý để công trình giao thông không bảo đảm an toàn kỹ thuật và tiêu chuẩn kỹ thuật;
+Không khắc phục kịp thời đối với công trình giao thông bị hư hỏng, đe dọa an toàn giao thông;
+Không thực hiện hoặc thực hiện không đúng biện pháp hướng dẫn, điều khiển giao thông, đặt biển hiệu, cọc tiêu, rào chắn ngăn ngừa tai nạn khi công trình giao thông đã bị hư hại mà chưa kịp hoặc đang tiến hành duy tu, sửa chữa;
+Không thực hiện hoặc thực hiện không đúng quy định về kiểm tra và thực hiện biện pháp bảo đảm an toàn giao thông trên đoạn đường đèo dốc nguy hiểm, đoạn đường có đá lở, đất sụt, nước ngập hoặc trên đoạn đường có nguy cơ không bảo đảm an toàn giao thông;
+Không có biện pháp xử lý kịp thời và biện pháp ngăn ngừa tai nạn khi phát hiện hoặc nhận được tin báo công trình giao thông thuộc thẩm quyền quản lý của mình bị hư hỏng;
+Không thực hiện hoặc thực hiện không đúng quy định về đặt tín hiệu phòng vệ khi thi công, sửa chữa công trình giao thông;
+Không thu dọn, thanh thải biển hiệu phòng vệ, rào chắn, phương tiện, vật liệu khi thi công xong;
+Vi phạm quy định khác về duy tu, sửa chữa, quản lý công trình giao thông.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 06 năm đến 15 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D282 | Tội chiếm đoạt tàu bay, tàu thủy
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội xâm phạm an toàn giao thông]
+Người nào dùng vũ lực, đe dọa dùng vũ lực hoặc dùng thủ đoạn khác nhằm chiếm đoạt tàu bay hoặc tàu thủy, thì bị phạt tù từ 07 năm đến 15 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm:
+Có tổ chức;
+Sử dụng vũ khí, phương tiện hoặc thủ đoạn nguy hiểm khác;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Chiếm đoạt tài sản từ 200.000.000 đồng đến dưới 500.000.000 đồng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù 20 năm hoặc tù chung thân:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người 31% trở lên;
+Chiếm đoạt tài sản 500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 100.000.000 đồng, phạt quản chế, cấm cư trú từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D283 | Tội điều khiển tàu bay vi phạm quy định về hàng không của nước Cộng hòa xã hội chủ nghĩa Việt Nam
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội xâm phạm an toàn giao thông]
+Người nào điều khiển tàu bay vào hoặc ra khỏi Việt Nam mà vi phạm quy định về hàng không của nước Cộng hòa xã hội chủ nghĩa Việt Nam, nếu không thuộc trường hợp quy định tại Điều 110 và Điều 111 của Bộ luật này, thì bị phạt tiền từ 100.000.000 đồng đến 300.000.000 đồng hoặc phạt tù từ 03 tháng đến 03 năm.
+Phạm tội gây hậu quả nghiêm trọng, thì bị phạt tiền từ 300.000.000 đồng đến 1.000.000.000 đồng hoặc phạt tù từ 02 năm đến 07 năm.
+Phạm tội gây hậu quả rất nghiêm trọng hoặc đặc biệt nghiêm trọng, thì bị phạt tiền từ 1.000.000.000 đồng đến 3.000.000.000 đồng hoặc phạt tù từ 05 năm đến 12 năm.
+
+### BLHS_D284 | Tội điều khiển phương tiện hàng hải vi phạm quy định về hàng hải của nước Cộng hòa xã hội chủ nghĩa Việt Nam
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội xâm phạm an toàn giao thông]
+Người nào điều khiển phương tiện hàng hải vào hoặc ra khỏi Việt Nam hoặc đi qua lãnh hải Việt Nam mà thực hiện một trong các hành vi sau đây, nếu không thuộc trường hợp quy định tại Điều 110 và Điều 111 của Bộ luật này, thì bị phạt tiền từ 50.000.000 đồng đến 200.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm:
+Chạy quá tốc độ cho phép trong vùng nước cảng biển;
+Chạy không đúng vùng được phép hoạt động theo quy định;
+Không thực hiện hoặc thực hiện không đầy đủ thủ tục vào cảng, rời cảng, chế độ hoa tiêu, thủ tục neo, đậu, cập cầu, cập mạn, quy định về trật tự vệ sinh, an toàn cháy nổ, phòng ngừa ô nhiễm môi trường;
+Không thực hiện hoặc thực hiện không đúng quy định về đi, tránh nhau, vượt nhau, nhường đường trong hoạt động giao thông hàng hải hoặc phương tiện giao thông hàng hải không có, không bảo đảm về còi, chuông, kẻng theo âm lượng quy định;
+Không bảo đảm về đèn hành trình, đèn hiệu theo tiêu chuẩn quy định, không thực hiện hoặc thực hiện không đúng việc phát tín hiệu về âm hiệu, tín hiệu ánh sáng.
+Phạm tội gây hậu quả nghiêm trọng, thì bị phạt tiền từ 200.000.000 đồng đến 500.000.000 đồng hoặc phạt tù từ 01 năm đến 03 năm.
+Phạm tội gây hậu quả rất nghiêm trọng hoặc đặc biệt nghiêm trọng, thì bị phạt tiền từ 500.000.000 đồng đến 1.500.000.000 đồng hoặc phạt tù từ 03 năm đến 07 năm.
+
+### BLHS_D285 | Tội sản xuất, mua bán, trao đổi hoặc tặng cho công cụ, thiết bị, phần mềm để sử dụng vào mục đích trái pháp luật
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào sản xuất, mua bán, trao đổi hoặc tặng cho công cụ, thiết bị, phần mềm có tính năng tấn công mạng máy tính, mạng viễn thông, phương tiện điện tử để sử dụng vào mục đích trái pháp luật, thì bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 500.000.000 đồng hoặc phạt tù từ 01 năm đến 05 năm:
+Có tổ chức;
+Phạm tội 02 lần trở lên;
+Có tính chất chuyên nghiệp;
+Thu lợi bất chính từ 50.000.000 đồng đến dưới 500.000.000 đồng;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 1.000.000.000 đồng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 500.000.000 đồng đến 1.000.000.000 đồng hoặc phạt tù từ 03 năm đến 07 năm:
+Thu lợi bất chính 500.000.000 đồng trở lên;
+Gây thiệt hại về tài sản 1.000.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 100.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D286 | Tội phát tán chương trình tin học gây hại cho hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào cố ý phát tán chương trình tin học gây hại cho mạng máy tính, mạng viễn thông, phương tiện điện tử thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 50.000.000 đồng đến 200.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Thu lợi bất chính từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+Gây thiệt hại từ 50.000.000 đồng đến dưới 300.000.000 đồng;
+Làm lây nhiễm từ 50 phương tiện điện tử đến dưới 200 phương tiện điện tử hoặc hệ thống thông tin có từ 50 người sử dụng đến dưới 200 người sử dụng;
+Đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 200.000.000 đồng đến 500.000.000 đồng hoặc phạt tù từ 03 năm đến 07 năm:
+Có tổ chức;
+Thu lợi bất chính từ 200.000.000 đồng đến dưới 500.000.000 đồng;
+Gây thiệt hại từ 300.000.000 đồng đến dưới 1.000.000.000 đồng;
+Làm lây nhiễm từ 200 phương tiện điện tử đến dưới 500 phương tiện điện tử hoặc hệ thống thông tin có từ 200 người sử dụng đến dưới 500 người sử dụng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 12 năm:
+Đối với hệ thống dữ liệu thuộc bí mật nhà nước; hệ thống thông tin phục vụ quốc phòng, an ninh;
+Đối với cơ sở hạ tầng thông tin quốc gia; hệ thống thông tin điều hành lưới điện quốc gia; hệ thống thông tin tài chính, ngân hàng; hệ thống thông tin điều khiển giao thông;
+Thu lợi bất chính 500.000.000 đồng trở lên;
+Gây thiệt hại 1.000.000.000 đồng trở lên;
+Làm lây nhiễm 500 phương tiện điện tử trở lên hoặc hệ thống thông tin có từ 500 người sử dụng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 30.000.000 đồng đến 200.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D287 | Tội cản trở hoặc gây rối loạn hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào tự ý xóa, làm tổn hại hoặc thay đổi phần mềm, dữ liệu điện tử hoặc ngăn chặn trái phép việc truyền tải dữ liệu của mạng máy tính, mạng viễn thông, phương tiện điện tử hoặc có hành vi khác cản trở hoặc gây rối loạn hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử thuộc một trong các trường hợp sau đây, nếu không thuộc trường hợp quy định tại Điều 286 và Điều 289 của Bộ luật này, thì bị phạt tiền từ 30.000.000 đồng đến 200.000.000 đồng hoặc phạt tù từ 06 tháng đến 03 năm:
+Thu lợi bất chính từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+Gây thiệt hại từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Làm tê liệt, gián đoạn, ngưng trệ hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử từ 30 phút đến dưới 24 giờ hoặc từ 03 lần đến dưới 10 lần trong thời gian 24 giờ;
+Làm đình trệ hoạt động của cơ quan, tổ chức từ 24 giờ đến dưới 72 giờ;
+Đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 200.000.000 đồng đến 1.000.000.000 đồng hoặc phạt tù từ 03 năm đến 07 năm:
+Có tổ chức;
+Lợi dụng quyền quản trị mạng máy tính, mạng viễn thông;
+Tái phạm nguy hiểm;
+Thu lợi bất chính từ 200.000.000 đồng đến dưới 1.000.000.000 đồng;
+Gây thiệt hại từ 500.000.000 đồng đến dưới 1.500.000.000 đồng;
+Làm tê liệt, gián đoạn, ngưng trệ hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử từ 24 giờ đến dưới 168 giờ hoặc từ 10 lần đến dưới 50 lần trong thời gian 24 giờ;
+Làm đình trệ hoạt động của cơ quan, tổ chức từ 72 giờ đến dưới 168 giờ.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 12 năm:
+Đối với hệ thống dữ liệu thuộc bí mật nhà nước; hệ thống thông tin phục vụ quốc phòng, an ninh;
+Đối với cơ sở hạ tầng thông tin quốc gia; hệ thống thông tin điều hành lưới điện quốc gia; hệ thống thông tin tài chính, ngân hàng; hệ thống thông tin điều khiển giao thông;
+Thu lợi bất chính 1.000.000.000 đồng trở lên;
+Gây thiệt hại 1.500.000.000 đồng trở lên;
+Làm tê liệt, gián đoạn, ngưng trệ hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử 168 giờ trở lên hoặc 50 lần trở lên trong thời gian 24 giờ;
+Làm đình trệ hoạt động của cơ quan, tổ chức 168 giờ trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 30.000.000 đồng đến 200.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D288 | Tội đưa hoặc sử dụng trái phép thông tin mạng máy tính, mạng viễn thông
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào thực hiện một trong các hành vi sau đây, thu lợi bất chính từ 50.000.000 đồng đến dưới 200.000.000 đồng hoặc gây thiệt hại từ 100.000.000 đồng đến dưới 500.000.000 đồng hoặc gây dư luận xấu làm giảm uy tín của cơ quan, tổ chức, cá nhân, thì bị phạt tiền từ 30.000.000 đồng đến 200.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc bị phạt tù từ 06 tháng đến 03 năm:
+Đưa lên mạng máy tính, mạng viễn thông những thông tin trái với quy định của pháp luật, nếu không thuộc một trong các trường hợp quy định tại các Điều 117, 155, 156 và 326 của Bộ luật này;
+Mua bán, trao đổi, tặng cho, sửa chữa, thay đổi hoặc công khai hóa thông tin riêng hợp pháp của cơ quan, tổ chức, cá nhân trên mạng máy tính, mạng viễn thông mà không được phép của chủ sở hữu thông tin đó;
+Hành vi khác sử dụng trái phép thông tin trên mạng máy tính, mạng viễn thông.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 200.000.000 đồng đến 1.000.000.000 đồng hoặc phạt tù từ 02 năm đến 07 năm:
+Có tổ chức;
+Lợi dụng quyền quản trị mạng máy tính, mạng viễn thông;
+Thu lợi bất chính 200.000.000 đồng trở lên;
+Gây thiệt hại 500.000.000 đồng trở lên;
+Xâm phạm bí mật cá nhân dẫn đến người bị xâm phạm tự sát;
+Gây ảnh hưởng xấu đến an ninh, trật tự, an toàn xã hội hoặc quan hệ đối ngoại của Việt Nam;
+Dẫn đến biểu tình.
+Người phạm tội còn có thể bị phạt tiền từ 20.000.000 đồng đến 200.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D289 | Tội xâm nhập trái phép vào mạng máy tính, mạng viễn thông hoặc phương tiện điện tử của người khác
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào cố ý vượt qua cảnh báo, mã truy cập, tường lửa, sử dụng quyền quản trị của người khác hoặc bằng phương thức khác xâm nhập trái phép vào mạng máy tính, mạng viễn thông hoặc phương tiện điện tử của người khác chiếm quyền điều khiển; can thiệp vào chức năng hoạt động của phương tiện điện tử; lấy cắp, thay đổi, hủy hoại, làm giả dữ liệu hoặc sử dụng trái phép các dịch vụ, thì bị phạt tiền từ 50.000.000 đồng đến 300.000.000 đồng hoặc phạt tù từ 01 năm đến 05 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 300.000.000 đồng đến 1.000.000.000 đồng hoặc bị phạt tù từ 03 năm đến 07 năm:
+Có tổ chức;
+Lợi dụng chức vụ, quyền hạn;
+Thu lợi bất chính từ 200.000.000 đồng đến dưới 500.000.000 đồng;
+Gây thiệt hại từ 300.000.000 đồng đến dưới 1.000.000.000 đồng;
+Đối với trạm trung chuyển internet quốc gia, hệ thống cơ sở dữ liệu tên miền và hệ thống máy chủ tên miền quốc gia;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 12 năm:
+Đối với hệ thống dữ liệu thuộc bí mật nhà nước; hệ thống thông tin phục vụ quốc phòng, an ninh;
+Đối với cơ sở hạ tầng thông tin quốc gia; hệ thống thông tin điều hành lưới điện quốc gia; hệ thống thông tin tài chính, ngân hàng; hệ thống thông tin điều khiển giao thông;
+Thu lợi bất chính 500.000.000 đồng trở lên;
+Gây thiệt hại 1.000.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D290 | Tội sử dụng mạng máy tính, mạng viễn thông, phương tiện điện tử thực hiện hành vi chiếm đoạt tài sản
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào sử dụng mạng máy tính, mạng viễn thông hoặc phương tiện điện tử thực hiện một trong những hành vi sau đây, nếu không thuộc một trong các trường hợp quy định tại Điều 173 và Điều 174 của Bộ luật này, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Sử dụng thông tin về tài khoản, thẻ ngân hàng của cơ quan, tổ chức, cá nhân để chiếm đoạt tài sản của chủ tài khoản, chủ thẻ hoặc thanh toán hàng hóa, dịch vụ;
+Làm, tàng trữ, mua bán, sử dụng, lưu hành thẻ ngân hàng giả nhằm chiếm đoạt tài sản của chủ tài khoản, chủ thẻ hoặc thanh toán hàng hóa, dịch vụ;
+Truy cập bất hợp pháp vào tài khoản của cơ quan, tổ chức, cá nhân nhằm chiếm đoạt tài sản;
+Lừa đảo trong thương mại điện tử, thanh toán điện tử, kinh doanh tiền tệ, huy động vốn, kinh doanh đa cấp hoặc giao dịch chứng khoán qua mạng nhằm chiếm đoạt tài sản;
+Thiết lập, cung cấp trái phép dịch vụ viễn thông, internet nhằm chiếm đoạt tài sản.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:
+Có tổ chức;
+Phạm tội 02 lần trở lên;
+Có tính chất chuyên nghiệp;
+Số lượng thẻ giả từ 50 thẻ đến dưới 200 thẻ;
+Chiếm đoạt tài sản trị giá từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+Gây thiệt hại từ 50.000.000 đồng đến dưới 300.000.000 đồng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Chiếm đoạt tài sản trị giá từ 200.000.000 đồng đến dưới 500.000.000 đồng;
+Gây thiệt hại từ 300.000.000 đồng đến dưới 500.000.000 đồng;
+Số lượng thẻ giả từ 200 thẻ đến dưới 500 thẻ.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm:
+Chiếm đoạt tài sản trị giá 500.000.000 đồng trở lên;
+Gây thiệt hại 500.000.000 đồng trở lên;
+Số lượng thẻ giả 500 thẻ trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D291 | Tội thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng của người khác với số lượng từ 20 tài khoản đến dưới 50 tài khoản hoặc thu lợi bất chính từ 20.000.000 đồng đến dưới 50.000.000 đồng, thì bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm.
+Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 200.000.000 đồng hoặc phạt tù từ 03 tháng đến 02 năm:
+Thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng của người khác với số lượng từ 50 tài khoản đến dưới 200 tài khoản;
+Có tổ chức;
+Có tính chất chuyên nghiệp;
+Thu lợi bất chính từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tiền từ 200.000.000 đồng đến 500.000.000 đồng hoặc phạt tù từ 02 năm đến 07 năm:
+Thu thập, tàng trữ, trao đổi, mua bán, công khai hóa trái phép thông tin về tài khoản ngân hàng của người khác với số lượng 200 tài khoản trở lên;
+Thu lợi bất chính 200.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D293 | Tội sử dụng trái phép tần số vô tuyến điện dành riêng cho mục đích cấp cứu, an toàn, tìm kiếm, cứu hộ, cứu nạn, quốc phòng, an ninh
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào sử dụng trái phép tần số vô tuyến điện dành riêng cho mục đích cấp cứu, an toàn, tìm kiếm, cứu hộ, cứu nạn, quốc phòng, an ninh vào mục đích khác gây thiệt hại từ 200.000.000 đồng đến dưới 500.000.000 đồng hoặc đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm, thì bị phạt tiền từ 50.000.000 đồng đến 100.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 01 năm đến 05 năm:
+Có tổ chức;
+Gây thiệt hại 500.000.000 đồng trở lên;
+Tái phạm nguy hiểm.
+
+### BLHS_D294 | Tội cố ý gây nhiễu có hại
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Tội phạm trong lĩnh vực công nghệ thông tin, mạng viễn thông]
+Người nào cố ý gây nhiễu có hại, cản trở hoạt động bình thường của hệ thống thông tin vô tuyến điện gây thiệt hại từ 200.000.000 đồng đến dưới 500.000.000 đồng hoặc đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm, thì bị phạt tiền từ 50.000.000 đồng đến 100.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau, thì bị phạt tù từ 01 năm đến 05 năm:
+Có tổ chức;
+Gây thiệt hại 500.000.000 đồng trở lên;
+Tái phạm nguy hiểm.
+
+### BLHS_D295 | Tội vi phạm quy định về an toàn lao động, vệ sinh lao động, về an toàn ở nơi đông người
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào vi phạm quy định về an toàn lao động, vệ sinh lao động, về an toàn ở nơi đông người gây thiệt hại cho người khác thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 01 người mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng;
+Là người có trách nhiệm về an toàn lao động, vệ sinh lao động, về an toàn ở nơi đông người.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 06 năm đến 12 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Vi phạm quy định về an toàn lao động, vệ sinh lao động, về an toàn ở nơi đông người trong trường hợp có khả năng thực tế dẫn đến hậu quả quy định tại một trong các điểm a, b và c khoản 3 Điều này nếu không được ngăn chặn kịp thời, thì bị phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D296 | Tội vi phạm quy định về sử dụng người lao động dưới 16 tuổi
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào sử dụng người lao động dưới 16 tuổi làm công việc nặng nhọc, nguy hiểm hoặc tiếp xúc với chất độc hại theo danh mục mà Nhà nước quy định thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 30.000.000 đồng đến 200.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 31% đến 60%.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Phạm tội 02 lần trở lên;
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 12 năm:
+Làm chết 02 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 122% trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D297 | Tội cưỡng bức lao động
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào dùng vũ lực, đe dọa dùng vũ lực hoặc thủ đoạn khác ép buộc người khác phải lao động thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 50.000.000 đồng đến 200.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 01 người mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 31% đến 60%.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:
+Có tổ chức;
+Đối với người dưới 16 tuổi, phụ nữ mà biết là có thai, người già yếu, người khuyết tật nặng hoặc khuyết tật đặc biệt nặng;
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 01 người mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 12 năm:
+Làm chết 02 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 122% trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 30.000.000 đồng đến 100.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D298 | Tội vi phạm quy định về xây dựng gây hậu quả nghiêm trọng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào vi phạm quy định về xây dựng trong lĩnh vực khảo sát, thiết kế, thi công, sử dụng nguyên liệu, vật liệu, máy móc, giám sát, nghiệm thu công trình hoặc lĩnh vực khác thuộc một trong các trường hợp sau đây, nếu không thuộc trường hợp quy định tại Điều 224 và Điều 281 của Bộ luật này, thì bị phạt tiền từ 50.000.000 đồng đến 500.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 30.000.000 đồng đến 100.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.

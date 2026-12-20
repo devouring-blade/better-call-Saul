@@ -3,7 +3,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
-retrieval/eval/ket_qua/
-retrieval/eval/cache/
-sao_luu/
-data_processing/kho/
+kho_luat/data/*.log
+retrieval/data/emb_*.npz
+agent/data/
+experiments/*/data/
+experiments/*/raw/

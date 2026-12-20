@@ -1,0 +1,63 @@
+{
+ "so_hieu": "19/2023/QH15",
+ "loai": "Luật",
+ "ten": "Luật bảo vệ quyền lợi người tiêu dùng",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2023-06-20",
+ "ngay_hieu_luc": "2024-07-01",
+ "cau_hieu_luc": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2024.",
+ "thay_the": [
+  "59/2010/QH12",
+  "35/2018/QH14"
+ ],
+ "file": "19-2023-QH15__Luật Bảo vệ quyền lợi người tiêu dùng số 19-2023-QH15.docx",
+ "lenh": [
+  {
+   "lenh": "thay",
+   "bo_luat": "92/2015/QH13",
+   "chi_dan": "1. Sửa đổi, bổ sung điểm b khoản 3 Điều 191 như sau:",
+   "khoan": "3",
+   "diem": "b",
+   "moi": [
+    "b) Tiến hành thủ tục thụ lý vụ án theo thủ tục thông thường hoặc theo thủ tục rút gọn nếu vụ án có đủ điều kiện để giải quyết theo thủ tục rút gọn quy định tại khoản 1 hoặc khoản 5 Điều 317 của Bộ luật này;"
+   ],
+   "dieu": "191"
+  },
+  {
+   "lenh": "chen",
+   "bo_luat": "92/2015/QH13",
+   "chi_dan": "b) Bổ sung khoản 5 vào sau khoản 4 như sau:",
+   "khoan": "4",
+   "diem": null,
+   "moi": [
+    "5. Điều kiện áp dụng thủ tục rút gọn trong việc giải quyết vụ án dân sự về bảo vệ quyền lợi người tiêu dùng có giá trị giao dịch dưới 100 triệu đồng được thực hiện theo quy định tại khoản 2 Điều 70 của Luật Bảo vệ quyền lợi người tiêu dùng."
+   ],
+   "dieu": "317"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "92/2015/QH13",
+   "chi_dan": "a) Sửa đổi, bổ sung đoạn mở đầu khoản 1 như sau:",
+   "khoan": "1",
+   "diem": null,
+   "cu": "Tòa án giải quyết vụ án theo thủ tục rút gọn khi có đủ các điều kiện sau đây:",
+   "moi": "Trừ trường hợp quy định tại khoản 5 Điều này, Tòa án giải quyết vụ án theo thủ tục rút gọn khi có đủ các điều kiện sau đây:",
+   "dieu": "317"
+  }
+ ],
+ "duyet": {
+  "92/2015/QH13 191": "duyet",
+  "92/2015/QH13 317": "duyet"
+ },
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 8,
+   "ghi_cache": 10232,
+   "doc_cache": 17650,
+   "ra": 1294
+  },
+  "usd": 0.0421,
+  "ket_luan": "Tôi đã xử lý 3 chỉ dẫn, tất cả đều sửa Bộ luật Tố tụng dân sự 92/2015/QH13:\n- Điều 191 khoản 3 điểm b: thay bằng dòng 690.\n- Điều 317 khoản 1: sửa đoạn mở đầu bằng cách thay cụm từ, thêm \"Trừ trường hợp quy định tại khoản 5 Điều này,\".\n- Điều 317 khoản 5: chèn dòng 695 vào sau khoản 4.\n\nKhông có chỉ dẫn nào bị bỏ sót hay không xử lý được. Văn bản này không có chỉ dẫn nào sửa ba bộ luật còn lại."
+ }
+}

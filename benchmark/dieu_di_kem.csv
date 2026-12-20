@@ -1,0 +1,499 @@
+﻿id,bo_luat,dieu_rieng,dieu_chung,loai,ghi_chu
+DS-0005,BLDS,623 651,149,that,thời hiệu thừa kế chia di sản
+DS-0006,BLDS,623,149,that,hỏi thời hiệu khởi kiện chia di sản
+DS-0007,BLDS,623,149,that,thời hiệu chia di sản người vợ đầu
+DS-0008,BLDS,621 644 658,21,that,"con Ngọc chưa thành niên, hưởng di sản không phụ thuộc di chúc"
+DS-0011,BLDS,429,105,that,xác định tài sản là tiền vay
+DS-0011,BLDS,429,155,that,thời hiệu không áp dụng khi bảo vệ quyền sở hữu
+DS-0021,BLDS,623 688,149,that,thời hiệu chia di sản bất động sản
+DS-0052,BLDS,428,156,that,"bất khả kháng, câu hỏi nêu khái niệm"
+DS-0072,BLDS,429,155,that,"thời hiệu khởi kiện, khái niệm"
+DS-0077,BLDS,317 320 323,133,that,bảo vệ người thứ ba ngay tình khi giao dịch vô hiệu
+DS-0078,BLDS,428,127,that,"lừa dối, câu hỏi nêu khái niệm"
+DS-0084,BLDS,213,130,that,"vô hiệu từng phần, câu hỏi nêu khái niệm"
+DS-0113,BLDS,328,119,that,"hình thức hợp đồng đặt cọc, công chứng"
+DS-0126,BLDS,620,19,that,năng lực hành vi người khuyết tật
+DS-0126,BLDS,620,22,that,mất năng lực hành vi dân sự
+DS-0126,BLDS,620,116,that,"định nghĩa giao dịch, hỗ trợ"
+DS-0126,BLDS,620,117,that,điều kiện hiệu lực văn bản từ chối
+DS-0134,BLDS,459,21,that,con 8 tuổi chưa thành niên
+DS-0134,BLDS,459,136,that,đại diện theo pháp luật của cha mẹ
+DS-0134,BLDS,459,141,that,"phạm vi đại diện, hỗ trợ"
+DS-0153,BLDS,360 554 556 557,119,that,nhân viên đồng ý gửi xe bằng lời nói
+DS-0158,BLDS,463 466 468,119,that,vay thỏa thuận miệng
+DS-0170,BLDS,170 427 428 430,116,that,giao dịch dân sự mua bán bò
+DS-0170,BLDS,170 427 428 430,117,that,điều kiện có hiệu lực mua bán
+DS-0183,BLDS,400 401,117,that,hiệu lực hợp đồng người không biết chữ
+DS-0196,BLDS,328,126,that,nhầm lẫn khi ghi sai số tiền
+DS-0243,BLDS,351,156,that,bất khả kháng do dịch bệnh
+DS-0262,BLDS,617 618 630 645,123,that,điều cấm của luật với di chúc cấm bán
+DS-0266,BLDS,463 466,116,that,"định nghĩa giao dịch, hỗ trợ"
+DS-0266,BLDS,463 466,117,that,điều kiện hiệu lực hợp đồng vay
+DS-0266,BLDS,463 466,119,that,hình thức vay miệng
+DS-0268,BLDS,457 459 462,117,that,tặng cho vô hiệu
+DS-0274,BLDS,586 599,74,sai_ma,Điều 74 Luật Hôn nhân và gia đình 2014
+DS-0276,BLDS,328 420,117,that,hiệu lực hợp đồng đặt cọc tẩy xóa
+DS-0290,BLDS,651,129,that,"giấy viết tay, công chứng hợp đồng"
+DS-0292,BLDS,167,32,sai_ma,Điều 32 Luật Hôn nhân và gia đình 2014
+DS-0292,BLDS,167,133,hoi_thang,câu hỏi nêu thẳng Điều 133
+DS-0314,BLDS,360 419,13,that,bồi thường thiệt hại hợp đồng
+DS-0319,BLHS,389 390,14,that,Điều 390 dẫn chiếu trực tiếp
+DS-0319,BLHS,389 390,19,that,Điều 390 dẫn chiếu trực tiếp
+DS-0321,BLDS,418 472 475,132,sai_ma,Điều 132 Luật Nhà ở 2014
+DS-0324,BLDS,569,8,sai_ma,Điều 8 Quy chế tiền tiết kiệm QĐ 1160/2004/QĐ-NHNN
+DS-0324,BLDS,569,138,that,đại diện theo ủy quyền
+DS-0328,BLDS,360,13,that,bồi thường khi không thỏa thuận
+DS-0332,BLDS,304 453,117,that,điều kiện hiệu lực giao dịch đứng tên hộ
+DS-0332,BLDS,304 453,122,that,giao dịch vô hiệu do thiếu điều kiện
+DS-0341,BLDS,328 351,156,that,bất khả kháng do covid
+DS-0348,BLDS,620,22,that,"cậu bị tâm thần, mất năng lực hành vi"
+DS-0348,BLDS,620,46,that,giám hộ cho cậu
+DS-0348,BLDS,620,52,ghep,"giám hộ người chưa thành niên, không áp dụng cậu"
+DS-0348,BLDS,620,53,that,giám hộ đương nhiên người mất năng lực
+DS-0392,BLDS,429,155,that,thời hiệu khởi kiện
+DS-0411,BLDS,277,40,that,nơi cư trú xác định địa điểm giao hàng
+VM-0006,BLHS,142 145,50,that,căn cứ quyết định hình phạt
+VM-0011,BLHS,173,52,that,"tái phạm, tăng nặng"
+VM-0016,BLHS,260,52,hoi_thang,câu hỏi nêu thẳng điểm i khoản 1 Điều 52
+VM-0026,BLHS,134 304,51,that,tình tiết giảm nhẹ bồi thường
+VM-0038,BLDS,567,84,that,"chi nhánh không phải pháp nhân, xác định bị kiện"
+VM-0039,BLDS,567,84,that,chi nhánh không phải pháp nhân
+VM-0045,BLDS,401,117,that,hợp đồng chuyển nhượng hợp pháp có trước
+VM-0051,BLDS,213,130,that,"vô hiệu từng phần, câu hỏi nêu khái niệm"
+VM-0068,BLDS,429,155,that,thời hiệu khởi kiện
+VM-0069,BLDS,429,155,that,"thời hiệu, không áp dụng khi bảo vệ sở hữu"
+VM-0073,BLHS,255,17,that,"phạm tội có tổ chức, khái niệm"
+VM-0100,BLDS,429,3,that,"nguyên tắc cơ bản, vai trò yếu"
+VM-0110,BLDS,317 320 323,133,that,bảo vệ người thứ ba ngay tình
+VM-0151,BLHS,248 249 321,48,sai_ma,Điều 48 BLHS 1999
+VM-0151,BLHS,248 249 321,52,that,"phạm tội 02 lần trở lên, khái niệm"
+VM-0153,BLHS,201,46,that,biện pháp tư pháp liên quan án phí dân sự
+VM-0153,BLHS,201,52,hoi_thang,câu hỏi nêu thẳng điểm g khoản 1 Điều 52
+VM-0185,BLDS,357 463 468,14,that,áp dụng tương tự khi chưa có điều luật
+HS-0004,BLHS,117,28,that,thời hiệu truy cứu TNHS
+HS-0008,BLHS,323,52,that,phạm tội 02 lần trở lên
+HS-0019,BLHS,123,52,that,"tình tiết tăng nặng cố tình đến cùng, yếu"
+HS-0035,BLHS,134,9,that,phân loại tội phạm xác định thời hạn
+HS-0086,BLHS,174,29,hoi_thang,câu hỏi nêu thẳng khoản 3 Điều 29
+HS-0087,BLDS,494 496,62,sai_ma,Điều 62 BLTTHS 2015 (bị hại)
+HS-0100,BLHS,173,12,that,tuổi chịu TNHS của Hòa
+HS-0106,BLHS,353,52,hoi_thang,câu hỏi nêu thẳng điểm g khoản 1 Điều 52
+HS-0147,BLHS,142 145,50,that,căn cứ quyết định hình phạt
+HS-0161,BLHS,146,51,hoi_thang,câu hỏi nêu thẳng điểm i khoản 1 Điều 51
+HS-0161,BLHS,146,52,ghep,"trả lời không nhắc Điều 52, nhãn thừa"
+HS-0162,BLHS,134,51,that,tình tiết giảm nhẹ bị đe dọa
+HS-0163,BLHS,134,51,that,tình tiết giảm nhẹ phạm tội lần đầu
+HS-0183,BLHS,255,17,that,"phạm tội có tổ chức, khái niệm"
+HS-0184,BLHS,389 390,2,that,Điều 2 BLHS 2015 cơ sở trách nhiệm hình sự
+HS-0184,BLHS,389 390,14,that,phân loại tội phạm điều kiện không tố giác
+HS-0184,BLHS,389 390,19,that,câu hỏi nêu khái niệm không tố giác
+HS-0198,BLHS,158,1,sai_ma,Điều 1 Luật sửa đổi BLHS 2017
+HS-0199,BLHS,382,2,sai_ma,Điều 2 Luật sửa đổi BLHS 2017
+HS-0200,BLHS,141 142 143 144 145 146,12,that,tuổi chịu TNHS người chưa thành niên
+HS-0207,BLHS,155,2,sai_ma,Điều 2 Luật sửa đổi BLHS 2017
+HS-0212,BLHS,134 178,15,that,phạm tội chưa đạt ném bom xăng
+HS-0221,BLHS,123 134,40,that,không áp dụng tử hình
+HS-0221,BLHS,123 134,52,that,tăng nặng tái phạm
+HS-0221,BLHS,123 134,53,that,tái phạm
+HS-0221,BLHS,123 134,65,that,án treo phạm tội mới trong thời gian thử thách
+HS-0224,BLHS,203,79,that,"dẫn chiếu trong khung hình phạt pháp nhân, yếu"
+HS-0226,BLHS,142 144 145,45,that,tước quân hàm khi bị kết án
+HS-0227,BLHS,321,33,that,trừ thời gian tạm giữ vào hình phạt
+HS-0229,BLHS,353 354,27,that,thời hiệu truy cứu TNHS
+HS-0229,BLHS,353 354,28,that,không áp dụng thời hiệu
+HS-0233,BLHS,289,65,that,hỏi án treo
+HS-0236,BLHS,321,70,that,hỏi xóa án tích
+HS-0251,BLHS,134,21,that,người mắc bệnh tâm thần
+HS-0251,BLDS,586,22,that,mất năng lực hành vi dân sự
+HS-0257,BLHS,123,52,that,tình tiết tăng nặng phụ nữ có thai
+HS-0258,BLHS,122 134,9,that,phân loại tội phạm xác định tiền bảo lĩnh
+HS-0263,BLHS,124,17,that,đồng phạm khi giấu tội
+HS-0290,BLHS,134,52,that,tình tiết côn đồ
+HS-0291,BLHS,173,48,sai_ma,Điều 48 BLHS 1999
+HS-0291,BLHS,173,52,that,phạm tội chuyên nghiệp
+HS-0292,BLHS,173,62,that,miễn chấp hành hình phạt do lập công
+HS-0305,BLHS,194,52,that,tăng nặng lợi dụng dịch bệnh
+HS-0308,BLHS,123 319,8,that,"khái niệm tội phạm phân biệt tội danh, yếu"
+HS-0311,BLHS,123,15,that,"phạm tội chưa đạt, tự tử cùng con"
+HS-0311,BLHS,123,57,that,hình phạt tội chưa đạt
+HS-0314,BLHS,319,104,sai_ma,"gõ nhầm, nội dung trích là Điều 141 hiếp dâm"
+HS-0319,BLHS,260 264,65,that,câu hỏi nêu khái niệm án treo
+HS-0322,BLHS,250,9,that,phân loại tội phạm
+HS-0322,BLHS,250,12,that,tuổi chịu TNHS 11 tuổi
+HS-0327,BLHS,141,9,that,phân loại tội phạm
+HS-0327,BLHS,141,12,that,tuổi chịu TNHS 14 tuổi
+HS-0335,BLHS,250,53,that,tái phạm nguy hiểm
+HS-0335,BLHS,250,70,that,xóa án tích
+HS-0341,BLHS,260,5,that,hiệu lực BLHS với người nước ngoài
+HS-0343,BLHS,249 251 321 322 389 390,19,that,không tố giác tội phạm
+HS-0343,BLHS,249 251 321 322 389 390,47,that,tịch thu vật tiền phạm tội
+HS-0348,BLHS,134 135 136,65,that,câu hỏi nêu khái niệm án treo
+HS-0353,BLDS,592,32,that,quyền đối với hình ảnh
+HS-0353,BLDS,592,34,that,danh dự nhân phẩm
+HS-0367,BLHS,173,51,that,trả lại tài sản là tình tiết giảm nhẹ
+HS-0367,BLHS,173,73,sai_ma,"gõ nhầm, nội dung trích là Điều 173"
+TV-0008,BLHS,322,8,that,dấu hiệu pháp lý của tội phạm
+TV-0024,BLDS,292 297,108,that,tài sản hình thành trong tương lai
+TV-0027,BLHS,168 304,9,that,phân loại tội phạm xác định thời hạn điều tra
+TV-0028,BLHS,123,21,that,"rối loạn nhân cách, năng lực TNHS"
+TV-0033,BLHS,123 124,27,ghep,"mục phụ về thời hiệu, Q chỉ hỏi tội danh"
+TV-0033,BLHS,123 124,70,ghep,"mục phụ về xóa án tích, Q chỉ hỏi tội danh"
+TV-0051,BLDS,565 566 569,116,that,"định nghĩa giao dịch, yếu"
+TV-0051,BLDS,565 566 569,117,that,hình thức là điều kiện hiệu lực
+TV-0051,BLDS,565 566 569,119,that,hình thức lời nói của ủy quyền
+TV-0061,BLHS,201,52,that,phạm tội 02 lần trở lên với cho vay lãi nặng
+TV-0077,BLHS,354,40,that,tử hình với nhận hối lộ
+TV-0106,BLHS,383,19,that,"dẫn chiếu trong Điều 383, yếu"
+TV-0119,BLDS,504 585 600,13,that,bồi thường thiệt hại tài xế gây tai nạn
+TV-0135,BLHS,146 147,67,ghep,"mục phụ hoãn chấp hành hình phạt, Q không hỏi"
+TV-0135,BLHS,146 147,68,ghep,"mục phụ tạm đình chỉ chấp hành, Q không hỏi"
+TV-0138,BLDS,556 557,119,that,hình thức gửi xe bằng lời nói
+TV-0140,BLHS,361 362,9,ghep,"mục thời hiệu tự thêm, Q không hỏi"
+TV-0140,BLHS,361 362,27,ghep,"mục thời hiệu tự thêm, Q không hỏi"
+TV-0176,BLHS,353 354,27,that,câu hỏi về thời hiệu truy cứu
+TV-0176,BLHS,353 354,28,that,"trốn truy nã, không áp dụng thời hiệu"
+TV-0181,BLHS,358 389,51,ghep,mục tình tiết giảm nhẹ tự thêm
+TV-0183,BLHS,123 128 389,51,ghep,mục giảm nhẹ khai báo thành khẩn tự thêm
+TV-0183,BLHS,123 128 389,52,ghep,dự thảo hướng dẫn Điều 51 52 tự thêm
+TV-0185,BLHS,358,12,that,chủ thể trong yếu tố cấu thành
+TV-0185,BLHS,358,51,ghep,mục giảm nhẹ tự thêm
+TV-0185,BLHS,358,52,ghep,mục tăng nặng tự thêm
+TV-0187,BLHS,331,12,that,chủ thể trong yếu tố cấu thành
+TV-0187,BLHS,331,51,ghep,mục giảm nhẹ tự thêm
+TV-0187,BLHS,331,52,ghep,mục tăng nặng tự thêm
+TV-0191,BLHS,125,12,that,chủ thể trong yếu tố cấu thành
+TV-0191,BLHS,125,51,that,tình tiết bị kích động gắn tội Điều 125
+TV-0197,BLHS,313,12,that,chủ thể trong yếu tố cấu thành
+TV-0202,BLHS,155,9,ghep,"hỏi chung phân loại tội phạm, rời Điều 155"
+TV-0202,BLHS,155,27,ghep,mục thời hiệu tự thêm
+TV-0202,BLHS,155,28,ghep,mục thời hiệu tự thêm
+TV-0202,BLHS,155,76,ghep,"phân loại tội phạm pháp nhân, rời Điều 155"
+TV-0203,BLDS,463 466 468,105,that,"tiền là tài sản vay, yếu"
+TV-0203,BLDS,463 466 468,117,that,điều kiện hiệu lực hợp đồng vay
+TV-0211,BLHS,353,28,that,câu hỏi thời hiệu tham ô
+TV-0211,BLHS,353,40,that,câu hỏi tử hình tham ô
+TV-0216,BLHS,108 389,18,that,cha mẹ che giấu con phạm tội
+TV-0216,BLHS,108 389,19,that,cha mẹ không tố giác con
+TV-0216,BLHS,108 389,28,ghep,mục thời hiệu tự thêm
+TV-0225,BLHS,353 354 355 356 357 358 359,40,that,nộp lại tài sản chuyển tử hình
+TV-0225,BLHS,353 354 355 356 357 358 359,52,that,hỏi tình tiết tăng nặng tham nhũng
+TV-0230,BLHS,354,40,that,nộp lại tiền hối lộ tránh tử hình
+TV-0230,BLHS,354,51,that,nộp lại tiền là tình tiết giảm nhẹ
+TV-0242,BLHS,266,9,that,phân loại để tính thời hiệu
+TV-0242,BLHS,266,12,that,chủ thể trong yếu tố cấu thành
+TV-0242,BLHS,266,27,that,câu hỏi thời hiệu
+TV-0243,BLHS,133,9,that,phân loại để tính thời hiệu
+TV-0243,BLHS,133,12,that,chủ thể trong yếu tố cấu thành
+TV-0243,BLHS,133,27,that,câu hỏi thời hiệu
+TV-0246,BLHS,258,12,that,chủ thể trong yếu tố cấu thành
+TV-0253,BLHS,218,51,ghep,hỏi chung tổng hợp tình tiết giảm nhẹ
+TV-0257,BLHS,132,3,that,nguyên tắc xử lý người không cứu giúp
+TV-0257,BLHS,132,52,ghep,mục tăng nặng tự thêm
+TV-0258,BLHS,260,52,ghep,mục tổng hợp tăng nặng tự thêm
+TV-0268,BLHS,173,9,ghep,hỏi chung có bao nhiêu loại tội phạm
+TV-0268,BLHS,173,12,that,hỏi người dưới 16 trộm cắp
+TV-0272,BLHS,354,38,ghep,hỏi chung mức tối thiểu tù có thời hạn
+TV-0272,BLHS,354,40,that,"hỏi tử hình, tuổi 75, gắn tội nhận hối lộ"
+TV-0273,BLHS,193 198,12,that,hỏi tuổi chịu TNHS tội lừa dối
+TV-0273,BLHS,193 198,27,ghep,mục thời hiệu tự thêm
+TV-0274,BLHS,192 193 194 195 198,55,that,"phạm hai tội, hình phạt nhiều tội"
+TV-0275,BLHS,250 255 354,38,ghep,mục tù có thời hạn vô ý tự thêm
+TV-0276,BLHS,353,38,ghep,hỏi chung mức tối đa tù có thời hạn
+TV-0276,BLHS,353,40,that,"hỏi tử hình tham ô, không thi hành án"
+TV-0276,BLHS,353,55,ghep,mục phạm nhiều tội tự thêm
+TV-0277,BLHS,198,27,ghep,hỏi chung cách tính thời hiệu
+TV-0277,BLHS,198,52,ghep,mục tăng nặng tự thêm
+TV-0278,BLHS,198,38,ghep,hỏi chung mức tù cao nhất
+TV-0278,BLHS,198,40,ghep,mục tử hình phụ nữ nuôi con tự thêm
+TV-0278,BLHS,198,55,ghep,mục phạm nhiều tội tự thêm
+TV-0279,BLHS,123,40,that,hỏi chính về tử hình
+TV-0279,BLHS,123,69,ghep,"hỏi chung về án tích, rời Điều 123"
+TV-0288,BLHS,389,18,that,hỏi che giấu tội phạm
+TV-0288,BLHS,389,51,ghep,hỏi chung tình tiết giảm nhẹ
+TV-0304,BLDS,170 585 586,13,that,"bồi thường thiệt hại, mẫu thỏa thuận"
+TV-0326,BLHS,198,51,ghep,hỏi chung tình tiết giảm nhẹ
+TV-0326,BLHS,198,70,ghep,hỏi chung xóa án tích
+TV-0328,BLHS,134 135 136 137 138 139 353 354,27,ghep,hỏi chung thời hiệu
+TV-0328,BLHS,134 135 136 137 138 139 353 354,28,ghep,hỏi chung không áp dụng thời hiệu
+TV-0329,BLHS,119,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0329,BLHS,119,14,that,thành lập nhóm là chuẩn bị phạm tội
+TV-0330,BLHS,108,14,ghep,mục chuẩn bị phạm tội tự thêm
+TV-0330,BLHS,108,28,ghep,hỏi chung không áp dụng thời hiệu
+TV-0332,BLHS,145,27,ghep,"Q chỉ hỏi Điều 145, mục thời hiệu thêm"
+TV-0332,BLHS,145,32,ghep,"Q chỉ hỏi Điều 145, mục hình phạt thêm"
+TV-0333,BLHS,157,12,ghep,mục tuổi chịu TNHS tự thêm
+TV-0333,BLHS,157,32,ghep,hỏi chung hình phạt chính
+TV-0334,BLHS,130,3,ghep,hỏi chung nguyên tắc xử lý
+TV-0334,BLHS,130,4,ghep,mục trách nhiệm phòng chống tội phạm thêm
+TV-0336,BLHS,121,29,ghep,mục miễn TNHS tự thêm
+TV-0336,BLHS,121,32,ghep,hỏi chung hình phạt chính
+TV-0337,BLHS,117,1,ghep,mục nhiệm vụ BLHS tự thêm
+TV-0337,BLHS,117,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0338,BLHS,132,27,ghep,mục thời hiệu tự thêm
+TV-0338,BLHS,132,51,that,phụ nữ có thai giảm nhẹ cho tội Điều 132
+TV-0339,BLHS,137,4,sai_ma,Điều 4 Quy định 183-QĐ/TW 2024
+TV-0339,BLHS,137,5,sai_ma,Điều 5 Quy định 183-QĐ/TW 2024
+TV-0341,BLHS,125,7,ghep,"Q chỉ hỏi Điều 125, mục hiệu lực thời gian thêm"
+TV-0341,BLHS,125,9,ghep,"Q chỉ hỏi Điều 125, mục phân loại thêm"
+TV-0342,BLHS,116,5,ghep,"Q chỉ hỏi Điều 116, mục hiệu lực lãnh thổ thêm"
+TV-0342,BLHS,116,6,ghep,"Q chỉ hỏi Điều 116, mục hiệu lực ngoài lãnh thổ thêm"
+TV-0343,BLHS,141,27,ghep,hỏi chung về thời hiệu
+TV-0343,BLHS,141,29,ghep,mục miễn TNHS tự thêm
+TV-0344,BLHS,178,9,ghep,mục tội nghiêm trọng tự thêm
+TV-0344,BLHS,178,10,ghep,hỏi chung cố ý phạm tội
+TV-0345,BLHS,129,9,ghep,mục phân loại tự thêm
+TV-0345,BLHS,129,10,ghep,mục cố ý phạm tội tự thêm
+TV-0346,BLHS,166,5,ghep,hỏi chung phạm vi áp dụng BLHS
+TV-0346,BLHS,166,9,ghep,mục phân loại tự thêm
+TV-0347,BLHS,133,12,that,hỏi tuổi chịu TNHS tội đe dọa giết người
+TV-0347,BLHS,133,52,ghep,hỏi chung số tình tiết tăng nặng
+TV-0348,BLHS,109,9,that,hỏi tù chung thân thuộc loại tội phạm nào
+TV-0348,BLHS,109,27,ghep,mục thời hiệu tự thêm
+TV-0350,BLHS,168,9,ghep,mục phân loại tự thêm
+TV-0350,BLHS,168,14,that,thành lập nhóm cướp là chuẩn bị phạm tội
+TV-0351,BLHS,156,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0351,BLHS,156,12,that,hỏi tuổi chịu TNHS tội vu khống
+TV-0352,BLHS,193,9,ghep,hỏi chung có bao nhiêu loại tội phạm
+TV-0352,BLHS,193,29,ghep,mục miễn TNHS tự thêm
+TV-0354,BLHS,205,51,ghep,"hỏi chung số tình tiết giảm nhẹ, rời Điều 205"
+TV-0354,BLHS,205,70,ghep,"hỏi chung xóa án tích, rời Điều 205"
+TV-0355,BLHS,143,21,ghep,mục năng lực TNHS tự thêm
+TV-0355,BLHS,143,29,ghep,hỏi chung căn cứ miễn TNHS
+TV-0356,BLHS,128,9,that,hỏi loại tội phạm của Điều 128
+TV-0356,BLHS,128,27,ghep,mục thời hiệu tự thêm
+TV-0357,BLHS,177,9,that,hỏi loại tội phạm của Điều 177
+TV-0357,BLHS,177,27,ghep,mục thời hiệu tự thêm
+TV-0358,BLHS,265,9,ghep,mục phân loại tự thêm
+TV-0358,BLHS,265,27,ghep,mục thời hiệu tự thêm
+TV-0358,BLHS,265,51,that,hỏi tự nguyện sửa chữa là giảm nhẹ
+TV-0359,BLHS,180,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0359,BLHS,180,27,ghep,hỏi chung cách tính thời hiệu
+TV-0361,BLHS,118,3,ghep,hỏi chung nguyên tắc xử lý
+TV-0361,BLHS,118,10,ghep,mục cố ý phạm tội tự thêm
+TV-0362,BLHS,226,1,ghep,mục nhiệm vụ BLHS tự thêm
+TV-0362,BLHS,226,3,ghep,hỏi chung nguyên tắc xử lý
+TV-0363,BLHS,192,31,ghep,hỏi chung mục đích hình phạt
+TV-0363,BLHS,192,33,ghep,mục hình phạt pháp nhân tự thêm
+TV-0364,BLHS,165,9,that,hỏi loại tội phạm của Điều 165
+TV-0364,BLHS,165,27,ghep,mục thời hiệu tự thêm
+TV-0367,BLHS,153,9,that,hỏi loại tội phạm của Điều 153
+TV-0367,BLHS,153,27,ghep,mục thời hiệu tự thêm
+TV-0368,BLHS,190,27,ghep,hỏi chung cách tính thời hiệu
+TV-0368,BLHS,190,51,that,"hỏi chưa gây thiệt hại là giảm nhẹ, yếu"
+TV-0369,BLHS,202 389,17,ghep,hỏi chung đồng phạm
+TV-0369,BLHS,202 389,18,ghep,mục che giấu tội phạm tự thêm
+TV-0370,BLHS,214,9,ghep,hỏi chung phân loại tội phạm pháp nhân
+TV-0370,BLHS,214,11,ghep,mục vô ý phạm tội tự thêm
+TV-0370,BLHS,214,76,ghep,"hỏi chung pháp nhân, rời Điều 214"
+TV-0374,BLHS,216,76,that,hỏi pháp nhân chịu TNHS tội Điều 216
+TV-0375,BLHS,189,78,ghep,"Q chỉ hỏi Điều 189, mục pháp nhân thêm"
+TV-0375,BLHS,189,79,ghep,"Q chỉ hỏi Điều 189, mục pháp nhân thêm"
+TV-0377,BLHS,134,1,ghep,hỏi chung nhiệm vụ BLHS
+TV-0377,BLHS,134,12,ghep,mục tuổi chịu TNHS tự thêm
+TV-0378,BLHS,146,51,ghep,hỏi chung tình tiết giảm nhẹ
+TV-0378,BLHS,146,60,ghep,mục thời hiệu thi hành án tự thêm
+TV-0379,BLHS,325,52,ghep,"Q chỉ hỏi Điều 325, mục tăng nặng thêm"
+TV-0379,BLHS,325,55,ghep,"Q chỉ hỏi Điều 325, mục nhiều tội thêm"
+TV-0380,BLHS,140,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0380,BLHS,140,12,that,hỏi tuổi chịu TNHS tội Điều 140
+TV-0382,BLHS,301,52,that,hỏi động cơ đê hèn là tăng nặng
+TV-0382,BLHS,301,53,ghep,mục tái phạm nguy hiểm tự thêm
+TV-0385,BLHS,241,40,ghep,"hỏi chung không áp dụng tử hình, Điều 241 không có tử hình"
+TV-0385,BLHS,241,46,ghep,mục biện pháp tư pháp tự thêm
+TV-0386,BLHS,131,40,ghep,"mục tử hình tự thêm, Điều 131 không có tử hình"
+TV-0386,BLHS,131,51,ghep,hỏi chung tình tiết giảm nhẹ
+TV-0387,BLHS,229,33,ghep,hỏi chung hình phạt pháp nhân
+TV-0388,BLHS,204,51,ghep,mục giảm nhẹ tự thêm
+TV-0388,BLHS,204,76,that,hỏi pháp nhân chịu TNHS tội Điều 204
+TV-0390,BLHS,124 390,11,ghep,hỏi chung vô ý phạm tội
+TV-0390,BLHS,124 390,19,ghep,mục không tố giác tự thêm
+TV-0391,BLHS,169,40,that,"hỏi tử hình, Điều 169 có khung tử hình"
+TV-0391,BLHS,169,46,ghep,hỏi chung biện pháp tư pháp
+TV-0392,BLHS,154,8,ghep,mục tội phạm là gì tự thêm
+TV-0392,BLHS,154,9,ghep,hỏi chung phân loại tội phạm
+TV-0393,BLHS,120,14,ghep,mục chuẩn bị phạm tội tự thêm
+TV-0393,BLHS,120,51,ghep,mục giảm nhẹ tự thêm
+TV-0394,BLHS,286,31,ghep,mục mục đích hình phạt tự thêm
+TV-0394,BLHS,286,32,ghep,mục hình phạt chính tự thêm
+TV-0395,BLHS,274,32,ghep,hỏi chung hình phạt bổ sung
+TV-0395,BLHS,274,53,ghep,mục tái phạm nguy hiểm tự thêm
+TV-0397,BLHS,194,38,ghep,hỏi chung mức cao nhất tù có thời hạn
+TV-0397,BLHS,194,40,that,"hỏi tử hình, Điều 194 có khung tử hình"
+TV-0399,BLHS,362,3,ghep,hỏi chung nguyên tắc xử lý pháp nhân
+TV-0399,BLHS,362,60,ghep,mục thời hiệu thi hành án tự thêm
+TV-0400,BLHS,206,16,ghep,"Q chỉ hỏi Điều 206, mục tự ý nửa chừng thêm"
+TV-0400,BLHS,206,38,ghep,mục tù có thời hạn tự thêm
+TV-0402,BLHS,387,14,ghep,mục chuẩn bị phạm tội tự thêm
+TV-0402,BLHS,387,66,ghep,mục tha tù trước hạn tự thêm
+TV-0407,BLHS,349,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0407,BLHS,349,4,ghep,mục phòng chống tội phạm tự thêm
+TV-0408,BLHS,424,7,sai_ma,"gõ nhầm, nội dung trích là Điều 27"
+TV-0408,BLHS,424,28,ghep,mục thời hiệu tự thêm
+TV-0408,BLHS,424,52,that,hỏi động cơ đê hèn là tăng nặng
+TV-0409,BLHS,400,14,ghep,mục chuẩn bị phạm tội tự thêm
+TV-0409,BLHS,400,67,ghep,hỏi chung hoãn chấp hành hình phạt tù
+TV-0410,BLHS,240,51,ghep,mục giảm nhẹ tự thêm
+TV-0410,BLHS,240,53,ghep,hỏi chung tái phạm nguy hiểm
+TV-0412,BLHS,310,1,ghep,hỏi chung nhiệm vụ BLHS
+TV-0412,BLHS,310,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0415,BLHS,276,5,ghep,mục hiệu lực lãnh thổ tự thêm
+TV-0415,BLHS,276,27,ghep,hỏi chung cách tính thời hiệu
+TV-0416,BLHS,288,51,ghep,mục giảm nhẹ tự thêm
+TV-0416,BLHS,288,76,that,hỏi pháp nhân chịu TNHS tội Điều 288
+TV-0417,BLHS,285,9,ghep,"Q chỉ hỏi Điều 285, mục phân loại thêm"
+TV-0417,BLHS,285,27,ghep,"Q chỉ hỏi Điều 285, mục thời hiệu thêm"
+TV-0418,BLHS,309,9,ghep,"Q chỉ hỏi Điều 309, mục phân loại thêm"
+TV-0418,BLHS,309,27,ghep,"Q chỉ hỏi Điều 309, mục thời hiệu thêm"
+TV-0419,BLHS,333,9,ghep,"Q chỉ hỏi Điều 333, mục phân loại thêm"
+TV-0419,BLHS,333,27,ghep,"Q chỉ hỏi Điều 333, mục thời hiệu thêm"
+TV-0420,BLHS,297,9,that,hỏi loại tội phạm của Điều 297
+TV-0420,BLHS,297,27,ghep,mục thời hiệu tự thêm
+TV-0421,BLHS,321,9,that,hỏi loại tội phạm của Điều 321
+TV-0421,BLHS,321,27,ghep,mục thời hiệu tự thêm
+TV-0422,BLHS,322 389,9,ghep,hỏi chung số loại tội phạm
+TV-0422,BLHS,322 389,18,ghep,mục che giấu tội phạm tự thêm
+TV-0423,BLHS,182,9,ghep,"hỏi chung tội ít nghiêm trọng, rời Điều 182"
+TV-0423,BLHS,182,29,ghep,mục miễn TNHS tự thêm
+TV-0424,BLHS,170,46,ghep,hỏi chung biện pháp tư pháp
+TV-0424,BLHS,170,55,ghep,mục phạm nhiều tội tự thêm
+TV-0425,BLHS,158,52,ghep,hỏi chung tình tiết tăng nặng
+TV-0425,BLHS,158,60,ghep,mục thời hiệu thi hành án tự thêm
+TV-0426,BLHS,155,27,ghep,mục pháp nhân tự thêm
+TV-0426,BLHS,155,52,ghep,hỏi chung tình tiết tăng nặng
+TV-0426,BLHS,155,75,ghep,mục pháp nhân tự thêm
+TV-0428,BLHS,359,1,ghep,mục nhiệm vụ BLHS tự thêm
+TV-0428,BLHS,359,9,ghep,hỏi chung phân loại tội phạm pháp nhân
+TV-0428,BLHS,359,76,ghep,"hỏi chung pháp nhân, rời Điều 359"
+TV-0429,BLHS,372,9,ghep,hỏi chung căn cứ phân loại tội phạm
+TV-0429,BLHS,372,51,ghep,mục giảm nhẹ tự thêm
+TV-0430,BLHS,384,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0430,BLHS,384,4,ghep,mục phòng chống tội phạm tự thêm
+TV-0431,BLHS,346,10,ghep,hỏi chung cố ý phạm tội
+TV-0431,BLHS,346,51,ghep,mục giảm nhẹ tự thêm
+TV-0433,BLHS,191,7,ghep,"Q chỉ hỏi Điều 191, mục hiệu lực thời gian thêm"
+TV-0433,BLHS,191,27,ghep,"Q chỉ hỏi Điều 191, mục thời hiệu thêm"
+TV-0435,BLHS,203,51,ghep,"Q chỉ hỏi Điều 203, mục giảm nhẹ thêm"
+TV-0435,BLHS,203,53,ghep,"Q chỉ hỏi Điều 203, mục tái phạm nguy hiểm thêm"
+TV-0436,BLHS,167,27,ghep,"Q chỉ hỏi Điều 167, mục thời hiệu thêm"
+TV-0436,BLHS,167,29,ghep,"Q chỉ hỏi Điều 167, mục miễn TNHS thêm"
+TV-0437,BLHS,348,5,ghep,mục hiệu lực lãnh thổ tự thêm
+TV-0437,BLHS,348,31,ghep,hỏi chung mục đích hình phạt
+TV-0438,BLHS,371,9,ghep,mục phân loại tự thêm
+TV-0438,BLHS,371,27,ghep,hỏi chung thời hiệu
+TV-0441,BLHS,399,27,ghep,mục thời hiệu tự thêm
+TV-0441,BLHS,399,51,that,hỏi lập công chuộc tội là giảm nhẹ
+TV-0442,BLHS,374,2,sai_ma,Điều 2 Luật sửa đổi BLHS 2017
+TV-0442,BLHS,374,4,ghep,mục phòng chống tội phạm tự thêm
+TV-0442,BLHS,374,6,ghep,hỏi chung hiệu lực ngoài lãnh thổ
+TV-0443,BLHS,421,9,ghep,hỏi chung căn cứ phân loại tội phạm
+TV-0443,BLHS,421,51,ghep,mục giảm nhẹ tự thêm
+TV-0444,BLHS,397,10,ghep,hỏi chung cố ý phạm tội
+TV-0444,BLHS,397,51,ghep,mục giảm nhẹ tự thêm
+TV-0448,BLHS,179,6,ghep,"Q chỉ hỏi Điều 179, mục hiệu lực thêm"
+TV-0448,BLHS,179,21,ghep,"Q chỉ hỏi Điều 179, mục năng lực TNHS thêm"
+TV-0450,BLHS,408,51,ghep,hỏi chung tình tiết giảm nhẹ
+TV-0450,BLHS,408,53,ghep,hỏi chung tái phạm nguy hiểm
+TV-0451,BLHS,396,5,ghep,"Q chỉ hỏi Điều 396, mục hiệu lực thêm"
+TV-0451,BLHS,396,6,ghep,"Q chỉ hỏi Điều 396, mục hiệu lực thêm"
+TV-0452,BLHS,383,9,ghep,"Q chỉ hỏi Điều 383, mục phân loại thêm"
+TV-0452,BLHS,383,19,ghep,"Q chỉ hỏi Điều 383, mục không tố giác thêm"
+TV-0454,BLHS,230,3,ghep,mục nguyên tắc xử lý tự thêm
+TV-0454,BLHS,230,29,ghep,hỏi chung miễn TNHS
+TV-0455,BLHS,423,8,ghep,"hỏi chung khái niệm tội phạm, rời Điều 423"
+TV-0455,BLHS,423,55,ghep,mục phạm nhiều tội tự thêm
+TV-0458,BLHS,411,32,ghep,hỏi chung hình phạt
+TV-0458,BLHS,411,40,ghep,mục tử hình tự thêm
+TV-0462,BLHS,227 353 354,12,ghep,mục tuổi chịu TNHS tự thêm
+TV-0462,BLHS,227 353 354,27,ghep,hỏi chung thời hiệu theo loại tội
+TV-0462,BLHS,227 353 354,28,ghep,lưu ý thêm không áp dụng thời hiệu
+TV-0464,BLHS,251 353 354,27,ghep,hỏi chung thời hiệu theo loại tội
+TV-0464,BLHS,251 353 354,28,ghep,lưu ý thêm không áp dụng thời hiệu
+TV-0464,BLHS,251 353 354,29,ghep,mục miễn TNHS tự thêm
+TV-0465,BLHS,263,29,ghep,"Q chỉ hỏi Điều 263, mục miễn TNHS thêm"
+TV-0465,BLHS,263,31,ghep,"Q chỉ hỏi Điều 263, mục đích hình phạt thêm"
+TV-0466,BLHS,287,6,ghep,"Q chỉ hỏi Điều 287, mục hiệu lực thêm"
+TV-0466,BLHS,287,28,ghep,"Q chỉ hỏi Điều 287, mục thời hiệu thêm"
+TV-0467,BLHS,299,51,ghep,hỏi chung tình tiết giảm nhẹ
+TV-0467,BLHS,299,53,ghep,mục tái phạm nguy hiểm tự thêm
+TV-0468,BLHS,311,27,ghep,"Q chỉ hỏi Điều 311, mục thời hiệu thêm"
+TV-0468,BLHS,311,29,ghep,"Q chỉ hỏi Điều 311, mục miễn TNHS thêm"
+TV-0468,BLHS,311,31,ghep,"Q chỉ hỏi Điều 311, mục đích hình phạt thêm"
+TV-0470,BLHS,172,2,ghep,mục cơ sở TNHS tự thêm
+TV-0470,BLHS,172,52,ghep,hỏi chung tình tiết tăng nặng
+TV-0473,BLHS,409,4,ghep,hỏi chung phòng chống tội phạm
+TV-0473,BLHS,409,8,ghep,mục khái niệm tội phạm tự thêm
+TV-0474,BLHS,302,3,ghep,hỏi chung nguyên tắc xử lý
+TV-0474,BLHS,302,16,ghep,mục tự ý nửa chừng tự thêm
+TV-0475,BLHS,278,15,ghep,hỏi chung phạm tội chưa đạt
+TV-0475,BLHS,278,32,ghep,mục hình phạt chính tự thêm
+TV-0476,BLHS,173,3,ghep,"Q chỉ hỏi Điều 173, mục nguyên tắc pháp nhân thêm"
+TV-0476,BLHS,173,19,ghep,"Q chỉ hỏi Điều 173, mục không tố giác thêm"
+TV-0477,BLHS,335,3,ghep,"Q chỉ hỏi Điều 335, mục nguyên tắc thêm"
+TV-0477,BLHS,335,52,ghep,"Q chỉ hỏi Điều 335, mục tăng nặng thêm"
+TV-0478,BLHS,323,29,ghep,"Q chỉ hỏi Điều 323, mục miễn TNHS thêm"
+TV-0478,BLHS,323,51,ghep,"Q chỉ hỏi Điều 323, mục giảm nhẹ thêm"
+TV-0479,BLHS,221,32,ghep,"Q chỉ hỏi Điều 221, mục hình phạt thêm"
+TV-0479,BLHS,221,51,ghep,"Q chỉ hỏi Điều 221, mục giảm nhẹ thêm"
+TV-0481,BLHS,112,15,ghep,mục phạm tội chưa đạt tự thêm
+TV-0482,BLHS,314,17,ghep,hỏi chung đồng phạm xúi giục
+TV-0482,BLHS,314,46,ghep,mục biện pháp tư pháp tự thêm
+TV-0484,BLHS,360,1,ghep,"Q chỉ hỏi Điều 360, mục nhiệm vụ BLHS thêm"
+TV-0486,BLHS,398,3,ghep,hỏi chung nguyên tắc xử lý
+TV-0486,BLHS,398,40,ghep,mục tử hình tự thêm
+TV-0487,BLHS,347,3,ghep,hỏi chung nguyên tắc xử lý
+TV-0487,BLHS,347,5,ghep,mục hiệu lực người nước ngoài tự thêm
+TV-0489,BLHS,185,4,ghep,"Q chỉ hỏi Điều 185, mục phòng chống thêm"
+TV-0489,BLHS,185,93,sai_ma,Điều 93 BLHS 1999 giết người
+TV-0489,BLHS,185,98,sai_ma,Điều 98 BLHS 1999 vô ý làm chết người
+TV-0489,BLHS,185,100,sai_ma,Điều 100 BLHS 1999 bức tử
+TV-0489,BLHS,185,104,sai_ma,Điều 104 BLHS 1999 cố ý gây thương tích
+TV-0490,BLHS,376,29,ghep,"Q chỉ hỏi Điều 376, mục miễn TNHS thêm"
+TV-0490,BLHS,376,46,ghep,"Q chỉ hỏi Điều 376, mục biện pháp tư pháp thêm"
+TV-0491,BLHS,401,12,ghep,hỏi chung tuổi chịu TNHS
+TV-0491,BLHS,401,55,ghep,mục phạm nhiều tội tự thêm
+TV-0492,BLHS,363,3,ghep,hỏi chung nguyên tắc xử lý
+TV-0492,BLHS,363,17,ghep,mục đồng phạm tự thêm
+TV-0493,BLHS,350,56,ghep,"Q chỉ hỏi Điều 350, mục tổng hợp hình phạt thêm"
+TV-0493,BLHS,350,60,ghep,"Q chỉ hỏi Điều 350, mục thi hành án thêm"
+TV-0493,BLHS,350,67,ghep,"Q chỉ hỏi Điều 350, mục hoãn chấp hành thêm"
+TV-0494,BLHS,388,3,ghep,hỏi chung nguyên tắc xử lý
+TV-0494,BLHS,388,40,ghep,mục tử hình tự thêm
+TV-0496,BLHS,410,5,ghep,mục hiệu lực lãnh thổ tự thêm
+TV-0496,BLHS,410,12,ghep,hỏi chung tuổi chịu TNHS
+TV-0497,BLHS,425,9,ghep,hỏi chung khung hình phạt tội rất nghiêm trọng
+TV-0497,BLHS,425,55,ghep,mục phạm nhiều tội tự thêm
+TV-0502,BLHS,354,7,that,hiệu lực thời gian khi bỏ tử hình nhận hối lộ
+TV-0502,BLHS,354,9,ghep,hỏi chung khung tội phạm rất nghiêm trọng
+TV-0502,BLHS,354,39,ghep,mục tù chung thân tự thêm
+TV-0505,BLHS,134,1,ghep,mục nhiệm vụ BLHS tự thêm
+TV-0505,BLHS,134,10,ghep,hỏi chung cố ý phạm tội
+TV-0506,BLHS,134,51,ghep,mục giảm nhẹ tự thêm
+TV-0506,BLHS,134,62,ghep,mục miễn chấp hành hình phạt tự thêm
+TV-0507,BLHS,134,29,ghep,mục miễn TNHS tự thêm
+TV-0507,BLHS,134,51,ghep,mục giảm nhẹ tự thêm
+TV-0509,BLHS,134,51,ghep,mục giảm nhẹ tự thêm
+TV-0513,BLHS,321,9,that,hỏi loại tội phạm của Điều 321 khoản 1
+TV-0513,BLHS,321,29,ghep,mục miễn TNHS tự thêm
+TV-0514,BLHS,136,27,ghep,hỏi chung thời hiệu tội ít nghiêm trọng
+TV-0514,BLHS,136,51,ghep,mục giảm nhẹ tự thêm
+TV-0518,BLHS,115,51,ghep,hỏi chung tình tiết giảm nhẹ
+TV-0518,BLHS,115,70,ghep,hỏi chung xóa án tích
+TV-0520,BLHS,164,29,ghep,mục miễn TNHS tự thêm
+TV-0520,BLHS,164,70,ghep,hỏi chung xóa án tích
+TV-0522,BLHS,152,32,ghep,mục hình phạt chính tự thêm
+TV-0522,BLHS,152,52,ghep,hỏi chung tình tiết tăng nặng
+TV-0537,BLHS,353 354,27,hoi_thang,câu hỏi nêu thẳng Điều 27
+TV-0537,BLHS,353 354,28,hoi_thang,câu hỏi đúng tên Điều 28
+TV-0537,BLHS,353 354,29,ghep,mục miễn TNHS tự thêm
+TV-0537,BLHS,353 354,32,ghep,mục hình phạt chính tự thêm
+TV-0538,BLHS,250,52,ghep,mục tăng nặng tự thêm
+TV-0544,BLHS,123,9,that,hỏi loại tội phạm giết người man rợ
+TV-0544,BLHS,123,27,ghep,mục thời hiệu tự thêm
+TV-0549,BLHS,190 191,40,ghep,mục tử hình tự thêm
+TV-0550,BLHS,134 304,4,ghep,hỏi chung phòng chống tội phạm
+TV-0550,BLHS,134 304,51,that,"hướng dẫn bồi thường giảm nhẹ cho dao, yếu"
+TV-0556,BLHS,123,52,that,án lệ tình tiết cố tình đến cùng
+TV-0561,BLHS,322 389,18,ghep,mục che giấu tội phạm tự thêm
+TV-0569,BLHS,200,9,that,phân loại để tính thời hiệu trốn thuế
+TV-0569,BLHS,200,27,that,hỏi thời hiệu trốn thuế từ 1 tỷ
+HS-0120,BLHS,,1,sai_ma,"trích nhầm khoản 1, không có Điều 1"

@@ -1,0 +1,503 @@
+{
+ "so_hieu": "59/2024/QH15",
+ "loai": "Luật",
+ "ten": "Luật tư pháp người chưa thành niên",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2024-11-30",
+ "ngay_hieu_luc": "2026-01-01",
+ "cau_hieu_luc": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2026, trừ trường hợp quy định tại khoản 2 Điều này.",
+ "thay_the": [],
+ "file": "59-2024-QH15__Luật Tư pháp người chưa thành niên số 59-2024-QH15.docx",
+ "lenh": [
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "90"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "91"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "92"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "93"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "94"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "95"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "96"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "97"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "98"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "99"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "100"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "101"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "102"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "103"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "104"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "105"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "106"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "a) Bãi bỏ chương XII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "107"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "100/2015/QH13",
+   "chi_dan": "b) Bỏ từ “tư pháp” tại điểm g khoản 1 Điều 134.",
+   "khoan": "1",
+   "diem": "g",
+   "cu": "tư pháp",
+   "moi": "",
+   "ten_dieu": false,
+   "dieu": "134"
+  },
+  {
+   "lenh": "thay",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "a) Sửa đổi, bổ sung Điều 7 như sau:",
+   "khoan": null,
+   "diem": null,
+   "moi": [
+    "Điều 7. Bảo đảm pháp chế xã hội chủ nghĩa trong tố tụng hình sự",
+    "Mọi hoạt động tố tụng hình sự phải được thực hiện theo quy định của Bộ luật này. Không được giải quyết nguồn tin về tội phạm, khởi tố, điều tra, truy tố, xét xử ngoài những căn cứ và trình tự, thủ tục do Bộ luật này quy định. Đối với việc tiếp nhận, giải quyết nguồn tin về tội phạm, khởi tố, điều tra, truy tố, xét xử liên quan đến người chưa thành niên thì còn phải thực hiện theo quy định của Luật Tư pháp người chưa thành niên."
+   ],
+   "dieu": "7"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "b) Bỏ cụm từ “quyết định giao người dưới 18 tuổi cho cơ quan, tổ chức, cá nhân có trách nhiệm giám sát; quyết định thay đổi người giám sát người dưới 18 tuổi phạm tội;” tại điểm đ khoản 1 Điều 37 và điểm h khoản 1 Điều 42;",
+   "khoan": "1",
+   "diem": "đ",
+   "cu": "quyết định giao người dưới 18 tuổi cho cơ quan, tổ chức, cá nhân có trách nhiệm giám sát; quyết định thay đổi người giám sát người dưới 18 tuổi phạm tội;",
+   "moi": "",
+   "ten_dieu": false,
+   "dieu": "37"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "b) Bỏ cụm từ “quyết định giao người dưới 18 tuổi cho cơ quan, tổ chức, cá nhân có trách nhiệm giám sát; quyết định thay đổi người giám sát người dưới 18 tuổi phạm tội;” tại điểm đ khoản 1 Điều 37 và điểm h khoản 1 Điều 42;",
+   "khoan": "1",
+   "diem": "h",
+   "cu": "quyết định giao người dưới 18 tuổi cho cơ quan, tổ chức, cá nhân có trách nhiệm giám sát; quyết định thay đổi người giám sát người dưới 18 tuổi phạm tội;",
+   "moi": "",
+   "ten_dieu": false,
+   "dieu": "42"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "c) Bãi bỏ điểm đ khoản 1 Điều 39;",
+   "khoan": "1",
+   "diem": "đ",
+   "dieu": "39"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "d) Bỏ cụm từ “thay đổi người giám sát người dưới 18 tuổi phạm tội;” tại điểm e khoản 2 Điều 45;",
+   "khoan": "2",
+   "diem": "e",
+   "cu": "thay đổi người giám sát người dưới 18 tuổi phạm tội;",
+   "moi": "",
+   "ten_dieu": false,
+   "dieu": "45"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "e) Bổ sung cụm từ “hoặc người chưa thành niên được áp dụng biện pháp xử lý chuyển hướng theo quy định của Luật Tư pháp người chưa thành niên” vào sau cụm từ “của Bộ luật này” tại điểm a khoản 1 Điều 282;",
+   "khoan": "1",
+   "diem": "a",
+   "cu": "của Bộ luật này",
+   "moi": "của Bộ luật này hoặc người chưa thành niên được áp dụng biện pháp xử lý chuyển hướng theo quy định của Luật Tư pháp người chưa thành niên",
+   "ten_dieu": false,
+   "dieu": "282"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "g) Bỏ cụm từ “hoặc khoản 2 Điều 91” tại Điều 285;",
+   "khoan": null,
+   "diem": null,
+   "cu": "hoặc khoản 2 Điều 91",
+   "moi": "",
+   "ten_dieu": false,
+   "dieu": "285"
+  },
+  {
+   "lenh": "thay",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "h) Sửa đổi, bổ sung khoản 2 Điều 330 như sau:",
+   "khoan": "2",
+   "diem": null,
+   "moi": [
+    "2. Quyết định sơ thẩm bị kháng cáo, kháng nghị là quyết định tạm đình chỉ, quyết định đình chỉ vụ án, quyết định tạm đình chỉ vụ án đối với bị can, bị cáo, quyết định đình chỉ vụ án đối với bị can, bị cáo và quyết định khác của Tòa án cấp sơ thẩm theo quy định của Bộ luật này, Luật Tư pháp người chưa thành niên."
+   ],
+   "dieu": "330"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "413"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "414"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "415"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "416"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "417"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "418"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "419"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "420"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "421"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "422"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "423"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "424"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "425"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "426"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "427"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "428"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "429"
+  },
+  {
+   "lenh": "bai_bo",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "i) Bãi bỏ chương XXVIII;",
+   "khoan": null,
+   "diem": null,
+   "dieu": "430"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "k) Bổ sung cụm từ “và quyết định tố tụng quy định tại chương VII và chương VIII của Luật Tư pháp người chưa thành niên” vào sau cụm từ “của Bộ luật này” tại khoản 1 Điều 470;",
+   "khoan": "1",
+   "diem": null,
+   "cu": "của Bộ luật này",
+   "moi": "của Bộ luật này và quyết định tố tụng quy định tại chương VII và chương VIII của Luật Tư pháp người chưa thành niên",
+   "ten_dieu": false,
+   "dieu": "470"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "l) Bổ sung cụm từ “và hành vi tố tụng quy định tại chương VII và chương VIII của Luật Tư pháp người chưa thành niên” vào sau cụm từ “của Bộ luật này” tại khoản 2 Điều 470.",
+   "khoan": "2",
+   "diem": null,
+   "cu": "của Bộ luật này",
+   "moi": "của Bộ luật này và hành vi tố tụng quy định tại chương VII và chương VIII của Luật Tư pháp người chưa thành niên",
+   "ten_dieu": false,
+   "dieu": "470"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "đ) Thay thế cụm từ “hoặc có căn cứ quy định tại Điều 16 hoặc Điều 29 hoặc khoản 2 Điều 91 của Bộ luật Hình sự” bằng cụm từ “hoặc có căn cứ quy định tại Điều 16 hoặc Điều 29 của Bộ luật Hình sự hoặc người chưa thành niên được áp dụng biện pháp xử lý chuyển hướng theo quy định của Luật Tư pháp người c",
+   "khoan": "1",
+   "diem": "a",
+   "cu": "hoặc có căn cứ quy định tại Điều 16 hoặc Điều 29 hoặc khoản 2 Điều 91 của Bộ luật hình sự",
+   "moi": "hoặc có căn cứ quy định tại Điều 16 hoặc Điều 29 của Bộ luật Hình sự hoặc người chưa thành niên được áp dụng biện pháp xử lý chuyển hướng theo quy định của Luật Tư pháp người chưa thành niên",
+   "ten_dieu": false,
+   "dieu": "230"
+  },
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "đ) Thay thế cụm từ “hoặc có căn cứ quy định tại Điều 16 hoặc Điều 29 hoặc khoản 2 Điều 91 của Bộ luật Hình sự” bằng cụm từ “hoặc có căn cứ quy định tại Điều 16 hoặc Điều 29 của Bộ luật Hình sự hoặc người chưa thành niên được áp dụng biện pháp xử lý chuyển hướng theo quy định của Luật Tư pháp người c",
+   "khoan": "1",
+   "diem": null,
+   "cu": "hoặc có căn cứ quy định tại Điều 16 hoặc Điều 29 hoặc khoản 2 Điều 91 của Bộ luật hình sự",
+   "moi": "hoặc có căn cứ quy định tại Điều 16 hoặc Điều 29 của Bộ luật Hình sự hoặc người chưa thành niên được áp dụng biện pháp xử lý chuyển hướng theo quy định của Luật Tư pháp người chưa thành niên",
+   "ten_dieu": false,
+   "dieu": "248"
+  }
+ ],
+ "duyet": {
+  "100/2015/QH13 90": "duyet",
+  "100/2015/QH13 91": "duyet",
+  "100/2015/QH13 92": "duyet",
+  "100/2015/QH13 93": "duyet",
+  "100/2015/QH13 94": "duyet",
+  "100/2015/QH13 95": "duyet",
+  "100/2015/QH13 96": "duyet",
+  "100/2015/QH13 97": "duyet",
+  "100/2015/QH13 98": "duyet",
+  "100/2015/QH13 99": "duyet",
+  "100/2015/QH13 100": "duyet",
+  "100/2015/QH13 101": "duyet",
+  "100/2015/QH13 102": "duyet",
+  "100/2015/QH13 103": "duyet",
+  "100/2015/QH13 104": "duyet",
+  "100/2015/QH13 105": "duyet",
+  "100/2015/QH13 106": "duyet",
+  "100/2015/QH13 107": "duyet",
+  "100/2015/QH13 134": "duyet",
+  "101/2015/QH13 7": "duyet",
+  "101/2015/QH13 37": "duyet",
+  "101/2015/QH13 42": "duyet",
+  "101/2015/QH13 39": "duyet",
+  "101/2015/QH13 45": "duyet",
+  "101/2015/QH13 282": "duyet",
+  "101/2015/QH13 285": "duyet",
+  "101/2015/QH13 330": "duyet",
+  "101/2015/QH13 413": "duyet",
+  "101/2015/QH13 414": "duyet",
+  "101/2015/QH13 415": "duyet",
+  "101/2015/QH13 416": "duyet",
+  "101/2015/QH13 417": "duyet",
+  "101/2015/QH13 418": "duyet",
+  "101/2015/QH13 419": "duyet",
+  "101/2015/QH13 420": "duyet",
+  "101/2015/QH13 421": "duyet",
+  "101/2015/QH13 422": "duyet",
+  "101/2015/QH13 423": "duyet",
+  "101/2015/QH13 424": "duyet",
+  "101/2015/QH13 425": "duyet",
+  "101/2015/QH13 426": "duyet",
+  "101/2015/QH13 427": "duyet",
+  "101/2015/QH13 428": "duyet",
+  "101/2015/QH13 429": "duyet",
+  "101/2015/QH13 430": "duyet",
+  "101/2015/QH13 470": "duyet",
+  "101/2015/QH13 230": "duyet",
+  "101/2015/QH13 248": "duyet"
+ },
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 10,
+   "ghi_cache": 35009,
+   "doc_cache": 94559,
+   "ra": 5689
+  },
+  "usd": 0.1633,
+  "ket_luan": "Đã xử lý 16 chỉ dẫn sửa Bộ luật Hình sự 2015 và Bộ luật Tố tụng hình sự 2015 trong Điều 177, tất cả đều đã được ghi nhận.\n\n- **Bộ luật Hình sự (2 chỉ dẫn):**\n  - Bãi bỏ chương XII.\n  - Bỏ từ \"tư pháp\" ở điểm g khoản 1 Điều 134.\n- **Bộ luật Tố tụng hình sự (14 chỉ dẫn):**\n  - Sửa Điều 7 và khoản 2 Điều 330.\n  - Bỏ cụm từ về giám sát người dưới 18 tuổi ở Điều 37, Điều 42 và Điều 45.\n  - Bãi bỏ điểm đ khoản 1 Điều 39 và chương XXVIII.\n  - Thay cụm từ ở Điều 230 và Điều 248.\n  - Bổ sung cụm từ vào Điều 282 và khoản 1, khoản 2 Điều 470.\n  - Bỏ cụm từ \"hoặc khoản 2 Điều 91\" ở Điều 285.\n\nĐiều 230 và Điều 248 báo lỗi ở lần gọi đầu, vì Bộ luật Tố tụng hình sự đang lưu viết \"Bộ luật hình sự\" (chữ \"hình\" viết thường). Tôi đọc lại hai Điều rồi gọi lại với cụm từ đúng như đã lưu.\n\nCác chỉ dẫn sửa luật khác thì tôi bỏ qua, vì không thuộc 4 bộ luật trong kho. Đó là Luật Thi hành án hình sự, Luật Trẻ em, Luật Thi hành án dân sự, Luật Trợ giúp pháp lý và Luật Cư trú (khoản 3 đến khoản 7 Điều 177). Điều 179 là quy định chuyển tiếp, không sửa bộ luật nào."
+ }
+}

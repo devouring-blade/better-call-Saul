@@ -1,0 +1,39 @@
+{
+ "so_hieu": "59/2020/QH14",
+ "loai": "Luật",
+ "ten": "Luật doanh nghiệp",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2020-06-17",
+ "ngay_hieu_luc": "2021-01-01",
+ "cau_hieu_luc": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 01 năm 2021.",
+ "thay_the": [
+  "68/2014/QH13"
+ ],
+ "file": "59-2020-QH14__Luật doanh nghiệp số 59-2020-QH14.docx",
+ "lenh": [
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "92/2015/QH13",
+   "chi_dan": "3. Thay thế cụm từ “doanh nghiệp nhà nước” bằng cụm từ “doanh nghiệp do Nhà nước nắm giữ 100% vốn điều lệ” quy định tại điểm m khoản 1 Điều 35 và điểm k khoản 1 Điều 37 của Luật Ngân sách nhà nước số 83/2015/QH13; điểm a khoản 3 Điều 23 của Luật Thủy lợi số 08/2017/QH14 đã được sửa đổi, bổ sung một ",
+   "khoan": "2",
+   "diem": "b",
+   "cu": "doanh nghiệp nhà nước",
+   "moi": "doanh nghiệp do Nhà nước nắm giữ 100% vốn điều lệ",
+   "dieu": "74"
+  }
+ ],
+ "duyet": {
+  "92/2015/QH13 74": "duyet"
+ },
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 6,
+   "ghi_cache": 13714,
+   "doc_cache": 13276,
+   "ra": 859
+  },
+  "usd": 0.0455,
+  "ket_luan": "Tôi đã xử lý 1 chỉ dẫn. Đó là dòng 2005, khoản 3 Điều 217. Chỉ dẫn này thay cụm từ “doanh nghiệp nhà nước” bằng “doanh nghiệp do Nhà nước nắm giữ 100% vốn điều lệ” tại điểm b khoản 2 Điều 74 của Bộ luật Tố tụng dân sự 92/2015/QH13.\n\nDòng 2005 còn nhắc đến Luật Ngân sách nhà nước, Luật Thủy lợi, Luật Quản lý vũ khí, Luật Tố cáo và Luật Phòng, chống tham nhũng. Tôi bỏ qua các luật đó vì chúng không nằm trong 4 bộ luật của kho.\n\nĐiều 217 không có chỉ dẫn nào khác làm thay đổi 4 bộ luật. Khoản 1 nói về hiệu lực của chính Luật Doanh nghiệp, nên không dùng được công cụ đổi ngày. Khoản 2 nói Luật Doanh nghiệp 2014 hết hiệu lực, không thuộc 4 bộ luật.\n\nKhông có chỉ dẫn nào không xử lý được."
+ }
+}

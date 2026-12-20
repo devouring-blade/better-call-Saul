@@ -42,7 +42,7 @@ RAW = Path(__file__).resolve().parents[1] / "benchmark" / "raw_data"
 @pytest.mark.skipif(not RAW.exists(), reason="không có benchmark/raw_data")
 def test_tach_du_cau():
     cau = {c["id"]: c for c in tach_thu_muc(RAW)}
-    assert len(cau) == 1257
+    assert len(cau) == 1852
     c = cau["DS-0001"]
     assert (c["linh_vuc"], c["nguon"], c["ngay"]) == ("dan_su", "vksndtc", "2026-04-09")
     assert c["url"].endswith("ItemID=4718")

@@ -1,0 +1,327 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô Điều của Bộ luật Hình sự 2015 (sửa đổi, bổ sung). Với MỖI Điều, hãy rút ra một **phiếu cấu thành** dạng JSON theo đúng mẫu bên dưới.
+
+Phiếu này sẽ được dùng để so khớp với lời kể của người dân (ví dụ: "em tôi 17 tuổi đánh nhau gây thương tích 15% cho người khác…"), nên phải ghi đúng các yếu tố pháp lý mà Điều quy định.
+
+# QUY TẮC
+
+1. **Chỉ dựa vào chữ của Điều.** Không thêm kiến thức ngoài, không suy diễn. Điều không nói thì để `null` hoặc `[]`.
+2. **Ghi ngắn bằng cụm từ**, không chép nguyên câu dài. Dùng từ ngữ pháp lý trong Điều.
+3. **Làm đủ mọi Điều trong lô, đúng thứ tự, không bỏ Điều nào.** Giữ nguyên mã Điều (ví dụ `BLHS_D134`).
+4. **Đầu ra: mỗi Điều một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` . Không viết gì ngoài các dòng JSON.
+5. Nếu bị cắt giữa chừng vì quá dài, dừng ở cuối một dòng hoàn chỉnh. Khi người dùng gõ "tiếp", viết tiếp từ Điều kế tiếp.
+
+# MẪU PHIẾU
+
+```
+{
+  "dieu": "BLHS_D134",
+  "loai": "toi_danh" | "quy_dinh_chung",
+  "ten": "tên Điều",
+
+  // ----- dùng cho loai = "toi_danh" -----
+  "khach_the": "quan hệ xã hội / lợi ích bị xâm phạm, vd: sức khỏe của người khác",
+  "doi_tuong_tac_dong": "người hoặc vật bị tác động, vd: người khác; tài sản; hàng cấm",
+  "chu_the": "chỉ ghi nếu Điều đòi hỏi chủ thể đặc biệt, vd: người có chức vụ, quyền hạn; người từ đủ 18 tuổi; nếu chủ thể thường thì null",
+  "hanh_vi": ["các hành vi khách quan, vd: cố ý gây thương tích", "gây tổn hại cho sức khỏe"],
+  "hau_qua": "hậu quả bắt buộc để cấu thành tội (khung cơ bản), null nếu tội cấu thành hình thức",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "mục đích/động cơ bắt buộc, vd: nhằm chiếm đoạt tài sản; null nếu không có",
+  "dieu_kien_khac": ["điều kiện cấu thành khác, vd: đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm"],
+  "cac_khung": [
+    {
+      "khoan": 1,
+      "hinh_phat": "vd: phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm",
+      "tinh_tiet": ["tình tiết của khoản này, vd: dùng hung khí nguy hiểm", "có tổ chức"],
+      "dinh_luong": [
+        {"dai_luong": "ty_le_ton_thuong", "tu": 11, "den": 30, "don_vi": "%"}
+      ]
+    }
+  ],
+
+  // ----- dùng cho loai = "quy_dinh_chung" (và cả tội danh nếu Điều có nói) -----
+  "van_de_xu_ly": ["vấn đề pháp lý Điều giải quyết, vd: điều kiện hưởng án treo", "thời gian thử thách"],
+  "ap_dung_cho": "đối tượng/trường hợp áp dụng, vd: người dưới 18 tuổi phạm tội; pháp nhân thương mại; null nếu chung",
+  "dieu_kien": ["điều kiện để áp dụng, vd: bị phạt tù không quá 03 năm", "có nhân thân tốt"],
+  "he_qua_phap_ly": ["kết quả khi áp dụng, vd: miễn chấp hành hình phạt tù có điều kiện"],
+
+  // ----- cho mọi Điều -----
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường người dân hay dùng khi gặp tình huống thuộc Điều này, vd: đánh người bị thương", "chém nhau"]
+}
+```
+
+# HƯỚNG DẪN CHI TIẾT
+
+- **`loai`**: Điều mô tả một tội cụ thể (có "Người nào… thì bị phạt…") là `toi_danh`. Còn lại (nguyên tắc, hình phạt, án treo, đồng phạm, thời hiệu, tình tiết tăng nặng/giảm nhẹ, người dưới 18 tuổi, pháp nhân…) là `quy_dinh_chung`.
+- Với `toi_danh`: điền nhóm trường tội danh. Chỉ điền `van_de_xu_ly`, `ap_dung_cho`, `dieu_kien`, `he_qua_phap_ly` nếu Điều thật sự có nói (vd: khoản miễn trách nhiệm hình sự). Còn không thì để `[]`/`null`.
+- Với `quy_dinh_chung`: điền nhóm quy định chung; các trường tội danh để `null`/`[]`, `cac_khung` là `[]`.
+- **`cac_khung`**: mỗi khoản có mức hình phạt riêng là một phần tử, đánh số khoản theo thứ tự xuất hiện (khoản 1, 2, 3…). Khoản chỉ quy định **hình phạt bổ sung** (phạt tiền, cấm đảm nhiệm chức vụ…) cũng ghi thành một phần tử, `tinh_tiet` để `[]`.
+- **`dinh_luong`**: chỉ ghi khi Điều có con số/khoảng cụ thể. Dùng các tên đại lượng sau:
+  - `ty_le_ton_thuong` (%), `so_nguoi` (người), `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan` (tuổi), `tuoi_nguoi_pham_toi` (tuổi), `khoi_luong` (gam/kilogam — ghi đúng đơn vị và thêm `"vat"`: tên chất/vật, vd heroin), `so_lan` (lần), `dien_tich` (m2/ha), `thoi_gian` (ngày/tháng/năm), `khac` (thêm `"ten"`).
+  - Ghi tiền theo số nguyên đồng, vd 50.000.000 đồng → `50000000`.
+  - "từ X trở lên" → `"tu": X, "den": null`; "dưới X" → `"tu": null, "den": X`.
+- **`cach_nguoi_dan_noi`**: là cách nói đời thường, KHÔNG chép lại từ ngữ luật.
+
+
+# DỮ LIỆU — LÔ 11 (8 Điều: BLHS_D244 … BLHS_D251)
+
+### BLHS_D244 | Tội vi phạm quy định về bảo vệ động vật nguy cấp, quý, hiếm
+[Bộ luật Hình sự > Các tội phạm > Các tội phạm về môi trường]
+Người nào vi phạm quy định về bảo vệ động vật thuộc Danh mục loài nguy cấp, quý, hiếm được ưu tiên bảo vệ hoặc Danh mục thực vật rừng, động vật rừng nguy cấp, quý, hiếm Nhóm IB hoặc Phụ lục I Công ước về buôn bán quốc tế các loài động vật, thực vật hoang dã nguy cấp thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 1.000.000.000 đồng đến 4.000.000.000 đồng hoặc phạt tù từ 01 năm đến 05 năm:
+Săn bắt, giết, nuôi, nhốt, vận chuyển, buôn bán trái phép động vật thuộc Danh mục loài nguy cấp, quý, hiếm được ưu tiên bảo vệ;
+Tàng trữ, vận chuyển, buôn bán trái phép cá thể, bộ phận cơ thể không thể tách rời sự sống hoặc sản phẩm của động vật quy định tại điểm a khoản này;
+Tàng trữ, vận chuyển, buôn bán trái phép ngà voi có khối lượng từ 02 kilôgam đến dưới 20 kilôgam; sừng tê giác có khối lượng từ 50 gam đến dưới 01 kilôgam;
+Săn bắt, giết, nuôi, nhốt, vận chuyển, buôn bán trái phép động vật thuộc Danh mục thực vật rừng, động vật rừng nguy cấp, quý, hiếm Nhóm IB hoặc Phụ lục I Công ước về buôn bán quốc tế các loài động vật, thực vật hoang dã nguy cấp mà không thuộc loài quy định tại điểm a khoản này với số lượng từ 03 cá thể đến 07 cá thể lớp thú, từ 07 cá thể đến 10 cá thể lớp chim, bò sát hoặc từ 10 cá thể đến 15 cá thể động vật lớp khác;
+Tàng trữ, vận chuyển, buôn bán trái phép cá thể, bộ phận cơ thể không thể tách rời sự sống của từ 03 cá thể đến 07 cá thể lớp thú, từ 07 cá thể đến 10 cá thể lớp chim, bò sát hoặc từ 10 cá thể đến 15 cá thể động vật lớp khác quy định tại điểm d khoản này;
+Săn bắt, giết, nuôi, nhốt, vận chuyển, buôn bán trái phép động vật hoặc tàng trữ, vận chuyển, buôn bán trái phép cá thể, bộ phận cơ thể không thể tách rời sự sống hoặc sản phẩm của động vật có số lượng dưới mức quy định tại các điểm c, d và đ khoản này nhưng đã bị xử phạt vi phạm hành chính về một trong các hành vi quy định tại Điều này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Số lượng động vật hoặc bộ phận cơ thể không thể tách rời sự sống của từ 03 cá thể đến 07 cá thể lớp thú, từ 07 cá thể đến 10 cá thể lớp chim, bò sát hoặc từ 10 cá thể đến 15 cá thể động vật lớp khác quy định tại điểm a khoản 1 Điều này;
+Số lượng động vật hoặc bộ phận cơ thể không thể tách rời sự sống của từ 08 cá thể đến 11 cá thể lớp thú, từ 11 cá thể đến 15 cá thể lớp chim, bò sát hoặc từ 16 cá thể đến 20 cá thể động vật lớp khác quy định tại điểm d khoản 1 Điều này;
+Từ 01 cá thể đến 02 cá thể voi, tê giác hoặc bộ phận cơ thể không thể tách rời sự sống của từ 01 cá thể đến 02 cá thể voi, tê giác; từ 03 cá thể đến 05 cá thể gấu, hổ hoặc bộ phận cơ thể không thể tách rời sự sống của từ 03 cá thể đến 05 cá thể gấu, hổ;
+Ngà voi có khối lượng từ 20 kilôgam đến dưới 90 kilôgam; sừng tê giác có khối lượng từ 01 kilôgam đến dưới 09 kilôgam;
+Có tổ chức;
+Lợi dụng chức vụ, quyền hạn hoặc lợi dụng danh nghĩa cơ quan, tổ chức;
+Sử dụng công cụ hoặc phương tiện săn bắt bị cấm;
+Săn bắt trong khu vực bị cấm hoặc vào thời gian bị cấm;
+Buôn bán, vận chuyển qua biên giới;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 10 năm đến 15 năm:
+Số lượng động vật hoặc bộ phận cơ thể không thể tách rời sự sống của 08 cá thể lớp thú trở lên, 11 cá thể lớp chim, bò sát trở lên hoặc 16 cá thể động vật lớp khác trở lên quy định tại điểm a khoản 1 Điều này;
+Số lượng động vật hoặc bộ phận cơ thể không thể tách rời sự sống của 12 cá thể lớp thú trở lên, 16 cá thể lớp chim, bò sát trở lên hoặc 21 cá thể động vật lớp khác trở lên quy định tại điểm d khoản 1 Điều này;
+Từ 03 cá thể voi, tê giác trở lên hoặc bộ phận cơ thể không thể tách rời sự sống của 03 cá thể voi, tê giác trở lên; 06 cá thể gấu, hổ trở lên hoặc bộ phận cơ thể không thể tách rời sự sống của 06 cá thể gấu, hổ trở lên;
+Ngà voi có khối lượng 90 kilôgam trở lên; sừng tê giác có khối lượng 09 kilôgam trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 100.000.000 đồng đến 400.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Phạm tội thuộc trường hợp quy định tại khoản 1 Điều này, thì bị phạt tiền từ 2.000.000.000 đồng đến 10.000.000.000 đồng;
+Phạm tội thuộc một trong các trường hợp quy định tại các điểm a, b, c, d, đ, g, h, i và k khoản 2 Điều này, thì bị phạt tiền từ 10.000.000.000 đồng đến 20.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 3 Điều này, thì bị phạt tiền từ 20.000.000.000 đồng đến 30.000.000.000 đồng hoặc đình chỉ hoạt động có thời hạn từ 06 tháng đến 03 năm;
+Phạm tội thuộc trường hợp quy định tại Điều 79 của Bộ luật này, thì bị đình chỉ hoạt động vĩnh viễn;
+Pháp nhân thương mại còn có thể bị phạt tiền từ 600.000.000 đồng đến 1.200.000.000 đồng, cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định hoặc cấm huy động vốn từ 01 năm đến 03 năm.
+
+### BLHS_D245 | Tội vi phạm quy định về quản lý khu bảo tồn thiên nhiên
+[Bộ luật Hình sự > Các tội phạm > Các tội phạm về môi trường]
+Người nào vi phạm quy định về quản lý khu bảo tồn thiên nhiên thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 600.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Gây thiệt hại về tài sản từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+Gây thiệt hại đến cảnh quan, hệ sinh thái tự nhiên trong phân khu bảo vệ nghiêm ngặt của khu bảo tồn thiên nhiên có tổng diện tích từ 300 mét vuông (m2) đến dưới 500 mét vuông (m2);
+Đã bị xử phạt vi phạm hành chính về một trong những hành vi này mà còn vi phạm hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Gây thiệt hại về tài sản 200.000.000 đồng trở lên;
+Gây thiệt hại đến cảnh quan, hệ sinh thái tự nhiên trong phân khu bảo vệ nghiêm ngặt của khu bảo tồn thiên nhiên có tổng diện tích 500 mét vuông (m2) trở lên;
+Có tổ chức;
+Sử dụng công cụ, phương tiện, biện pháp bị cấm;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 20.000.000 đồng đến 200.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Phạm tội thuộc trường hợp quy định tại khoản 1 Điều này, thì bị phạt tiền từ 600.000.000 đồng đến 2.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 2 Điều này, thì bị phạt tiền từ 2.000.000.000 đồng đến 6.000.000.000 đồng hoặc đình chỉ hoạt động có thời hạn từ 06 tháng đến 03 năm;
+Phạm tội thuộc trường hợp quy định tại Điều 79 của Bộ luật này, thì bị đình chỉ hoạt động vĩnh viễn;
+Pháp nhân thương mại còn có thể bị phạt tiền từ 100.000.000 đồng đến 1.000.000.000 đồng, cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định hoặc cấm huy động vốn từ 01 năm đến 03 năm.
+
+### BLHS_D246 | Tội nhập khẩu, phát tán các loài ngoại lai xâm hại
+[Bộ luật Hình sự > Các tội phạm > Các tội phạm về môi trường]
+Người nào thực hiện một trong các hành vi sau đây, thì bị phạt tiền từ 200.000.000 đồng đến 2.000.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm:
+Nhập khẩu trái phép loài động vật, thực vật ngoại lai xâm hại hoặc loài động vật, thực vật ngoại lai có nguy cơ xâm hại trong trường hợp vật phạm pháp trị giá từ 250.000.000 đồng đến dưới 500.000.000 đồng hoặc trong trường hợp vật phạm pháp trị giá dưới 250.000.000 đồng nhưng đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm;
+Phát tán loài động vật, thực vật ngoại lai xâm hại hoặc loài động vật, thực vật ngoại lai có nguy cơ xâm hại, gây thiệt hại về tài sản từ 150.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Có tổ chức;
+Nhập khẩu trái phép loài động vật, thực vật ngoại lai xâm hại hoặc loài động vật, thực vật ngoại lai có nguy cơ xâm hại trong trường hợp vật phạm pháp trị giá 500.000.000 đồng trở lên;
+Phát tán loài động vật, thực vật ngoại lai xâm hại hoặc loài động vật, thực vật ngoại lai có nguy cơ xâm hại, gây thiệt hại về tài sản 500.000.000 đồng trở lên;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 100.000.000 đồng đến 1.000.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Phạm tội thuộc trường hợp quy định tại khoản 1 Điều này, thì bị phạt tiền từ 2.000.000.000 đồng đến 6.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 2 Điều này, thì bị phạt tiền từ 6.000.000.000 đồng đến 10.000.000.000 đồng hoặc đình chỉ hoạt động có thời hạn từ 06 tháng đến 03 năm;
+Pháp nhân thương mại còn có thể bị phạt tiền từ 200.000.000 đồng đến 2.000.000.000 đồng, cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định hoặc cấm huy động vốn từ 01 năm đến 03 năm.
+
+### BLHS_D247 | Tội trồng cây thuốc phiện, cây côca, cây cần sa hoặc các loại cây khác có chứa chất ma túy
+[Bộ luật Hình sự > Các tội phạm > Các tội phạm về ma túy]
+Người nào trồng cây thuốc phiện, cây côca, cây cần sa hoặc các loại cây khác có chứa chất ma túy do Chính phủ quy định thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 06 tháng đến 03 năm:
+Đã được giáo dục 02 lần và đã được tạo điều kiện ổn định cuộc sống;
+Đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm;
+Với số lượng từ 500 cây đến dưới 3.000 cây.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Có tổ chức;
+Với số lượng 3.000 cây trở lên;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 50.000.000 đồng.
+Người nào phạm tội thuộc khoản 1 Điều này, nhưng đã tự nguyện phá bỏ, giao nộp cho cơ quan chức năng có thẩm quyền trước khi thu hoạch, thì có thể được miễn trách nhiệm hình sự.
+
+### BLHS_D248 | Tội sản xuất trái phép chất ma túy
+[Bộ luật Hình sự > Các tội phạm > Các tội phạm về ma túy]
+Người nào sản xuất trái phép chất ma túy dưới bất kỳ hình thức nào, thì bị phạt tù từ 03 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Có tổ chức;
+Phạm tội 02 lần trở lên;
+Lợi dụng chức vụ, quyền hạn;
+Lợi dụng danh nghĩa cơ quan, tổ chức;
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 500 gam đến dưới 01 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 05 gam đến dưới 30 gam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 20 gam đến dưới 100 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 100 mililít đến dưới 200 mililít;
+Tái phạm nguy hiểm;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm đ đến điểm h khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm:
+Có tính chất chuyên nghiệp;
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 01 kilôgam đến dưới 05 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 30 gam đến dưới 100 gam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 100 gam đến dưới 300 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 200 mililít đến dưới 750 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm b đến điểm đ khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù 20 năm hoặc tù chung thân:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 05 kilôgam đến dưới 30 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 100 gam đến dưới 03 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 300 gam đến dưới 09 kilôgam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 750 mililít đến dưới 22 lít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm d khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù chung thân hoặc tử hình:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng 30 kilôgam trở lên;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng 03 kilôgam trở lên;
+Các chất ma túy khác ở thể rắn có khối lượng 09 kilôgam trở lên;
+Các chất ma túy khác ở thể lỏng có thể tích 22 lít trở lên;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm d khoản này.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 500.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D249 | Tội tàng trữ trái phép chất ma túy
+[Bộ luật Hình sự > Các tội phạm > Các tội phạm về ma túy]
+Người nào tàng trữ trái phép chất ma túy mà không nhằm mục đích mua bán, vận chuyển, sản xuất trái phép chất ma túy thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 05 năm:
+Đã bị xử phạt vi phạm hành chính về hành vi quy định tại Điều này hoặc đã bị kết án về tội này hoặc một trong các tội quy định tại các điều 248, 250, 251, 252 và 256a của Bộ luật này, chưa được xóa án tích mà còn vi phạm;
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 01 gam đến dưới 500 gam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 0,1 gam đến dưới 05 gam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 01 kilôgam đến dưới 10 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 05 kilôgam đến dưới 50 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 01 kilôgam đến dưới 10 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 01 gam đến dưới 20 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 10 mililít đến dưới 100 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm b đến điểm h khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Có tổ chức;
+Phạm tội 02 lần trở lên;
+Lợi dụng chức vụ, quyền hạn;
+Lợi dụng danh nghĩa cơ quan, tổ chức;
+Sử dụng người dưới 16 tuổi vào việc phạm tội;
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 500 gam đến dưới 01 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 05 gam đến dưới 30 gam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 10 kilôgam đến dưới 25 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 50 kilôgam đến dưới 200 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 10 kilôgam đến dưới 50 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 20 gam đến dưới 100 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 100 mililít đến dưới 250 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm e đến điểm m khoản này;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 10 năm đến 15 năm:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 01 kilôgam đến dưới 05 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 30 gam đến dưới 100 gam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 25 kilôgam đến dưới 75 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 200 kilôgam đến dưới 600 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 50 kilôgam đến dưới 150 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 100 gam đến dưới 300 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 250 mililít đến dưới 750 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm g khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm hoặc tù chung thân:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng 05 kilôgam trở lên;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng 100 gam trở lên;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng 75 kilôgam trở lên;
+Quả thuốc phiện khô có khối lượng 600 kilôgam trở lên;
+Quả thuốc phiện tươi có khối lượng 150 kilôgam trở lên;
+Các chất ma túy khác ở thể rắn có khối lượng 300 gam trở lên;
+Các chất ma túy khác ở thể lỏng có thể tích 750 mililít trở lên;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm g khoản này.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 500.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D250 | Tội vận chuyển trái phép chất ma túy
+[Bộ luật Hình sự > Các tội phạm > Các tội phạm về ma túy]
+Người nào vận chuyển trái phép chất ma túy mà không nhằm mục đích sản xuất, mua bán, tàng trữ trái phép chất ma túy thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Đã bị xử phạt vi phạm hành chính về hành vi quy định tại Điều này hoặc đã bị kết án về tội này hoặc một trong các tội quy định tại các điều 248, 249, 251, 252 và 256a của Bộ luật này, chưa được xóa án tích mà còn vi phạm;
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 01 gam đến dưới 500 gam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 0,1 gam đến dưới 05 gam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 01 kilôgam đến dưới 10 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 05 kilôgam đến dưới 50 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 01 kilôgam đến dưới 10 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 01 gam đến dưới 20 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 10 mililít đến dưới 100 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm b đến điểm h khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Có tổ chức;
+Phạm tội 02 lần trở lên;
+Lợi dụng chức vụ, quyền hạn;
+Lợi dụng danh nghĩa cơ quan, tổ chức;
+Sử dụng người dưới 16 tuổi vào việc phạm tội;
+Qua biên giới;
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 500 gam đến dưới 01 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 05 gam đến dưới 30 gam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 10 kilôgam đến dưới 25 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 50 kilôgam đến dưới 200 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 10 kilôgam đến dưới 50 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 20 gam đến dưới 100 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 100 mililít đến dưới 250 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm g đến điểm n khoản này;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 01 kilôgam đến dưới 05 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 30 gam đến dưới 100 gam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 25 kilôgam đến dưới 75 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 200 kilôgam đến dưới 600 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 50 kilôgam đến dưới 150 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 100 gam đến dưới 300 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 250 mililít đến dưới 750 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm g khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù 20 năm hoặc tù chung thân:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng 05 kilôgam trở lên;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng 100 gam trở lên;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng 75 kilôgam trở lên;
+Quả thuốc phiện khô có khối lượng 600 kilôgam trở lên;
+Quả thuốc phiện tươi có khối lượng 150 kilôgam trở lên;
+Các chất ma túy khác ở thể rắn có khối lượng 300 gam trở lên;
+Các chất ma túy khác ở thể lỏng có thể tích 750 mililít trở lên;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm g khoản này.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 500.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D251 | Tội mua bán trái phép chất ma túy
+[Bộ luật Hình sự > Các tội phạm > Các tội phạm về ma túy]
+Người nào mua bán trái phép chất ma túy, thì bị phạt tù từ 03 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Có tổ chức;
+Phạm tội 02 lần trở lên;
+Đối với 02 người trở lên;
+Lợi dụng chức vụ, quyền hạn;
+Lợi dụng danh nghĩa cơ quan, tổ chức;
+Sử dụng người dưới 16 tuổi vào việc phạm tội hoặc bán ma túy cho người dưới 16 tuổi;
+Qua biên giới;
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 500 gam đến dưới 01 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 05 gam đến dưới 30 gam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 10 kilôgam đến dưới 25 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 50 kilôgam đến dưới 200 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 10 kilôgam đến dưới 50 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 20 gam đến dưới 100 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 100 mililít đến dưới 250 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm h đến điểm o khoản này;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 01 kilôgam đến dưới 05 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 30 gam đến dưới 100 gam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 25 kilôgam đến dưới 75 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 200 kilôgam đến dưới 600 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 50 kilôgam đến dưới 150 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 100 gam đến dưới 300 gam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 250 mililít đến dưới 750 mililít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm g khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù 20 năm hoặc tù chung thân:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng từ 05 kilôgam đến dưới 30 kilôgam;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng từ 100 gam đến dưới 03 kilôgam;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng từ 75 kilôgam đến dưới 150 kilôgam;
+Quả thuốc phiện khô có khối lượng từ 600 kilôgam đến dưới 1.200 kilôgam;
+Quả thuốc phiện tươi có khối lượng từ 150 kilôgam đến dưới 300 kilôgam;
+Các chất ma túy khác ở thể rắn có khối lượng từ 300 gam đến dưới 09 kilôgam;
+Các chất ma túy khác ở thể lỏng có thể tích từ 750 mililít đến dưới 22 lít;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm g khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù chung thân hoặc tử hình:
+Nhựa thuốc phiện, nhựa cần sa hoặc cao côca có khối lượng 30 kilôgam trở lên;
+Heroine, Cocaine, Methamphetamine, Amphetamine, Ketamine, Fentanyl, MDMA hoặc XLR-11 có khối lượng 03 kilôgam trở lên;
+Lá cây côca; lá khát (lá cây Catha edulis); lá, rễ, thân, cành, hoa, quả của cây cần sa hoặc bộ phận của cây khác có chứa chất ma túy do Chính phủ quy định có khối lượng 150 kilôgam trở lên;
+Quả thuốc phiện khô có khối lượng 1.200 kilôgam trở lên;
+Quả thuốc phiện tươi có khối lượng 300 kilôgam trở lên;
+Các chất ma túy khác ở thể rắn có khối lượng 09 kilôgam trở lên;
+Các chất ma túy khác ở thể lỏng có thể tích 22 lít trở lên;
+Có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ điểm a đến điểm g khoản này.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 500.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.

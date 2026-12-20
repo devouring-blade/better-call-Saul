@@ -1,0 +1,339 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô Điều của Bộ luật Hình sự 2015 (sửa đổi, bổ sung). Với MỖI Điều, hãy rút ra một **phiếu cấu thành** dạng JSON theo đúng mẫu bên dưới.
+
+Phiếu này sẽ được dùng để so khớp với lời kể của người dân (ví dụ: "em tôi 17 tuổi đánh nhau gây thương tích 15% cho người khác…"), nên phải ghi đúng các yếu tố pháp lý mà Điều quy định.
+
+# QUY TẮC
+
+1. **Chỉ dựa vào chữ của Điều.** Không thêm kiến thức ngoài, không suy diễn. Điều không nói thì để `null` hoặc `[]`.
+2. **Ghi ngắn bằng cụm từ**, không chép nguyên câu dài. Dùng từ ngữ pháp lý trong Điều.
+3. **Làm đủ mọi Điều trong lô, đúng thứ tự, không bỏ Điều nào.** Giữ nguyên mã Điều (ví dụ `BLHS_D134`).
+4. **Đầu ra: mỗi Điều một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` . Không viết gì ngoài các dòng JSON.
+5. Nếu bị cắt giữa chừng vì quá dài, dừng ở cuối một dòng hoàn chỉnh. Khi người dùng gõ "tiếp", viết tiếp từ Điều kế tiếp.
+
+# MẪU PHIẾU
+
+```
+{
+  "dieu": "BLHS_D134",
+  "loai": "toi_danh" | "quy_dinh_chung",
+  "ten": "tên Điều",
+
+  // ----- dùng cho loai = "toi_danh" -----
+  "khach_the": "quan hệ xã hội / lợi ích bị xâm phạm, vd: sức khỏe của người khác",
+  "doi_tuong_tac_dong": "người hoặc vật bị tác động, vd: người khác; tài sản; hàng cấm",
+  "chu_the": "chỉ ghi nếu Điều đòi hỏi chủ thể đặc biệt, vd: người có chức vụ, quyền hạn; người từ đủ 18 tuổi; nếu chủ thể thường thì null",
+  "hanh_vi": ["các hành vi khách quan, vd: cố ý gây thương tích", "gây tổn hại cho sức khỏe"],
+  "hau_qua": "hậu quả bắt buộc để cấu thành tội (khung cơ bản), null nếu tội cấu thành hình thức",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "mục đích/động cơ bắt buộc, vd: nhằm chiếm đoạt tài sản; null nếu không có",
+  "dieu_kien_khac": ["điều kiện cấu thành khác, vd: đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm"],
+  "cac_khung": [
+    {
+      "khoan": 1,
+      "hinh_phat": "vd: phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm",
+      "tinh_tiet": ["tình tiết của khoản này, vd: dùng hung khí nguy hiểm", "có tổ chức"],
+      "dinh_luong": [
+        {"dai_luong": "ty_le_ton_thuong", "tu": 11, "den": 30, "don_vi": "%"}
+      ]
+    }
+  ],
+
+  // ----- dùng cho loai = "quy_dinh_chung" (và cả tội danh nếu Điều có nói) -----
+  "van_de_xu_ly": ["vấn đề pháp lý Điều giải quyết, vd: điều kiện hưởng án treo", "thời gian thử thách"],
+  "ap_dung_cho": "đối tượng/trường hợp áp dụng, vd: người dưới 18 tuổi phạm tội; pháp nhân thương mại; null nếu chung",
+  "dieu_kien": ["điều kiện để áp dụng, vd: bị phạt tù không quá 03 năm", "có nhân thân tốt"],
+  "he_qua_phap_ly": ["kết quả khi áp dụng, vd: miễn chấp hành hình phạt tù có điều kiện"],
+
+  // ----- cho mọi Điều -----
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường người dân hay dùng khi gặp tình huống thuộc Điều này, vd: đánh người bị thương", "chém nhau"]
+}
+```
+
+# HƯỚNG DẪN CHI TIẾT
+
+- **`loai`**: Điều mô tả một tội cụ thể (có "Người nào… thì bị phạt…") là `toi_danh`. Còn lại (nguyên tắc, hình phạt, án treo, đồng phạm, thời hiệu, tình tiết tăng nặng/giảm nhẹ, người dưới 18 tuổi, pháp nhân…) là `quy_dinh_chung`.
+- Với `toi_danh`: điền nhóm trường tội danh. Chỉ điền `van_de_xu_ly`, `ap_dung_cho`, `dieu_kien`, `he_qua_phap_ly` nếu Điều thật sự có nói (vd: khoản miễn trách nhiệm hình sự). Còn không thì để `[]`/`null`.
+- Với `quy_dinh_chung`: điền nhóm quy định chung; các trường tội danh để `null`/`[]`, `cac_khung` là `[]`.
+- **`cac_khung`**: mỗi khoản có mức hình phạt riêng là một phần tử, đánh số khoản theo thứ tự xuất hiện (khoản 1, 2, 3…). Khoản chỉ quy định **hình phạt bổ sung** (phạt tiền, cấm đảm nhiệm chức vụ…) cũng ghi thành một phần tử, `tinh_tiet` để `[]`.
+- **`dinh_luong`**: chỉ ghi khi Điều có con số/khoảng cụ thể. Dùng các tên đại lượng sau:
+  - `ty_le_ton_thuong` (%), `so_nguoi` (người), `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan` (tuổi), `tuoi_nguoi_pham_toi` (tuổi), `khoi_luong` (gam/kilogam — ghi đúng đơn vị và thêm `"vat"`: tên chất/vật, vd heroin), `so_lan` (lần), `dien_tich` (m2/ha), `thoi_gian` (ngày/tháng/năm), `khac` (thêm `"ten"`).
+  - Ghi tiền theo số nguyên đồng, vd 50.000.000 đồng → `50000000`.
+  - "từ X trở lên" → `"tu": X, "den": null`; "dưới X" → `"tu": null, "den": X`.
+- **`cach_nguoi_dan_noi`**: là cách nói đời thường, KHÔNG chép lại từ ngữ luật.
+
+
+# DỮ LIỆU — LÔ 08 (17 Điều: BLHS_D210 … BLHS_D225)
+
+### BLHS_D210 | Tội sử dụng thông tin nội bộ để mua bán chứng khoán
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm trong lĩnh vực thuế, tài chính, ngân hàng, chứng khoán, bảo hiểm]
+Người nào biết được thông tin liên quan đến công ty đại chúng hoặc quỹ đại chúng chưa được công bố mà nếu được công bố có thể ảnh hưởng lớn đến giá chứng khoán của công ty đại chúng hoặc quỹ đại chúng đó mà sử dụng thông tin này để mua bán chứng khoán hoặc tiết lộ, cung cấp thông tin này hoặc tư vấn cho người khác mua bán chứng khoán trên cơ sở thông tin này, thu lợi bất chính từ 300.000.000 đồng đến dưới 1.000.000.000 đồng hoặc gây thiệt hại cho nhà đầu tư từ 500.000.000 đồng đến dưới 1.500.000.000 đồng, thì bị phạt tiền từ 500.000.000 đồng đến 2.000.000.000 đồng hoặc phạt tù từ 06 tháng đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 2.000.000.000 đồng đến 5.000.000.000 đồng hoặc phạt tù từ 02 năm đến 07 năm:
+Có tổ chức;
+Thu lợi bất chính 1.000.000.000 đồng trở lên;
+Gây thiệt hại cho nhà đầu tư 1.500.000.000 đồng trở lên;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 50.000.000 đồng đến 200.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Phạm tội thuộc trường hợp quy định tại khoản 1 Điều này, thì bị phạt tiền từ 1.000.000.000 đồng đến 5.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 2 Điều này, thì bị phạt tiền từ 5.000.000.000 đồng đến 10.000.000.000 đồng;
+Pháp nhân thương mại còn có thể bị cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định hoặc cấm huy động vốn từ 01 năm đến 03 năm.
+
+### BLHS_D211 | Tội thao túng thị trường chứng khoán
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm trong lĩnh vực thuế, tài chính, ngân hàng, chứng khoán, bảo hiểm]
+Người nào thực hiện một trong các hành vi sau đây thu lợi bất chính từ 500.000.000 đồng đến dưới 1.500.000.000 đồng hoặc gây thiệt hại cho nhà đầu tư từ 1.000.000.000 đồng đến dưới 3.000.000.000 đồng, thì bị phạt tiền từ 500.000.000 đồng đến 2.000.000.000 đồng hoặc phạt tù từ 06 tháng đến 03 năm:
+Sử dụng một hoặc nhiều tài khoản giao dịch của mình hoặc của người khác hoặc thông đồng với nhau liên tục mua, bán chứng khoán nhằm tạo ra cung, cầu giả tạo;
+Thông đồng với người khác đặt lệnh mua và bán cùng loại chứng khoán trong cùng ngày giao dịch hoặc thông đồng với nhau giao dịch mua bán chứng khoán mà không dẫn đến chuyển nhượng thực sự quyền sở hữu hoặc quyền sở hữu chỉ luân chuyển giữa các thành viên trong nhóm nhằm tạo giá chứng khoán, cung cầu giả tạo;
+Liên tục mua hoặc bán chứng khoán với khối lượng chi phối vào thời điểm mở cửa hoặc đóng cửa thị trường nhằm tạo ra mức giá đóng cửa hoặc giá mở cửa mới cho loại chứng khoán đó trên thị trường;
+Giao dịch chứng khoán bằng hình thức cấu kết, lôi kéo người khác liên tục đặt lệnh mua, bán chứng khoán gây ảnh hưởng lớn đến cung cầu và giá chứng khoán, thao túng giá chứng khoán;
+Đưa ra ý kiến một cách trực tiếp hoặc gián tiếp thông qua phương tiện thông tin đại chúng về một loại chứng khoán, về tổ chức phát hành chứng khoán nhằm tạo ảnh hưởng đến giá của loại chứng khoán đó sau khi đã thực hiện giao dịch và nắm giữ vị thế đối với loại chứng khoán đó;
+Sử dụng các phương thức hoặc thực hiện các hành vi giao dịch khác để tạo cung cầu giả tạo, thao túng giá chứng khoán.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 2.000.000.000 đồng đến 4.000.000.000 đồng hoặc phạt tù từ 02 năm đến 07 năm:
+Có tổ chức;
+Thu lợi bất chính 1.500.000.000 đồng trở lên;
+Gây thiệt hại cho nhà đầu tư 3.000.000.000 đồng trở lên;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 50.000.000 đồng đến 250.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Phạm tội thuộc trường hợp quy định tại khoản 1 Điều này, thì bị phạt tiền từ 2.000.000.000 đồng đến 5.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 2 Điều này, thì bị phạt tiền từ 5.000.000.000 đồng đến 10.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại Điều 79 của Bộ luật này, thì bị đình chỉ hoạt động vĩnh viễn;
+Pháp nhân thương mại còn có thể bị phạt tiền từ 500.000.000 đồng đến 2.000.000.000 đồng, cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định từ 01 năm đến 03 năm hoặc cấm huy động vốn từ 01 năm đến 03 năm.
+
+### BLHS_D212 | Tội làm giả tài liệu trong hồ sơ chào bán, niêm yết chứng khoán
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm trong lĩnh vực thuế, tài chính, ngân hàng, chứng khoán, bảo hiểm]
+Người nào làm giả tài liệu trong hồ sơ chào bán, niêm yết chứng khoán thu lợi bất chính từ 1.000.000.000 đồng đến dưới 2.000.000.000 đồng hoặc gây thiệt hại cho nhà đầu tư từ 1.500.000.000 đồng đến dưới 3.000.000.000 đồng, thì bị phạt tiền từ 500.000.000 đồng đến 2.000.000.000 đồng hoặc phạt tù từ 06 tháng đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 2.000.000.000 đồng đến 5.000.000.000 đồng hoặc phạt tù từ 02 năm đến 07 năm:
+Thu lợi bất chính 2.000.000.000 đồng trở lên;
+Gây thiệt hại cho nhà đầu tư 3.000.000.000 đồng trở lên;
+Có tổ chức;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 50.000.000 đồng đến 250.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D213 | Tội gian lận trong kinh doanh bảo hiểm
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm trong lĩnh vực thuế, tài chính, ngân hàng, chứng khoán, bảo hiểm]
+Người nào thực hiện một trong các hành vi sau đây chiếm đoạt tiền bảo hiểm từ 20.000.000 đồng đến dưới 100.000.000 đồng hoặc gây thiệt hại từ 50.000.000 đồng đến dưới 200.000.000 đồng, nếu không thuộc trường hợp quy định tại các điều 174, 353 và 355 của Bộ luật này, thì bị phạt tiền từ 30.000.000 đồng đến 100.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm:
+Thông đồng với người thụ hưởng quyền lợi bảo hiểm để giải quyết bồi thường bảo hiểm, trả tiền bảo hiểm trái pháp luật;
+Giả mạo tài liệu, cố ý làm sai lệch thông tin để từ chối bồi thường, trả tiền bảo hiểm khi sự kiện bảo hiểm đã xảy ra;
+Giả mạo tài liệu, cố ý làm sai lệch thông tin trong hồ sơ yêu cầu bồi thường, trả tiền bảo hiểm;
+Tự gây thiệt hại về tài sản, sức khỏe của mình để hưởng quyền lợi bảo hiểm, trừ trường hợp luật có quy định khác.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 300.000.000 đồng hoặc phạt tù từ 01 năm đến 03 năm:
+Có tổ chức;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Chiếm đoạt số tiền bảo hiểm từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Gây thiệt hại từ 200.000.000 đồng đến dưới 1.000.000.000 đồng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Chiếm đoạt số tiền bảo hiểm 500.000.000 đồng trở lên;
+Gây thiệt hại 1.000.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 100.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Thực hiện một trong các hành vi quy định tại khoản 1 Điều này chiếm đoạt số tiền bảo hiểm từ 200.000.000 đồng đến dưới 1.000.000.000 đồng hoặc gây thiệt hại từ 400.000.000 đồng đến dưới 2.000.000.000 đồng, thì bị phạt tiền từ 200.000.000 đồng đến 1.000.000.000 đồng;
+Phạm tội thuộc một trong các trường hợp quy định tại các điểm a, b và đ khoản 2 Điều này hoặc chiếm đoạt số tiền bảo hiểm từ 1.000.000.000 đồng đến dưới 3.000.000.000 đồng hoặc gây thiệt hại từ 2.000.000.000 đồng đến dưới 5.000.000.000 đồng, thì bị phạt tiền từ 1.000.000.000 đồng đến 3.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 3 Điều này chiếm đoạt số tiền bảo hiểm 3.000.000.000 đồng trở lên hoặc gây thiệt hại 5.000.000.000 đồng trở lên, thì bị phạt tiền từ 3.000.000.000 đồng đến 7.000.000.000 đồng;
+Pháp nhân thương mại còn có thể bị cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định hoặc cấm huy động vốn từ 01 năm đến 03 năm.
+
+### BLHS_D214 | Tội gian lận bảo hiểm xã hội, bảo hiểm thất nghiệp
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm trong lĩnh vực thuế, tài chính, ngân hàng, chứng khoán, bảo hiểm]
+Người nào thực hiện một trong các hành vi sau đây, chiếm đoạt tiền bảo hiểm xã hội, bảo hiểm thất nghiệp từ 10.000.000 đồng đến dưới 100.000.000 đồng hoặc gây thiệt hại từ 20.000.000 đồng đến dưới 200.000.000 đồng mà không thuộc trường hợp quy định tại một trong các điều 174, 353 và 355 của Bộ luật này, thì bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm:
+Lập hồ sơ giả hoặc làm sai lệch nội dung hồ sơ bảo hiểm xã hội, hồ sơ bảo hiểm thất nghiệp lừa dối cơ quan bảo hiểm xã hội;
+Dùng hồ sơ giả hoặc hồ sơ đã bị làm sai lệch nội dung lừa dối cơ quan bảo hiểm xã hội hưởng các chế độ bảo hiểm xã hội, bảo hiểm thất nghiệp.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 200.000.000 đồng hoặc phạt tù từ 01 năm đến 05 năm:
+Có tổ chức;
+Có tính chất chuyên nghiệp;
+Chiếm đoạt tiền bảo hiểm xã hội, bảo hiểm thất nghiệp từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Gây thiệt hại từ 200.000.000 đồng đến dưới 500.000.000 đồng;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Chiếm đoạt tiền bảo hiểm xã hội, bảo hiểm thất nghiệp 500.000.000 đồng trở lên;
+Gây thiệt hại 500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 100.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D215 | Tội gian lận bảo hiểm y tế
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm trong lĩnh vực thuế, tài chính, ngân hàng, chứng khoán, bảo hiểm]
+Người nào thực hiện một trong các hành vi sau đây, chiếm đoạt tiền bảo hiểm y tế từ 10.000.000 đồng đến dưới 100.000.000 đồng hoặc gây thiệt hại từ 20.000.000 đồng đến dưới 200.000.000 đồng mà không thuộc trường hợp quy định tại một trong các điều 174, 353 và 355 của Bộ luật này, thì bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm:
+Lập hồ sơ bệnh án, kê đơn thuốc khống hoặc kê tăng số lượng hoặc thêm loại thuốc, vật tư y tế, dịch vụ kỹ thuật, chi phí giường bệnh và các chi phí khác mà thực tế người bệnh không sử dụng;
+Giả mạo hồ sơ, thẻ bảo hiểm y tế hoặc sử dụng thẻ bảo hiểm y tế được cấp khống, thẻ bảo hiểm y tế giả, thẻ đã bị thu hồi, thẻ bị sửa chữa, thẻ bảo hiểm y tế của người khác trong khám chữa bệnh hưởng chế độ bảo hiểm y tế trái quy định.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 200.000.000 đồng hoặc phạt tù từ 01 năm đến 05 năm:
+Có tổ chức;
+Có tính chất chuyên nghiệp;
+Chiếm đoạt tiền bảo hiểm y tế từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Gây thiệt hại từ 200.000.000 đồng đến dưới 500.000.000 đồng;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Chiếm đoạt tiền bảo hiểm y tế 500.000.000 đồng trở lên;
+Gây thiệt hại 500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 100.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D216 | Tội trốn đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp cho người lao động
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm trong lĩnh vực thuế, tài chính, ngân hàng, chứng khoán, bảo hiểm]
+Người nào có nghĩa vụ đóng bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp cho người lao động mà gian dối hoặc bằng thủ đoạn khác để không đóng hoặc không đóng đầy đủ theo quy định từ 06 tháng trở lên thuộc một trong những trường hợp sau đây, đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm, thì bị phạt tiền từ 50.000.000 đồng đến 200.000.000 đồng, phạt cải tạo không giam giữ đến 01 năm hoặc phạt tù từ 03 tháng đến 01 năm:
+Trốn đóng bảo hiểm từ 50.000.000 đồng đến dưới 300.000.000 đồng;
+Trốn đóng bảo hiểm cho từ 10 người đến dưới 50 người lao động.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 200.000.000 đồng đến 500.000.000 đồng hoặc phạt tù từ 06 tháng đến 03 năm:
+Phạm tội 02 lần trở lên;
+Trốn đóng bảo hiểm từ 300.000.000 đồng đến dưới 1.000.000.000 đồng;
+Trốn đóng bảo hiểm cho từ 50 người đến dưới 200 người lao động;
+Không đóng số tiền bảo hiểm đã thu hoặc đã khấu trừ của người lao động quy định tại điểm a hoặc điểm b khoản 1 Điều này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 500.000.000 đồng đến 1.000.000.000 đồng hoặc bị phạt tù từ 02 năm đến 07 năm:
+Trốn đóng bảo hiểm 1.000.000.000 đồng trở lên;
+Trốn đóng bảo hiểm cho 200 người lao động trở lên;
+Không đóng số tiền bảo hiểm đã thu hoặc đã khấu trừ của người lao động quy định tại điểm b hoặc điểm c khoản 2 Điều này.
+Người phạm tội còn có thể bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Phạm tội thuộc trường hợp quy định tại khoản 1 Điều này, thì bị phạt tiền từ 200.000.000 đồng đến 500.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 2 Điều này, thì bị phạt tiền từ 500.000.000 đồng đến 1.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 3 Điều này, thì bị phạt tiền từ 1.000.000.000 đồng đến 3.000.000.000 đồng.
+
+### BLHS_D217 | Tội vi phạm quy định về cạnh tranh
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào thực hiện một trong các hành vi sau đây gây thiệt hại cho người khác từ 1.000.000.000 đồng đến dưới 5.000.000.000 đồng hoặc thu lợi bất chính từ 500.000.000 đồng đến dưới 3.000.000.000 đồng, thì bị phạt tiền từ 200.000.000 đồng đến 1.000.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm:
+Thỏa thuận ngăn cản, kìm hãm không cho doanh nghiệp khác tham gia thị trường hoặc phát triển kinh doanh;
+Thỏa thuận loại bỏ khỏi thị trường doanh nghiệp không phải là các bên của thỏa thuận;
+Thỏa thuận hạn chế cạnh tranh khi các bên tham gia thỏa thuận có thị phần kết hợp trên thị trường liên quan 30% trở lên thuộc một trong các trường hợp: thỏa thuận ấn định giá hàng hóa, dịch vụ một cách trực tiếp hoặc gián tiếp; thỏa thuận phân chia thị trường tiêu thụ, nguồn cung cấp hàng hóa, cung ứng dịch vụ; thỏa thuận hạn chế hoặc kiểm soát số lượng, khối lượng sản xuất, mua, bán hàng hóa, dịch vụ; thỏa thuận hạn chế phát triển kỹ thuật, công nghệ, hạn chế đầu tư; thỏa thuận áp đặt cho doanh nghiệp khác điều kiện ký kết hợp đồng mua, bán hàng hóa, dịch vụ hoặc buộc doanh nghiệp khác chấp nhận nghĩa vụ không liên quan trực tiếp đến đối tượng của hợp đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 1.000.000.000 đồng đến 3.000.000.000 đồng hoặc phạt tù từ 01 năm đến 05 năm:
+Phạm tội 02 lần trở lên;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Lạm dụng vị trí thống lĩnh thị trường hoặc vị trí độc quyền;
+Thu lợi bất chính 3.000.000.000 đồng trở lên;
+Gây thiệt hại cho người khác 5.000.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 50.000.000 đồng đến 200.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Phạm tội thuộc trường hợp quy định tại khoản 1 Điều này, thì bị phạt tiền từ 1.000.000.000 đồng đến 3.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 2 Điều này, thì bị phạt tiền từ 3.000.000.000 đồng đến 5.000.000.000 đồng hoặc đình chỉ hoạt động có thời hạn từ 06 tháng đến 02 năm;
+Pháp nhân thương mại còn có thể bị phạt tiền từ 100.000.000 đồng đến 500.000.000 đồng, cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định hoặc cấm huy động vốn từ 01 năm đến 03 năm.
+
+### BLHS_D217a | Tội vi phạm quy định về kinh doanh theo phương thức đa cấp
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào tổ chức hoạt động kinh doanh theo phương thức đa cấp mà không có giấy chứng nhận đăng ký hoạt động bán hàng đa cấp hoặc không đúng với nội dung giấy chứng nhận đăng ký hoạt động bán hàng đa cấp thuộc một trong các trường hợp sau đây, nếu không thuộc trường hợp quy định tại Điều 174 và Điều 290 của Bộ luật này, thì bị phạt tiền từ 500.000.000 đồng đến 1.000.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 02 năm:
+Đã bị xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm;
+Thu lợi bất chính từ 200.000.000 đồng đến dưới 1.000.000.000 đồng;
+Gây thiệt hại cho người khác từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 1.000.000.000 đồng đến 5.000.000.000 đồng hoặc phạt tù từ 01 năm đến 05 năm:
+Thu lợi bất chính 1.000.000.000 đồng trở lên;
+Gây thiệt hại cho người khác 1.500.000.000 đồng trở lên;
+Quy mô mạng lưới người tham gia 100 người trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 100.000.000 đồng đến 500.000.000 đồng, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D218 | Tội vi phạm quy định về hoạt động bán đấu giá tài sản
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào thực hiện một trong các hành vi sau đây, thu lợi bất chính từ 30.000.000 đồng đến dưới 200.000.000 đồng hoặc gây thiệt hại cho người khác từ 50.000.000 đồng đến dưới 300.000.000 đồng, thì bị phạt tiền từ 20.000.000 đồng đến 200.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm:
+Lập danh sách khống về người đăng ký mua tài sản bán đấu giá;
+Lập hồ sơ khống, hồ sơ giả tham gia hoạt động bán đấu giá tài sản;
+Thông đồng dìm giá hoặc nâng giá trong hoạt động bán đấu giá tài sản.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 200.000.000 đồng đến 1.000.000.000 đồng hoặc phạt tù từ 01 năm đến 05 năm:
+Có tổ chức;
+Thu lợi bất chính 200.000.000 đồng trở lên;
+Gây thiệt hại cho người khác 300.000.000 đồng trở lên;
+Phạm tội 02 lần trở lên;
+Dùng thủ đoạn tinh vi, xảo quyệt.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D219 | Tội vi phạm quy định về quản lý, sử dụng tài sản Nhà nước gây thất thoát, lãng phí
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào được giao quản lý, sử dụng tài sản Nhà nước mà vi phạm chế độ quản lý, sử dụng tài sản, gây thất thoát, lãng phí từ 100.000.000 đồng đến dưới 300.000.000 đồng hoặc dưới 100.000.000 đồng nhưng đã bị xử lý kỷ luật hoặc xử phạt vi phạm hành chính về hành vi này mà còn vi phạm, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 12 năm:
+Vì vụ lợi;
+Có tổ chức;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Gây thất thoát, lãng phí từ 300.000.000 đồng đến dưới 1.000.000.000 đồng.
+Phạm tội gây thất thoát, lãng phí 1.000.000.000 đồng trở lên, thì bị phạt tù từ 10 năm đến 20 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D220 | Tội vi phạm quy định về quản lý và sử dụng vốn đầu tư công gây hậu quả nghiêm trọng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào lợi dụng chức vụ, quyền hạn thực hiện một trong những hành vi sau đây gây thiệt hại từ 100.000.000 đồng đến dưới 300.000.000 đồng hoặc dưới 100.000.000 đồng nhưng đã bị xử lý kỷ luật hoặc xử phạt vi phạm hành chính về hành vi này mà còn vi phạm, nếu không thuộc trường hợp quy định tại Điều 224 của Bộ luật này, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm:
+Vi phạm quy định về quyết định chủ trương đầu tư;
+Vi phạm quy định về lập, thẩm định chủ trương đầu tư;
+Vi phạm quy định về quyết định đầu tư chương trình, dự án;
+Vi phạm quy định về tư vấn, thiết kế chương trình, dự án.
+Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tù từ 03 năm đến 12 năm:
+Vì vụ lợi;
+Có tổ chức;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Gây thiệt hại từ 300.000.000 đồng đến dưới 1.000.000.000 đồng.
+Phạm tội gây thiệt hại 1.000.000.000 đồng trở lên, thì bị phạt tù từ 10 năm đến 20 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D221 | Tội vi phạm quy định về kế toán gây hậu quả nghiêm trọng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào lợi dụng chức vụ, quyền hạn thực hiện một trong những hành vi sau đây, gây thiệt hại từ 100.000.000 đồng đến dưới 300.000.000 đồng hoặc dưới 100.000.000 đồng nhưng đã bị xử lý kỷ luật hoặc xử phạt vi phạm hành chính về hành vi này mà còn vi phạm, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm:
+Giả mạo, khai man, thỏa thuận hoặc ép buộc người khác giả mạo, khai man, tẩy xóa tài liệu kế toán;
+Dụ dỗ, thỏa thuận hoặc ép buộc người khác cung cấp, xác nhận thông tin, số liệu kế toán sai sự thật;
+Để ngoài sổ kế toán tài sản của đơn vị kế toán hoặc tài sản liên quan đến đơn vị kế toán;
+Hủy bỏ hoặc cố ý làm hư hỏng tài liệu kế toán trước thời hạn lưu trữ theo quy định của Luật kế toán;
+Lập hai hệ thống sổ kế toán tài chính trở lên nhằm bỏ ngoài sổ kế toán tài sản, nguồn vốn, kinh phí của đơn vị kế toán.
+Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tù từ 03 năm đến 12 năm:
+Vì vụ lợi;
+Có tổ chức;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Gây thiệt hại từ 300.000.000 đồng đến dưới 1.000.000.000 đồng.
+Phạm tội gây thiệt hại 1.000.000.000 đồng trở lên, thì bị phạt tù từ 10 năm đến 20 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D222 | Tội vi phạm quy định về đấu thầu gây hậu quả nghiêm trọng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào thực hiện một trong những hành vi sau đây, gây thiệt hại từ 100.000.000 đồng đến dưới 300.000.000 đồng hoặc dưới 100.000.000 đồng nhưng đã bị xử lý kỷ luật hoặc xử phạt vi phạm hành chính về hành vi này mà còn vi phạm, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm:
+Can thiệp trái pháp luật vào hoạt động đấu thầu;
+Thông thầu;
+Gian lận trong đấu thầu;
+Cản trở hoạt động đấu thầu;
+Vi phạm quy định của pháp luật về bảo đảm công bằng, minh bạch trong hoạt động đấu thầu;
+Tổ chức lựa chọn nhà thầu khi nguồn vốn cho gói thầu chưa được xác định dẫn đến nợ đọng vốn của nhà thầu;
+Chuyển nhượng thầu trái phép.
+Phạm tội thuộc một trong những trường hợp sau đây, thì bị phạt tù từ 03 năm đến 12 năm:
+Vì vụ lợi;
+Có tổ chức;
+Lợi dụng chức vụ, quyền hạn;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Gây thiệt hại từ 300.000.000 đồng đến dưới 1.000.000.000 đồng.
+Phạm tội gây thiệt hại 1.000.000.000 đồng trở lên, thì bị phạt tù từ 10 năm đến 20 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D223 | Tội thông đồng, bao che cho người nộp thuế gây hậu quả nghiêm trọng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào lợi dụng chức vụ, quyền hạn thực hiện một trong các hành vi sau đây, làm thất thoát tiền thuế phải nộp từ 100.000.000 đồng đến dưới 300.000.000 đồng hoặc dưới 100.000.000 đồng nhưng đã bị xử lý kỷ luật về hành vi này mà còn vi phạm, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm:
+Thực hiện việc miễn thuế, giảm thuế, xóa nợ tiền thuế, xóa nợ tiền phạt, hoàn thuế không đúng quy định của Luật quản lý thuế và các quy định khác của pháp luật về thuế;
+Xác nhận việc thực hiện nghĩa vụ thuế của người nộp thuế không đúng quy định của Luật quản lý thuế và quy định khác của pháp luật về thuế.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 12 năm:
+Vì vụ lợi;
+Có tổ chức;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Làm thất thoát tiền thuế từ 300.000.000 đồng đến dưới 1.000.000.000 đồng.
+Phạm tội gây thất thoát tiền thuế 1.000.000.000 đồng trở lên, thì bị phạt tù từ 10 năm đến 20 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D224 | Tội vi phạm quy định về đầu tư công trình xây dựng gây hậu quả nghiêm trọng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào lợi dụng chức vụ, quyền hạn thực hiện một trong những hành vi sau đây, gây thiệt hại từ 100.000.000 đồng đến dưới 300.000.000 đồng hoặc dưới 100.000.000 đồng nhưng đã bị xử lý kỷ luật về hành vi này mà còn vi phạm, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm:
+Quyết định đầu tư xây dựng không đúng quy định của Luật xây dựng;
+Lập, thẩm định, phê duyệt thiết kế, dự toán, điều chỉnh dự toán, nghiệm thu công trình sử dụng vốn của Nhà nước trái với quy định của Luật xây dựng;
+Lựa chọn nhà thầu không đủ điều kiện năng lực để thực hiện hoạt động xây dựng;
+Dàn xếp, thông đồng làm sai lệch kết quả lập dự án, khảo sát, thiết kế, giám sát thi công, xây dựng công trình.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 12 năm:
+Vì vụ lợi;
+Có tổ chức;
+Dùng thủ đoạn tinh vi, xảo quyệt;
+Gây thiệt hại từ 300.000.000 đồng đến dưới 1.000.000.000 đồng.
+Phạm tội gây thiệt hại 1.000.000.000 đồng trở lên, thì bị phạt tù từ 10 năm đến 20 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D225 | Tội xâm phạm quyền tác giả, quyền liên quan
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm trật tự quản lý kinh tế > Các tội phạm khác xâm phạm trật tự quản lý kinh tế]
+Người nào không được phép của chủ thể quyền tác giả, quyền liên quan mà cố ý thực hiện một trong các hành vi sau đây, xâm phạm quyền tác giả, quyền liên quan đang được bảo hộ tại Việt Nam với quy mô thương mại hoặc thu lợi bất chính từ 50.000.000 đồng đến dưới 300.000.000 đồng hoặc gây thiệt hại cho chủ thể quyền tác giả, quyền liên quan từ 100.000.000 đồng đến dưới 500.000.000 đồng hoặc hàng hóa vi phạm trị giá từ 100.000.000 đồng đến dưới 500.000.000 đồng, thì bị phạt tiền từ 50.000.000 đồng đến 300.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm:
+Sao chép tác phẩm, bản ghi âm, bản ghi hình;
+Phân phối đến công chúng bản sao tác phẩm, bản sao bản ghi âm, bản sao bản ghi hình.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 300.000.000 đồng đến 1.000.000.000 đồng hoặc phạt tù từ 06 tháng đến 03 năm:
+Có tổ chức;
+Phạm tội 02 lần trở lên;
+Thu lợi bất chính 300.000.000 đồng trở lên;
+Gây thiệt hại cho chủ thể quyền tác giả, quyền liên quan 500.000.000 đồng trở lên;
+Hàng hóa vi phạm trị giá 500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 20.000.000 đồng đến 200.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Thực hiện một trong các hành vi quy định tại khoản 1 Điều này với quy mô thương mại hoặc thu lợi bất chính từ 200.000.000 đồng đến dưới 300.000.000 đồng hoặc gây thiệt hại cho chủ thể quyền tác giả, quyền liên quan từ 300.000.000 đồng đến dưới 500.000.000 đồng hoặc hàng hóa vi phạm trị giá từ 300.000.000 đồng đến dưới 500.000.000 đồng; thu lợi bất chính từ 100.000.000 đồng đến dưới 200.000.000 đồng hoặc gây thiệt hại cho chủ thể quyền tác giả, quyền liên quan từ 100.000.000 đồng đến dưới 300.000.000 đồng hoặc hàng hóa vi phạm trị giá từ 100.000.000 đồng đến dưới 300.000.000 đồng nhưng đã bị xử phạt vi phạm hành chính về một trong các hành vi quy định tại Điều này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm, thì bị phạt tiền từ 300.000.000 đồng đến 1.000.000.000 đồng;
+Phạm tội thuộc trường hợp quy định tại khoản 2 Điều này, thì bị phạt tiền từ 1.000.000.000 đồng đến 3.000.000.000 đồng hoặc đình chỉ hoạt động có thời hạn từ 06 tháng đến 02 năm;
+Pháp nhân thương mại còn có thể bị phạt tiền từ 100.000.000 đồng đến 300.000.000 đồng, cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định hoặc cấm huy động vốn từ 01 năm đến 03 năm.

@@ -2,10 +2,16 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "web",
+      "name": "kho_luat",
       "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "data_processing.web", "--port", "8001"],
+      "runtimeArgs": ["-m", "kho_luat", "web"],
       "port": 8001
+    },
+    {
+      "name": "agent",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": ["-m", "agent"],
+      "port": 8002
     }
   ]
 }

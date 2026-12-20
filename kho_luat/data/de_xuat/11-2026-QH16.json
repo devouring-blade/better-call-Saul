@@ -1,0 +1,37 @@
+{
+ "so_hieu": "11/2026/QH16",
+ "loai": "Luật",
+ "ten": "Luật sửa đổi, bổ sung một số điều của luật hải quan",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2026-08-23",
+ "ngay_hieu_luc": "2027-03-01",
+ "cau_hieu_luc": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 3 năm 2027.",
+ "thay_the": [],
+ "file": "11-2026-QH16__Luật sửa đổi, bổ sung một số điều của Luật Hải quan số 11-2026-QH16.docx",
+ "lenh": [
+  {
+   "lenh": "thay_cum_tu",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "3. Thay thế cụm từ “Chi cục trưởng, Phó Chi cục trưởng Chi cục Hải quan khu vực; Đội trưởng, Phó Đội trưởng Hải quan cửa khẩu” bằng cụm từ “Trưởng Hải quan khu vực, Phó Trưởng Hải quan khu vực; Trưởng Hải quan cửa khẩu, Phó Trưởng Hải quan cửa khẩu” tại điểm b khoản 2 Điều 35 của Bộ luật Tố tụng hìn",
+   "khoan": "2",
+   "diem": "b",
+   "cu": "Chi cục trưởng, Phó Chi cục trưởng Chi cục Hải quan khu vực; Đội trưởng, Phó Đội trưởng Hải quan cửa khẩu",
+   "moi": "Trưởng Hải quan khu vực, Phó Trưởng Hải quan khu vực; Trưởng Hải quan cửa khẩu, Phó Trưởng Hải quan cửa khẩu",
+   "dieu": "35"
+  }
+ ],
+ "duyet": {
+  "101/2015/QH13 35": "duyet"
+ },
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 6,
+   "ghi_cache": 7842,
+   "doc_cache": 7385,
+   "ra": 833
+  },
+  "usd": 0.0294,
+  "ket_luan": "Tôi đã xử lý 1 chỉ dẫn. Đó là chỉ dẫn ở dòng 253, thay cụm từ tại điểm b khoản 2 Điều 35 của Bộ luật Tố tụng hình sự 101/2015/QH13. Công cụ báo đã ghi.\n\nCác chỉ dẫn còn lại tôi bỏ qua vì không sửa 4 bộ luật trong kho:\n- Điều 1 sửa Luật Hải quan.\n- Điều 2, khoản 1 sửa Luật Sở hữu trí tuệ.\n- Điều 2, khoản 2 sửa Luật Tổ chức cơ quan điều tra hình sự.\n- Điều 2, khoản 4 sửa Luật Bảo vệ bí mật nhà nước.\n- Điều 2, khoản 5 sửa Luật Xử lý vi phạm hành chính.\n\nPhần Điều 1 bị lược ở dòng 9–222 nên tôi không đọc được nội dung. Tôi chỉ dựa vào tiêu đề để xác định đó là sửa Luật Hải quan."
+ }
+}

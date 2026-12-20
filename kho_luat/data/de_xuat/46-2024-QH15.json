@@ -1,0 +1,42 @@
+{
+ "so_hieu": "46/2024/QH15",
+ "loai": "Luật",
+ "ten": "Luật công chứng",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2024-11-26",
+ "ngay_hieu_luc": "2025-07-01",
+ "cau_hieu_luc": "1. Luật này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2025.",
+ "thay_the": [
+  "53/2014/QH13",
+  "28/2018/QH14",
+  "16/2023/QH15"
+ ],
+ "file": "46-2024-QH15__Luật Công chứng số 46-2024-QH15.docx",
+ "lenh": [
+  {
+   "lenh": "thay",
+   "bo_luat": "92/2015/QH13",
+   "chi_dan": "Sửa đổi, bổ sung khoản 1 Điều 398 như sau:",
+   "khoan": "1",
+   "diem": null,
+   "moi": [
+    "1. Công chứng viên đã thực hiện việc công chứng, người yêu cầu công chứng, người làm chứng, người phiên dịch, người có quyền lợi, nghĩa vụ liên quan, cơ quan nhà nước có thẩm quyền có quyền yêu cầu Tòa án tuyên bố văn bản công chứng vô hiệu khi có căn cứ cho rằng việc công chứng có vi phạm pháp luật theo quy định của pháp luật về công chứng."
+   ],
+   "dieu": "398"
+  }
+ ],
+ "duyet": {
+  "92/2015/QH13 398": "duyet"
+ },
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 6,
+   "ghi_cache": 7021,
+   "doc_cache": 6826,
+   "ra": 449
+  },
+  "usd": 0.0234,
+  "ket_luan": "Tôi đã xử lý 1 chỉ dẫn. Đó là Điều 74 của Luật Công chứng, sửa khoản 1 Điều 398 Bộ luật Tố tụng dân sự 2015 (92/2015/QH13). Tôi đã thay khoản này bằng dòng 577, và công cụ báo đã ghi.\n\nCác phần còn lại của văn bản không làm thay đổi 4 bộ luật trong kho. Hai Điều cuối (Điều 75 về hiệu lực thi hành và Điều 76 về quy định chuyển tiếp) chỉ được tóm tắt, không có nội dung chi tiết. Tôi không thấy chỉ dẫn nào trong đó đổi ngày hiệu lực của các bộ luật này."
+ }
+}

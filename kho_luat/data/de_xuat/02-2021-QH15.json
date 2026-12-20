@@ -1,0 +1,101 @@
+{
+ "so_hieu": "02/2021/QH15",
+ "loai": "Luật",
+ "ten": "Luật sửa đổi, bổ sung một số điều của bộ luật tố tụng hình sự",
+ "co_quan": "QUỐC HỘI",
+ "ngay_ban_hanh": "2021-11-12",
+ "ngay_hieu_luc": "2021-12-01",
+ "cau_hieu_luc": "2. Luật này có hiệu lực thi hành từ ngày 01 tháng 12 năm 2021.",
+ "thay_the": [],
+ "file": "02-2021-QH15__Luật sửa đổi, bổ sung một số điều của Bộ luật Tố tụng hình sự số 02-2021-QH15.docx",
+ "lenh": [
+  {
+   "lenh": "thay",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "1. Sửa đổi, bổ sung khoản 3 Điều 146 như sau:",
+   "khoan": "3",
+   "diem": null,
+   "moi": [
+    "3. Công an xã, phường, thị trấn, Đồn Công an có trách nhiệm tiếp nhận tố giác, tin báo về tội phạm, lập biên bản tiếp nhận, tiến hành kiểm tra, xác minh sơ bộ và chuyển ngay tố giác, tin báo về tội phạm kèm theo tài liệu, đồ vật có liên quan cho Cơ quan điều tra có thẩm quyền."
+   ],
+   "dieu": "146"
+  },
+  {
+   "lenh": "chen",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "2. Bổ sung điểm c vào sau điểm b khoản 1 Điều 148 như sau:",
+   "khoan": "1",
+   "diem": "b",
+   "moi": [
+    "c) Không thể kết thúc việc kiểm tra, xác minh để quyết định khởi tố hoặc không khởi tố vụ án vì lý do bất khả kháng do thiên tai, dịch bệnh.",
+    "Viện trưởng Viện kiểm sát nhân dân tối cao chủ trì, phối hợp với Bộ trưởng Bộ Công an, Bộ trưởng Bộ Quốc phòng và thủ trưởng các cơ quan khác có liên quan quy định chi tiết điểm này."
+   ],
+   "dieu": "148"
+  },
+  {
+   "lenh": "thay",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "3. Sửa đổi, bổ sung khoản 1 Điều 155 như sau:",
+   "khoan": "1",
+   "diem": null,
+   "moi": [
+    "1. Chỉ được khởi tố vụ án hình sự về tội phạm quy định tại khoản 1 các điều 134, 135, 136, 138, 139, 141, 143, 155 và 156 của Bộ luật hình sự khi có yêu cầu của bị hại hoặc người đại diện của bị hại là người dưới 18 tuổi, người có nhược điểm về tâm thần hoặc thể chất hoặc đã chết."
+   ],
+   "dieu": "155"
+  },
+  {
+   "lenh": "thay",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "4. Sửa đổi, bổ sung khoản 8 Điều 157 như sau:",
+   "khoan": "8",
+   "diem": null,
+   "moi": [
+    "8. Tội phạm quy định tại khoản 1 các điều 134, 135, 136, 138, 139, 141, 143, 155 và 156 của Bộ luật hình sự mà bị hại hoặc người đại diện của bị hại không yêu cầu khởi tố."
+   ],
+   "dieu": "157"
+  },
+  {
+   "lenh": "chen",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "5. Bổ sung điểm d vào sau điểm c khoản 1 Điều 229 như sau:",
+   "khoan": "1",
+   "diem": "c",
+   "moi": [
+    "d) Khi không thể kết thúc điều tra vì lý do bất khả kháng do thiên tai, dịch bệnh nhưng đã hết thời hạn điều tra.",
+    "Viện trưởng Viện kiểm sát nhân dân tối cao chủ trì, phối hợp với Bộ trưởng Bộ Công an, Bộ trưởng Bộ Quốc phòng và thủ trưởng các cơ quan khác có liên quan quy định chi tiết điểm này."
+   ],
+   "dieu": "229"
+  },
+  {
+   "lenh": "chen",
+   "bo_luat": "101/2015/QH13",
+   "chi_dan": "6. Bổ sung điểm d vào sau điểm c khoản 1 Điều 247 như sau:",
+   "khoan": "1",
+   "diem": "c",
+   "moi": [
+    "d) Khi không thể tiến hành các hoạt động tố tụng để quyết định việc truy tố vì lý do bất khả kháng do thiên tai, dịch bệnh nhưng đã hết thời hạn quyết định việc truy tố.",
+    "Viện trưởng Viện kiểm sát nhân dân tối cao chủ trì, phối hợp với Bộ trưởng Bộ Công an, Bộ trưởng Bộ Quốc phòng và thủ trưởng các cơ quan khác có liên quan quy định chi tiết điểm này."
+   ],
+   "dieu": "247"
+  }
+ ],
+ "duyet": {
+  "101/2015/QH13 146": "duyet",
+  "101/2015/QH13 148": "duyet",
+  "101/2015/QH13 155": "duyet",
+  "101/2015/QH13 157": "duyet",
+  "101/2015/QH13 229": "duyet",
+  "101/2015/QH13 247": "duyet"
+ },
+ "agent": {
+  "model": "claude-sonnet-5-5",
+  "token": {
+   "vao": 6,
+   "ghi_cache": 6466,
+   "doc_cache": 4902,
+   "ra": 1717
+  },
+  "usd": 0.0343,
+  "ket_luan": "Tôi đã xử lý cả 6 chỉ dẫn, và công cụ không báo lỗi ở chỉ dẫn nào. Cả 6 đều sửa Bộ luật Tố tụng hình sự (101/2015/QH13):\n- Khoản 3 Điều 146: thay bằng nội dung mới.\n- Khoản 1 Điều 148: chèn điểm c sau điểm b.\n- Khoản 1 Điều 155: thay bằng nội dung mới.\n- Khoản 8 Điều 157: thay bằng nội dung mới.\n- Khoản 1 Điều 229: chèn điểm d sau điểm c.\n- Khoản 1 Điều 247: chèn điểm d sau điểm c.\n\nTôi không gọi `doi_ngay`. Ngày 01/12/2021 là hiệu lực của chính Luật 02/2021/QH15. Văn bản này không đổi ngày hiệu lực của bộ luật nào.\n\nTôi không đọc lại các Điều sau khi ghi để kiểm tra nội dung."
+ }
+}
