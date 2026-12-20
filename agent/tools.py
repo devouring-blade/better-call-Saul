@@ -1,8 +1,8 @@
 """Các công cụ của agent luật sư. Mỗi công cụ: một mô tả (JSON schema gửi cho Claude) và một hàm Python chạy tại máy.
 
-Dữ liệu lấy từ hai tầng của đồ án:
-  tầng 1 (kho_luat.kho)  bản Điều luật có hiệu lực vào một ngày, lịch sử sửa đổi, văn bản hướng dẫn
-  tầng 2 (retrieval.search)     bộ tìm Điều luật gộp RRF
+Dữ liệu lấy từ hai phần trước của hệ thống:
+  phần 1 (kho_luat.kho)  bản Điều luật có hiệu lực vào một ngày, lịch sử sửa đổi, văn bản hướng dẫn
+  phần 2 (retrieval.search)     bộ tìm Điều luật gộp RRF
          (retrieval.companion)  bảng tra "Điều đi kèm" thống kê từ bản án
          (retrieval.llm)        bước lọc: LLM chọn trong các Điều tìm được và Điều bảng tra đề cử
          (retrieval.graph)      đồ thị dẫn chiếu giữa các Điều

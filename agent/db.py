@@ -69,6 +69,14 @@ def kiem_mat_khau(ten: str, mat_khau: str) -> int | None:
     return r["id"] if r and hmac.compare_digest(r["mat_khau"], _bam(mat_khau, r["muoi"])) else None
 
 
+def doi_mat_khau(nguoi: int, mat_khau: str) -> None:
+    """Đặt mật khẩu mới và đăng xuất người đó khỏi mọi thiết bị."""
+    muoi = secrets.token_bytes(16)
+    with ket_noi() as c:
+        c.execute("update nguoi_dung set mat_khau = ?, muoi = ? where id = ?", (_bam(mat_khau, muoi), muoi, nguoi))
+        c.execute("delete from phien_dang_nhap where nguoi_dung = ?", (nguoi,))
+
+
 def mo_phien(nguoi: int) -> str:
     ma = secrets.token_urlsafe(32)
     with ket_noi() as c:

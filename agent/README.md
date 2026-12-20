@@ -20,7 +20,7 @@ Phần 3 của hệ thống. Một ứng dụng chat trên web: người dùng �
 | `tools.py` | công cụ | 12 công cụ của agent: tìm và đọc Điều luật, lịch sử và so sánh phiên bản, Điều liên quan, Điều đi kèm, mục lục, văn bản hướng dẫn, tính ngày, tính lãi, soạn văn bản |
 | `lawyer.py` | agent | lời nhắc hệ thống và vòng lặp gọi Claude với các công cụ |
 | `db.py` | lưu trữ | cơ sở dữ liệu SQLite: tài khoản, phiên đăng nhập, hội thoại |
-| `__main__.py` | vận hành | server web: đăng ký, đăng nhập, chat, lịch sử hội thoại, tải file |
+| `__main__.py` | vận hành | server web: đăng ký, đăng nhập, đổi mật khẩu, chat, lịch sử hội thoại, tải file |
 | `index.html` | giao diện | trang chat duy nhất |
 
 ## Dữ liệu (`data/`)
@@ -38,5 +38,5 @@ trước.
 
 - Hội thoại đầy đủ gửi cho Claude (gồm cả kết quả công cụ) chỉ giữ trong bộ nhớ. Sau khi server khởi động lại, hội thoại
   cũ được dựng lại từ câu hỏi và câu trả lời đã lưu: agent nhớ nội dung nhưng phải đọc lại Điều luật.
-- Chưa có đổi mật khẩu, khôi phục mật khẩu, giới hạn số lần đăng nhập sai, phân quyền quản trị. Server chạy trên máy cục
+- Chưa có khôi phục mật khẩu khi quên, giới hạn số lần đăng nhập sai, phân quyền quản trị. Server chạy trên máy cục
   bộ, chưa có HTTPS.

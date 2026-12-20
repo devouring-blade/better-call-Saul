@@ -59,6 +59,20 @@ def test_dang_ky_dang_nhap_dang_xuat(may):
     assert tk["mat_khau"].encode() not in mat_khau_luu                                         # chỉ lưu bản băm
 
 
+def test_doi_mat_khau(may):
+    c, khac, tk = may(), may(), tai_khoan("an_nguyen")
+    c.post("/api/dang-ky", json=tk)
+    khac.post("/api/dang-nhap", json=tk)                                                       # cùng người, máy khác
+    moi = secrets.token_urlsafe(12)
+    assert c.post("/api/doi-mat-khau", json={"mat_khau_cu": "sai" + moi, "mat_khau_moi": moi}).status_code == 401
+    assert c.post("/api/doi-mat-khau", json={"mat_khau_cu": tk["mat_khau"], "mat_khau_moi": "ngan"}).status_code == 400
+    assert c.post("/api/doi-mat-khau", json={"mat_khau_cu": tk["mat_khau"], "mat_khau_moi": moi}).status_code == 200
+    assert c.get("/api/toi").status_code == 200                                                # máy vừa đổi vẫn đăng nhập
+    assert khac.get("/api/toi").status_code == 401                                             # máy khác bị đăng xuất
+    assert khac.post("/api/dang-nhap", json=tk).status_code == 401                             # mật khẩu cũ hết dùng được
+    assert khac.post("/api/dang-nhap", json=tk | {"mat_khau": moi}).status_code == 200
+
+
 def test_hoi_thoai_duoc_luu_va_mo_lai(may):
     c = may()
     c.post("/api/dang-ky", json=tai_khoan("an_nguyen"))

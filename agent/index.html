@@ -23,10 +23,10 @@
   .muc:hover button { visibility: visible; }
   #chinh { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   #khung { flex: 1; overflow-y: auto; padding: 22px 0 10px; }
-  #cua { margin: auto; width: 340px; background: var(--the); border: 1px solid var(--vien); border-radius: 12px; padding: 26px; }
-  #cua h2 { margin: 0 0 4px; font-size: 19px; } #cua form { flex-direction: column; margin-top: 14px; }
-  #cua input { font: inherit; padding: 9px 12px; border: 1px solid var(--vien); border-radius: 8px; }
-  #cua a { color: var(--nhan); cursor: pointer; }
+  .cua { margin: auto; width: 340px; background: var(--the); border: 1px solid var(--vien); border-radius: 12px; padding: 26px; }
+  .cua h2 { margin: 0 0 4px; font-size: 19px; } .cua form { flex-direction: column; margin-top: 14px; }
+  .cua input { font: inherit; padding: 9px 12px; border: 1px solid var(--vien); border-radius: 8px; }
+  .cua a { color: var(--nhan); cursor: pointer; }
   [hidden] { display: none !important; }
   @media (max-width: 700px) { #ben { display: none; } }
   .cot { max-width: 860px; margin: 0 auto; padding: 0 20px; }
@@ -59,8 +59,8 @@
 </head>
 <body>
 <header><b>Better Call Saul</b><span>Luật sư AI · Hình sự · Dân sự · Tố tụng</span>
-  <div class="phai" id="tk" hidden><span id="ten"></span><button id="thoat">Đăng xuất</button></div></header>
-<div id="cua" hidden>
+  <div class="phai" id="tk" hidden><span id="ten"></span><button id="doi-mk">Đổi mật khẩu</button><button id="thoat">Đăng xuất</button></div></header>
+<div id="cua" class="cua" hidden>
   <h2 id="cua-ten">Đăng nhập</h2>
   <div class="mo">Mỗi tài khoản có các cuộc trò chuyện riêng, lưu lại để xem sau.</div>
   <form id="fc">
@@ -70,6 +70,16 @@
     <button class="chinh" id="c-gui">Đăng nhập</button>
   </form>
   <p class="mo"><span id="c-hoi">Chưa có tài khoản?</span> <a id="c-doi">Đăng ký</a></p>
+</div>
+<div id="cua-mk" class="cua" hidden>
+  <h2>Đổi mật khẩu</h2>
+  <form id="fm">
+    <input id="m-cu" type="password" placeholder="Mật khẩu hiện tại" autocomplete="current-password" required>
+    <input id="m-moi" type="password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" autocomplete="new-password" required>
+    <div class="loi-bong" id="m-loi" hidden></div>
+    <button class="chinh">Đổi mật khẩu</button>
+  </form>
+  <p class="mo"><a id="m-huy">Quay lại</a></p>
 </div>
 <div id="than" hidden>
   <aside id="ben"><button class="chinh" id="moi">Cuộc trò chuyện mới</button><div id="cac-ht"></div></aside>
@@ -239,6 +249,20 @@ function vao(ten) {
   document.getElementById("c-mk").value = "";
   moMoi(); taiDanhSach();
 }
+function hienDoiMk(mo) {
+  document.getElementById("cua-mk").hidden = !mo; document.getElementById("than").hidden = mo;
+  document.getElementById("m-loi").hidden = true; document.getElementById("fm").reset();
+}
+document.getElementById("doi-mk").onclick = () => { if (!gui.disabled) hienDoiMk(true); };
+document.getElementById("m-huy").onclick = () => hienDoiMk(false);
+document.getElementById("fm").onsubmit = async e => {
+  e.preventDefault();
+  const r = await goi("/api/doi-mat-khau", "POST",
+    {mat_khau_cu: document.getElementById("m-cu").value, mat_khau_moi: document.getElementById("m-moi").value});
+  if (r.ok) return hienDoiMk(false);
+  const loi = document.getElementById("m-loi");
+  loi.textContent = (await r.json()).detail || "Không đổi được"; loi.hidden = false;
+};
 document.getElementById("thoat").onclick = async () => { await goi("/api/dang-xuat", "POST"); location.reload(); };
 document.getElementById("f").onsubmit = e => { e.preventDefault(); const c = o.value.trim(); if (c && !gui.disabled) { o.value = ""; hoi(c); } };
 o.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("f").requestSubmit(); } };
