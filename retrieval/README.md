@@ -95,7 +95,7 @@ Ba dòng cuối dùng kết quả của dòng "trọng số đã chốt":
 Phần lớn mức tăng là do LLM xếp lại (MRR 0,739 lên 0,839). Bảng Điều đi kèm thêm 0,014 ở R@20 và không đổi MRR. Câu trả
 lời của LLM mỗi cách lấy một lần; chưa đo độ dao động giữa các lần gọi.
 
-Riêng 148 câu có nhãn là Điều chung đã kiểm tay là thật (`benchmark/dieu_di_kem.csv`), chỉ chấm các Điều chung đó:
+Riêng 148 câu có nhãn là Điều chung đã kiểm tay là thật (`data/benchmark/real_questions_extra_labels.csv`), chỉ chấm các Điều chung đó:
 
 | Cấu hình | MRR | P@1 | R@5 | R@10 | R@20 | R@25 |
 |---|---|---|---|---|---|---|

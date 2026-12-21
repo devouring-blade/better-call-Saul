@@ -16,6 +16,6 @@ Phần sau chỉ đọc kết quả của phần trước: truy xuất đọc kh
 | Thư mục | Nội dung |
 |---|---|
 | `data/` | dữ liệu dùng chung: `input/` là file Word tải về (bộ luật, văn bản sửa đổi, hướng dẫn, hợp nhất), `law_store/` là kho luật do phần 1 dựng ra |
-| `benchmark/` | 1.124 câu hỏi pháp luật thực tế, mỗi câu kèm các Điều luật đúng; dùng để đo truy xuất |
+| `data/benchmark/` | ba bộ câu hỏi để đo, mỗi câu kèm Điều luật đúng: `real_questions.csv` 1.124 câu hỏi thực tế (`real_questions_extra_labels.csv` là nhãn bổ sung đã kiểm tay của bộ này), `ai_questions.csv` 5.421 câu do AI sinh, `judgment_questions.csv` 500 câu từ bản án |
 | `tests/` | kiểm thử |
 | `archive/` | hệ cũ, giữ làm minh chứng: các thí nghiệm đã làm để chọn cấu hình truy xuất (`experiments/`), tài liệu (`docs/`), hai bộ câu hỏi cũ (`AI_benchmark/`, `benchmark_ban_an/`), án lệ và hỏi đáp thô (`data_raw/`). Ba phần trên không phụ thuộc vào thư mục này |

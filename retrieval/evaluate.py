@@ -1,4 +1,4 @@
-"""Đo bộ tìm trên bộ câu hỏi thật (benchmark/benchmark.csv). Nhãn của mỗi câu là các Điều được viện dẫn trong câu trả lời.
+"""Đo bộ tìm trên bộ câu hỏi thật (data/benchmark/real_questions.csv). Nhãn của mỗi câu là các Điều được viện dẫn trong câu trả lời.
 
 Nhãn trỏ tới Điều không còn trong kho hiện hành thì bỏ; câu không còn nhãn nào thì bỏ. Khái niệm và đoạn giả đọc từ
 phần đã cất (llm.py), không gọi LLM.
@@ -9,7 +9,7 @@ Các dòng cộng dồn tín hiệu (trọng số bằng nhau), rồi tới tr�
   LLM lọc, không đi kèm     LLM chọn trong 35 Điều đầu của bộ tìm, Điều được chọn xếp lên đầu (dòng đối chứng)
   đi kèm đề cử + LLM lọc    LLM chọn trong 35 Điều đầu + 15 Điều bảng tra đề cử (cách hệ thống dùng)
 Hai dòng LLM chỉ khác nhau ở 15 Điều bảng tra đề cử. Câu trả lời của LLM đọc từ phần đã cất.
-Đo thêm trên tập câu "Điều đi kèm" (benchmark/dieu_di_kem.csv), chỉ chấm các Điều chung của câu (BLHS 51, 38 ...).
+Đo thêm trên tập câu "Điều đi kèm" (data/benchmark/real_questions_extra_labels.csv), chỉ chấm các Điều chung của câu (BLHS 51, 38 ...).
 Chỉ số (trung bình trên các câu):  MRR = 1 / hạng của nhãn đúng đầu tiên;  P@1;  R@k = số nhãn trong k Điều đầu / số nhãn.
 """
 from __future__ import annotations
@@ -23,8 +23,8 @@ from retrieval.chunk import DATA, doc_dieu, ma
 from retrieval.embedding import ma_hoa
 from retrieval.search import W, TimKiem, rrf
 
-BENCHMARK = Path(__file__).resolve().parent.parent / "benchmark" / "benchmark.csv"
-DI_KEM = BENCHMARK.with_name("dieu_di_kem.csv")
+BENCHMARK = Path(__file__).resolve().parent.parent / "data" / "benchmark" / "real_questions.csv"
+DI_KEM = BENCHMARK.with_name("real_questions_extra_labels.csv")
 COT = ["MRR", "P@1", "R@5", "R@10", "R@20", "R@25"]
 BUOC = [("comBM25", ["q_bm25"]), ("+ embedding", ["q_vn_law", "q_dek21"]),
         ("+ khái niệm", ["kn_bm25", "kn_bm25_rieng", "kn_emb_rieng"]), ("+ HyDE", ["hyde_bm25", "hyde_emb"]),
@@ -45,7 +45,7 @@ def doc_cau_hoi(co_trong_kho: set[str]) -> list[dict]:
 
 
 def doc_dieu_chung(co_trong_kho: set[str]) -> dict[str, list[str]]:
-    """{id câu: [Điều chung của câu]} từ dieu_di_kem.csv (mỗi dòng một nhãn); chỉ lấy nhãn đã kiểm là thật."""
+    """{id câu: [Điều chung của câu]} từ real_questions_extra_labels.csv (mỗi dòng một nhãn); chỉ lấy nhãn đã kiểm là thật."""
     chung = {}
     with DI_KEM.open(encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
