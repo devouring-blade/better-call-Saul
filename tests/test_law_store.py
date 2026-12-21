@@ -5,7 +5,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from law_store import agent, store
+from law_store import agent, store, tools
 
 VAN_BAN = next((Path(agent.__file__).parent / "raw" / "amendments").glob("13-2022-QH15*"))   # Luật sửa một Điều của BLTTDS
 
@@ -54,7 +54,7 @@ def test_agent_ghi_dung_lenh_va_bao_loi_cho_model(monkeypatch):
 
 
 def test_sau_cong_cu_co_dung_ten_va_tham_so_bat_buoc():
-    cong_cu = {c.name: c.tool_call_schema.model_json_schema() for c in agent.PhienSua(VAN_BAN).cong_cu()}
+    cong_cu = {c.name: c.tool_call_schema.model_json_schema() for c in tools.PhienSua(VAN_BAN).cong_cu()}
     assert list(cong_cu) == ["doc_dieu", "thay", "chen", "bai_bo", "thay_cum_tu", "doi_ngay"]
     assert sorted(cong_cu["thay"]["required"]) == ["bo_luat", "chi_dan", "dieu", "dong_den", "dong_tu"]
-    assert cong_cu["thay"]["properties"]["bo_luat"]["enum"] == list(agent.BO_LUAT)
+    assert cong_cu["thay"]["properties"]["bo_luat"]["enum"] == list(tools.BO_LUAT)

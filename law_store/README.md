@@ -24,7 +24,8 @@ Phần còn lại của hệ thống chỉ đọc `3_store/` và `guidance/`.
 |---|---|
 | `document.py` | file .docx → dòng sạch → thông tin chung (số hiệu, tên, ngày hiệu lực) → cắt 7 cấp Phần / Chương / Mục / Tiểu mục / Điều / khoản / điểm |
 | `store.py` | đọc ghi file JSON; 5 loại lệnh sửa; dựng lịch sử từng Điều; các hàm tra cứu cho truy xuất và agent trả lời (`lay_dieu`, `lich_su`, `cac_dieu`, `huong_dan`) |
-| `agent.py` | agent LangGraph: Claude đọc văn bản sửa đổi, gọi công cụ (`@tool`) để tạo lệnh sửa |
+| `agent.py` | agent LangGraph: lời dặn cho Claude, đề bài, đồ thị hai nút, tính tiền |
+| `tools.py` | 6 công cụ `@tool` của agent và phần kiểm tra, áp thử từng lệnh |
 | `guidance.py` | gắn nghị quyết HĐTP vào những Điều nó hướng dẫn, chỉ bằng code |
 | `score.py` | đọc văn bản hợp nhất, so từng Điều với kho |
 | `web.py` | trang xem kho, đối chiếu trước / sau và duyệt lệnh sửa |
