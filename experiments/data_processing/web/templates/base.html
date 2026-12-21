@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Kho luật theo thời gian{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">⚖ Kho luật theo thời gian</div>
+  <nav>
+    {% set p = request.url.path %}
+    <a href="/" class="{{ 'on' if p == '/' }}">Tổng quan</a>
+    <a href="/nap" class="{{ 'on' if p.startswith('/nap') }}">Nạp văn bản</a>
+    <a href="/dieu" class="{{ 'on' if p.startswith('/dieu') }}">Tra cứu Điều luật</a>
+  </nav>
+  <div class="db">hôm nay {{ hom_nay() }}</div>
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,392 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô Điều của Bộ luật Hình sự 2015 (sửa đổi, bổ sung). Với MỖI Điều, hãy rút ra một **phiếu cấu thành** dạng JSON theo đúng mẫu bên dưới.
+
+Phiếu này sẽ được dùng để so khớp với lời kể của người dân (ví dụ: "em tôi 17 tuổi đánh nhau gây thương tích 15% cho người khác…"), nên phải ghi đúng các yếu tố pháp lý mà Điều quy định.
+
+# QUY TẮC
+
+1. **Chỉ dựa vào chữ của Điều.** Không thêm kiến thức ngoài, không suy diễn. Điều không nói thì để `null` hoặc `[]`.
+2. **Ghi ngắn bằng cụm từ**, không chép nguyên câu dài. Dùng từ ngữ pháp lý trong Điều.
+3. **Làm đủ mọi Điều trong lô, đúng thứ tự, không bỏ Điều nào.** Giữ nguyên mã Điều (ví dụ `BLHS_D134`).
+4. **Đầu ra: mỗi Điều một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` . Không viết gì ngoài các dòng JSON.
+5. Nếu bị cắt giữa chừng vì quá dài, dừng ở cuối một dòng hoàn chỉnh. Khi người dùng gõ "tiếp", viết tiếp từ Điều kế tiếp.
+
+# MẪU PHIẾU
+
+```
+{
+  "dieu": "BLHS_D134",
+  "loai": "toi_danh" | "quy_dinh_chung",
+  "ten": "tên Điều",
+
+  // ----- dùng cho loai = "toi_danh" -----
+  "khach_the": "quan hệ xã hội / lợi ích bị xâm phạm, vd: sức khỏe của người khác",
+  "doi_tuong_tac_dong": "người hoặc vật bị tác động, vd: người khác; tài sản; hàng cấm",
+  "chu_the": "chỉ ghi nếu Điều đòi hỏi chủ thể đặc biệt, vd: người có chức vụ, quyền hạn; người từ đủ 18 tuổi; nếu chủ thể thường thì null",
+  "hanh_vi": ["các hành vi khách quan, vd: cố ý gây thương tích", "gây tổn hại cho sức khỏe"],
+  "hau_qua": "hậu quả bắt buộc để cấu thành tội (khung cơ bản), null nếu tội cấu thành hình thức",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "mục đích/động cơ bắt buộc, vd: nhằm chiếm đoạt tài sản; null nếu không có",
+  "dieu_kien_khac": ["điều kiện cấu thành khác, vd: đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm"],
+  "cac_khung": [
+    {
+      "khoan": 1,
+      "hinh_phat": "vd: phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm",
+      "tinh_tiet": ["tình tiết của khoản này, vd: dùng hung khí nguy hiểm", "có tổ chức"],
+      "dinh_luong": [
+        {"dai_luong": "ty_le_ton_thuong", "tu": 11, "den": 30, "don_vi": "%"}
+      ]
+    }
+  ],
+
+  // ----- dùng cho loai = "quy_dinh_chung" (và cả tội danh nếu Điều có nói) -----
+  "van_de_xu_ly": ["vấn đề pháp lý Điều giải quyết, vd: điều kiện hưởng án treo", "thời gian thử thách"],
+  "ap_dung_cho": "đối tượng/trường hợp áp dụng, vd: người dưới 18 tuổi phạm tội; pháp nhân thương mại; null nếu chung",
+  "dieu_kien": ["điều kiện để áp dụng, vd: bị phạt tù không quá 03 năm", "có nhân thân tốt"],
+  "he_qua_phap_ly": ["kết quả khi áp dụng, vd: miễn chấp hành hình phạt tù có điều kiện"],
+
+  // ----- cho mọi Điều -----
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường người dân hay dùng khi gặp tình huống thuộc Điều này, vd: đánh người bị thương", "chém nhau"]
+}
+```
+
+# HƯỚNG DẪN CHI TIẾT
+
+- **`loai`**: Điều mô tả một tội cụ thể (có "Người nào… thì bị phạt…") là `toi_danh`. Còn lại (nguyên tắc, hình phạt, án treo, đồng phạm, thời hiệu, tình tiết tăng nặng/giảm nhẹ, người dưới 18 tuổi, pháp nhân…) là `quy_dinh_chung`.
+- Với `toi_danh`: điền nhóm trường tội danh. Chỉ điền `van_de_xu_ly`, `ap_dung_cho`, `dieu_kien`, `he_qua_phap_ly` nếu Điều thật sự có nói (vd: khoản miễn trách nhiệm hình sự). Còn không thì để `[]`/`null`.
+- Với `quy_dinh_chung`: điền nhóm quy định chung; các trường tội danh để `null`/`[]`, `cac_khung` là `[]`.
+- **`cac_khung`**: mỗi khoản có mức hình phạt riêng là một phần tử, đánh số khoản theo thứ tự xuất hiện (khoản 1, 2, 3…). Khoản chỉ quy định **hình phạt bổ sung** (phạt tiền, cấm đảm nhiệm chức vụ…) cũng ghi thành một phần tử, `tinh_tiet` để `[]`.
+- **`dinh_luong`**: chỉ ghi khi Điều có con số/khoảng cụ thể. Dùng các tên đại lượng sau:
+  - `ty_le_ton_thuong` (%), `so_nguoi` (người), `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan` (tuổi), `tuoi_nguoi_pham_toi` (tuổi), `khoi_luong` (gam/kilogam — ghi đúng đơn vị và thêm `"vat"`: tên chất/vật, vd heroin), `so_lan` (lần), `dien_tich` (m2/ha), `thoi_gian` (ngày/tháng/năm), `khac` (thêm `"ten"`).
+  - Ghi tiền theo số nguyên đồng, vd 50.000.000 đồng → `50000000`.
+  - "từ X trở lên" → `"tu": X, "den": null`; "dưới X" → `"tu": null, "den": X`.
+- **`cach_nguoi_dan_noi`**: là cách nói đời thường, KHÔNG chép lại từ ngữ luật.
+
+
+# DỮ LIỆU — LÔ 15 (18 Điều: BLHS_D299 … BLHS_D316)
+
+### BLHS_D299 | Tội khủng bố
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào nhằm gây ra tình trạng hoảng sợ trong công chúng mà xâm phạm tính mạng của người khác hoặc phá hủy tài sản của cơ quan, tổ chức, cá nhân, thì bị phạt tù từ 10 năm đến 20 năm, tù chung thân hoặc tử hình.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 15 năm:
+Thành lập, tham gia tổ chức khủng bố, tổ chức tài trợ khủng bố;
+Cưỡng ép, lôi kéo, tuyển mộ, đào tạo, huấn luyện phần tử khủng bố; chế tạo, cung cấp vũ khí cho phần tử khủng bố;
+Xâm phạm tự do thân thể, sức khỏe hoặc chiếm giữ, làm hư hại tài sản của cơ quan, tổ chức, cá nhân.
+Tấn công, xâm hại, cản trở, gây rối loạn hoạt động của mạng máy tính, mạng viễn thông, phương tiện điện tử của cơ quan, tổ chức, cá nhân.
+Phạm tội trong trường hợp đe dọa thực hiện một trong các hành vi quy định tại khoản 1 Điều này hoặc có những hành vi khác uy hiếp tinh thần, thì bị phạt tù từ 02 năm đến 07 năm.
+Người chuẩn bị phạm tội này, thì bị phạt tù từ 01 năm đến 05 năm.
+Người phạm tội còn có thể bị tước một số quyền công dân, phạt quản chế, cấm cư trú từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D300 | Tội tài trợ khủng bố
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào huy động, hỗ trợ tiền, tài sản dưới bất kỳ hình thức nào cho tổ chức, cá nhân khủng bố, thì bị phạt tù từ 05 năm đến 10 năm.
+Người chuẩn bị phạm tội này, thì bị phạt tù từ 01 năm đến 05 năm.
+Người phạm tội còn có thể bị phạt quản chế, cấm cư trú từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+Pháp nhân thương mại phạm tội quy định tại Điều này, thì bị phạt như sau:
+Phạm tội thuộc trường hợp quy định tại khoản 1 Điều này, thì bị phạt tiền từ 7.000.000.000 đồng đến 15.000.000.000 đồng hoặc đình chỉ hoạt động có thời hạn từ 06 tháng đến 03 năm;
+Phạm tội thuộc trường hợp quy định tại Điều 79 của Bộ luật này, thì bị đình chỉ hoạt động vĩnh viễn;
+Pháp nhân thương mại còn có thể bị phạt tiền từ 1.000.000.000 đồng đến 5.000.000.000 đồng, cấm kinh doanh, cấm hoạt động trong một số lĩnh vực nhất định hoặc cấm huy động vốn từ 01 năm đến 03 năm.
+
+### BLHS_D301 | Tội bắt cóc con tin
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào bắt, giữ hoặc giam người khác làm con tin nhằm cưỡng ép một quốc gia, vùng lãnh thổ, tổ chức quốc tế hoặc cơ quan, tổ chức, cá nhân làm hoặc không làm một việc như một điều kiện để thả con tin, nếu không thuộc trường hợp quy định tại Điều 113 và Điều 299 của Bộ luật này, thì bị phạt tù từ 01 năm đến 04 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Có tổ chức;
+Lợi dụng chức vụ, quyền hạn;
+Đối với người dưới 18 tuổi, phụ nữ mà biết là có thai, người đủ 70 tuổi trở lên;
+Đối với người đang thi hành công vụ;
+Gây hậu quả nghiêm trọng.
+Phạm tội gây hậu quả rất nghiêm trọng, thì bị phạt tù từ 05 năm đến 10 năm.
+Phạm tội gây hậu quả đặc biệt nghiêm trọng, thì bị phạt tù từ 08 năm đến 15 năm.
+Người chuẩn bị phạm tội này, thì bị phạt tù từ 06 tháng đến 03 năm.
+
+### BLHS_D302 | Tội cướp biển
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào thực hiện một trong các hành vi sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Tấn công tàu biển, phương tiện bay hoặc phương tiện hàng hải khác đang ở biển cả hoặc ở nơi không thuộc quyền tài phán của quốc gia nào;
+Tấn công hoặc bắt giữ người trên tàu biển, phương tiện bay hoặc phương tiện hàng hải khác quy định tại điểm a khoản này;
+Cướp phá tài sản trên tàu biển, phương tiện bay hoặc phương tiện hàng hải khác quy định tại điểm a khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Có tổ chức;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 11% đến 30%;
+Chiếm đoạt tài sản trị giá từ 50.000.000 đồng đến dưới 200.000.000 đồng;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm:
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Chiếm đoạt tài sản trị giá từ 200.000.000 đồng đến dưới 500.000.000 đồng;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.000.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 18 năm đến 20 năm hoặc tù chung thân:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người 31% trở lên;
+Chiếm đoạt tài sản trị giá 500.000.000 đồng trở lên;
+Gây thiệt hại về tài sản 1.000.000.000 đồng trở lên.
+Người chuẩn bị phạm tội này, thì bị phạt tù từ 01 năm đến 05 năm.
+
+### BLHS_D303 | Tội phá hủy công trình, cơ sở, phương tiện quan trọng về an ninh quốc gia
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào phá hủy công trình, cơ sở hoặc phương tiện giao thông vận tải, thông tin - liên lạc, công trình điện lực, dẫn chất đốt, công trình thủy lợi hoặc công trình quan trọng khác về quốc phòng, an ninh, kinh tế, khoa học - kỹ thuật, văn hóa và xã hội, nếu không thuộc trường hợp quy định tại Điều 114 của Bộ luật này, thì bị phạt tù từ 03 năm đến 12 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 10 năm đến 20 năm hoặc tù chung thân:
+Có tổ chức;
+Làm công trình, cơ sở, phương tiện quan trọng về an ninh quốc gia hư hỏng, ngưng hoạt động;
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên;
+Gây ảnh hưởng xấu đến tình hình kinh tế - xã hội;
+Tái phạm nguy hiểm.
+Người chuẩn bị phạm tội này, thì bị phạt tù từ 01 năm đến 05 năm.
+Người phạm tội còn có thể bị phạt quản chế từ 01 năm đến 05 năm.
+
+### BLHS_D304 | Tội chế tạo, tàng trữ, vận chuyển, sử dụng, mua bán trái phép hoặc chiếm đoạt vũ khí quân dụng, phương tiện kỹ thuật quân sự
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào chế tạo, tàng trữ, vận chuyển, sử dụng, mua bán trái phép hoặc chiếm đoạt vũ khí quân dụng, phương tiện kỹ thuật quân sự, thì bị phạt tù từ 01 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 12 năm:
+Có tổ chức;
+Vận chuyển, mua bán qua biên giới;
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Vật phạm pháp có số lượng lớn hoặc có giá trị lớn;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 10 năm đến 15 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng;
+Vật phạm pháp có số lượng rất lớn hoặc có giá trị rất lớn.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm hoặc tù chung thân:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên;
+Vật phạm pháp có số lượng đặc biệt lớn hoặc có giá trị đặc biệt lớn.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, phạt quản chế hoặc cấm cư trú từ 01 năm đến 05 năm.
+
+### BLHS_D305 | Tội chế tạo, tàng trữ, vận chuyển, sử dụng, mua bán trái phép hoặc chiếm đoạt vật liệu nổ
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào chế tạo, tàng trữ, vận chuyển, sử dụng, mua bán trái phép hoặc chiếm đoạt vật liệu nổ, thì bị phạt tù từ 01 năm đến 05 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Có tổ chức;
+Thuốc nổ các loại từ 10 kilôgam đến dưới 30 kilôgam;
+Các loại phụ kiện nổ có số lượng lớn;
+Vận chuyển, mua bán qua biên giới;
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Thuốc nổ các loại từ 30 kilôgam đến dưới 100 kilôgam;
+Các loại phụ kiện nổ có số lượng rất lớn;
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm hoặc tù chung thân:
+Thuốc nổ các loại 100 kilôgam trở lên;
+Các loại phụ kiện nổ có số lượng đặc biệt lớn;
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, phạt quản chế hoặc cấm cư trú từ 01 năm đến 05 năm.
+
+### BLHS_D306 | Tội chế tạo, tàng trữ, vận chuyển, sử dụng, mua bán trái phép hoặc chiếm đoạt súng săn, vũ khí thô sơ, vũ khí thể thao hoặc công cụ hỗ trợ
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào chế tạo, tàng trữ, vận chuyển, sử dụng, mua bán trái phép hoặc chiếm đoạt súng săn, vũ khí thô sơ, vũ khí thể thao, vũ khí khác có tính năng, tác dụng tương tự như súng săn, vũ khí thể thao hoặc công cụ hỗ trợ nhưng đã bị xử phạt vi phạm hành chính về một trong các hành vi quy định tại Điều này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm, thì bị phạt tù từ 03 tháng đến 02 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 01 năm đến 05 năm:
+Có tổ chức;
+Vật phạm pháp có số lượng lớn;
+Vận chuyển, mua bán qua biên giới;
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Vật phạm pháp có số lượng rất lớn hoặc đặc biệt lớn;
+Làm chết 02 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 122% trở lên;
+Gây thiệt hại về tài sản 500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, phạt quản chế hoặc cấm cư trú từ 01 năm đến 05 năm.
+
+### BLHS_D307 | Tội vi phạm quy định về quản lý vũ khí, vật liệu nổ, công cụ hỗ trợ
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào vi phạm quy định về quản lý việc sản xuất, sửa chữa, trang bị, sử dụng, bảo quản, lưu giữ, vận chuyển, mua bán hoặc tiêu hủy vũ khí quân dụng, súng săn, vũ khí thể thao, vật liệu nổ, công cụ hỗ trợ gây thiệt hại cho người khác thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 01 năm đến 05 năm:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 01 người mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Vi phạm quy định về quản lý vũ khí, vật liệu nổ, công cụ hỗ trợ trong trường hợp có khả năng thực tế dẫn đến hậu quả quy định tại một trong các điểm a, b và c khoản 3 Điều này nếu không được ngăn chặn kịp thời, thì bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 03 tháng đến 02 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D308 | Tội thiếu trách nhiệm trong việc giữ vũ khí, vật liệu nổ, công cụ hỗ trợ gây hậu quả nghiêm trọng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào được giao vũ khí quân dụng, súng săn, vũ khí thể thao, vật liệu nổ, công cụ hỗ trợ mà thiếu trách nhiệm để người khác sử dụng thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D309 | Tội sản xuất, tàng trữ, vận chuyển, sử dụng, phát tán, mua bán trái phép hoặc chiếm đoạt chất phóng xạ, vật liệu hạt nhân
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào sản xuất, tàng trữ, vận chuyển, sử dụng, phát tán, mua bán trái phép hoặc chiếm đoạt chất phóng xạ, vật liệu hạt nhân, thì bị phạt tù từ 02 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 12 năm:
+Có tổ chức;
+Vận chuyển, mua bán qua biên giới;
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 10 năm đến 15 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm hoặc tù chung thân:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, phạt quản chế hoặc cấm cư trú từ 01 năm đến 05 năm.
+
+### BLHS_D310 | Tội vi phạm quy định về quản lý chất phóng xạ, vật liệu hạt nhân
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào vi phạm quy định về quản lý việc sản xuất, trang bị, sử dụng, bảo quản, lưu giữ, vận chuyển, mua bán hoặc xử lý chất phóng xạ, vật liệu hạt nhân gây thiệt hại cho người khác thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 01 người mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Vi phạm quy định về quản lý chất phóng xạ, vật liệu hạt nhân trong trường hợp có khả năng thực tế dẫn đến hậu quả quy định tại một trong các điểm a, b và c khoản 3 Điều này nếu không được ngăn chặn kịp thời, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D311 | Tội sản xuất, tàng trữ, vận chuyển, sử dụng hoặc mua bán trái phép chất cháy, chất độc
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào sản xuất, tàng trữ, vận chuyển, sử dụng hoặc mua bán trái phép chất cháy, chất độc, thì bị phạt tù từ 01 năm đến 05 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Có tổ chức;
+Vật phạm pháp có số lượng lớn;
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng;
+Vận chuyển, mua bán qua biên giới;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Vật phạm pháp có số lượng rất lớn;
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 15 năm đến 20 năm hoặc tù chung thân:
+Vật phạm pháp có số lượng đặc biệt lớn;
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 50.000.000 đồng, phạt quản chế hoặc cấm cư trú từ 01 năm đến 05 năm.
+
+### BLHS_D312 | Tội vi phạm quy định về quản lý chất cháy, chất độc
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào vi phạm quy định về quản lý việc sản xuất, trang bị, sử dụng, bảo quản, lưu giữ, vận chuyển, mua bán hoặc xử lý chất cháy, chất độc gây thiệt hại cho người khác thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 01 năm đến 05 năm:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 01 người mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D313 | Tội vi phạm quy định về phòng cháy, chữa cháy
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào vi phạm quy định về phòng cháy, chữa cháy gây thiệt hại cho người khác thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 02 năm đến 05 năm:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 01 người mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 08 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 12 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Vi phạm quy định về phòng cháy, chữa cháy trong trường hợp có khả năng thực tế dẫn đến hậu quả quy định tại một trong các điểm a, b và c khoản 3 Điều này nếu không được ngăn chặn kịp thời, thì bị phạt cảnh cáo, phạt cải tạo không giam giữ đến 01 năm hoặc phạt tù từ 03 tháng đến 01 năm.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D314 | Tội vi phạm quy định về an toàn vận hành công trình điện lực
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào cho phép xây nhà, công trình hoặc tự ý xây nhà, công trình trong phạm vi hành lang an toàn của công trình điện lực; gây nổ, gây cháy, đốt rừng làm nương rẫy, trồng cây, làm đổ cây ảnh hưởng đến an toàn vận hành công trình điện lực; đào hố, đóng cọc, xây nhà trong hành lang bảo vệ đường cáp điện ngầm; thả neo tàu, thuyền trong hành lang bảo vệ đường cáp điện ngầm đặt ở lòng sông, lòng biển đã có thông báo hoặc biển báo; lắp các thiết bị điện hoặc thi công đường điện không bảo đảm an toàn hoặc các hành vi khác gây mất an toàn vận hành công trình điện lực theo quy định của pháp luật thuộc một trong các trường hợp sau đây hoặc đã bị xử lý kỷ luật, xử phạt vi phạm hành chính về một trong các hành vi quy định tại Điều này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm, thì bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng hoặc phạt tù từ 06 tháng đến 05 năm:
+Làm chết người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tiền từ 100.000.000 đồng đến 300.000.000 đồng hoặc phạt tù từ 02 năm đến 07 năm:
+Làm chết 02 người;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 06 năm đến 10 năm:
+Làm chết 03 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Vi phạm quy định về an toàn vận hành công trình điện lực trong trường hợp có khả năng thực tế dẫn đến hậu quả quy định tại một trong các điểm a, b và c khoản 3 Điều này nếu không được ngăn chặn kịp thời, thì bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D315 | Tội vi phạm quy định về khám bệnh, chữa bệnh, sản xuất, pha chế, cấp phát, bán thuốc hoặc dịch vụ y tế khác
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào vi phạm quy định về khám bệnh, chữa bệnh, sản xuất, pha chế, cấp phát, bán thuốc hoặc dịch vụ y tế khác thuộc một trong các trường hợp sau đây, nếu không thuộc trường hợp quy định tại Điều 259 của Bộ luật này, thì bị phạt tù từ 01 năm đến 05 năm:
+Làm chết người;
+Gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Gây thiệt hại về tài sản từ 100.000.000 đồng đến dưới 500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Làm chết 02 người;
+Gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%;
+Gây thiệt hại về tài sản từ 500.000.000 đồng đến dưới 1.500.000.000 đồng.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Làm chết 03 người trở lên;
+Gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên;
+Gây thiệt hại về tài sản 1.500.000.000 đồng trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D316 | Tội phá thai trái phép
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm an toàn công cộng, trật tự công cộng > Các tội phạm khác xâm phạm an toàn công cộng]
+Người nào thực hiện việc phá thai trái phép cho người khác thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 03 năm:
+Làm chết người;
+Gây tổn hại cho sức khỏe của 01 người mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 61% đến 121%;
+Đã bị xử lý kỷ luật, xử phạt vi phạm hành chính về hành vi này hoặc đã bị kết án về tội này, chưa được xóa án tích mà còn vi phạm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Làm chết 02 người;
+Gây tổn hại cho sức khỏe của 02 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này từ 122% đến 200%.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Làm chết 03 người trở lên;
+Gây tổn hại cho sức khỏe của 03 người trở lên mà tổng tỷ lệ tổn thương cơ thể của những người này 201% trở lên.
+Người phạm tội còn có thể bị phạt tiền từ 5.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.

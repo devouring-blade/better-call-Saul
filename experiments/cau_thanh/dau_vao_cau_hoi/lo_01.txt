@@ -1,0 +1,378 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô câu hỏi pháp luật của người dân. Với MỖI câu hỏi, hãy rút ra một **phiếu cấu thành** dạng JSON theo mẫu bên dưới, mô tả các yếu tố pháp lý của TÌNH HUỐNG được kể và VẤN ĐỀ người hỏi muốn biết.
+
+Phiếu này sẽ được so khớp với phiếu cấu thành của từng Điều Bộ luật Hình sự, nên hãy diễn đạt bằng **từ ngữ pháp lý** (vd: "cố ý gây thương tích", "chiếm đoạt tài sản", "điều kiện hưởng án treo").
+
+# QUY TẮC
+
+1. **Chỉ dựa vào nội dung câu hỏi.** Không bịa thêm tình tiết. Câu hỏi không nói thì để `null` hoặc `[]`.
+2. **KHÔNG ghi số Điều, tên tội cụ thể theo số Điều, hay đoán Điều luật.** Chỉ mô tả các yếu tố.
+3. Ghi ngắn bằng cụm từ.
+4. **Làm đủ mọi câu trong lô, đúng thứ tự**, giữ nguyên `id`.
+5. **Đầu ra: mỗi câu một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` , không chú thích.
+
+# MẪU PHIẾU
+
+```
+{
+  "id": "HS-0001",
+  "khach_the": "lợi ích bị xâm phạm, vd: sức khỏe của người khác; quyền sở hữu tài sản",
+  "doi_tuong_tac_dong": "vd: người khác; xe máy; ma túy",
+  "chu_the": "đặc điểm người thực hiện hành vi nếu có ý nghĩa pháp lý, vd: 17 tuổi; cán bộ xã; đã có tiền án",
+  "hanh_vi": ["hành vi khách quan, diễn đạt theo kiểu pháp lý, vd: cố ý gây thương tích", "dùng dao"],
+  "hau_qua": "vd: thương tích; chết người; thiệt hại tài sản",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "vd: chiếm đoạt tài sản; trả thù",
+  "tinh_tiet": ["tình tiết có thể ảnh hưởng định khung hoặc tăng nặng/giảm nhẹ, vd: dùng hung khí nguy hiểm", "tự thú", "bồi thường cho bị hại"],
+  "dinh_luong": [
+    {"dai_luong": "ty_le_ton_thuong", "gia_tri": 15, "don_vi": "%"}
+  ],
+  "van_de_xu_ly": ["điều người hỏi muốn biết, vd: định tội danh", "khung hình phạt", "điều kiện hưởng án treo", "tổng hợp hình phạt", "thời hiệu truy cứu"],
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường trong câu hỏi, vd: đánh người bị thương"]
+}
+```
+
+# HƯỚNG DẪN
+
+- **`dinh_luong`**: chỉ ghi con số có trong câu hỏi. Tên đại lượng dùng đúng danh sách: `ty_le_ton_thuong` (%), `so_nguoi`, `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan`, `tuoi_nguoi_pham_toi`, `khoi_luong` (gam/kilogam, thêm `"vat"`), `so_lan`, `dien_tich`, `thoi_gian`, `khac` (thêm `"ten"`). Tiền ghi số nguyên đồng (vd 50 triệu → `50000000`).
+- **`van_de_xu_ly`**: luôn điền ít nhất một mục. Nếu người hỏi chỉ hỏi "có phạm tội không / tội gì" thì ghi `"định tội danh"`. Nếu hỏi "bị phạt bao nhiêu năm" thì ghi `"khung hình phạt"`.
+- Nếu câu hỏi là thủ tục tố tụng hoặc không phải tình huống phạm tội, các trường tội danh để `null`/`[]`, chỉ điền `van_de_xu_ly` và `cach_nguoi_dan_noi`.
+
+
+# DỮ LIỆU — LÔ 01 (110 câu)
+
+### DS-0019
+Theo điểm d khoản 3 Điều 11 Nghị định số 167/2013/NĐ-CP quy định về xử phạt vi phạm hành chính đối với hành vi: "Cho vay tiền có cầm cố tài sản, nhưng lãi suất cho vay vượt quá 150% lãi suất cơ bản do Ngân hàng Nhà nước Việt Nam công bố tại thời điểm vay…". Vậy cho vay tiền nhưng không có tài sản cầm cố, với lãi suất vượt quá 150% lãi suất cơ bản do ngân hàng Nhà nước công bố tại thời điểm vay thì có bị xử phạt tương tự không?
+
+### DS-0057
+Ông A cho tôi vay tiền nhưng vì lãi suất quá cao nên tôi chưa trả được nợ cho ông A theo lịch hẹn. Đến nay ông A bị xử lý về tội cho vay lãi nặng. Vậy xin hỏi, khi xử lý vật, tiền có liên quan trong vụ án hình sự về Tội cho vay lãi nặng trong giao dịch dân sự, cơ quan có thẩm quyền căn cứ vào tổng số tiền cho vay qua nhiều lần giao dịch hay chỉ căn cứ vào số tiền gốc ban đầu để tịch thu sung quỹ nhà nước? Xin cảm ơn!
+
+### DS-0091
+Tôi là lái xe cho một công ty vận tải và có ký Hợp đồng lao động thời hạn 2 năm. Trong thời gian làm việc, tôi có lỡ gây ra tai nạn làm chết người. Vậy, tôi có phải bồi thường thiệt hại cho gia đình của nạn nhân đã chết kia không? Xin cảm ơn!
+
+### DS-0092
+Trong một vụ tai nạn giao thông thì A (trên 18 tuổi) là người gây tai nạn và chết người. Người bị tai bạn hiện tại đang có 02 con nhỏ dưới 18 tuổi. Vậy xin hỏi, lái xe gây tai nạn chết người có phải chịu trách nhiệm hình sự không? Trách nhiệm cấp dưỡng của người gây tai nạn cho 02 con của người bị tai nạn này như nào? Và mức cấp dưỡng hàng tháng là bao nhiêu? Xin cảm ơn!
+
+### DS-0095
+Ở nhiều địa phương, tình trạng thả rông gia súc, động vật nuôi trong nhà không được quản lý chặt chẽ dẫn đến cản trở giao thông, nghiêm trọng hơn có thể gây tai nạn cho những người đi đường. Vậy gây tai nạn do động vật cản đường, ai là người chịu trách nhiệm? Mức xử phạt hành chính và mức truy cứu hình sự?
+
+### DS-0099
+Do không đáp ứng đủ tiêu chuẩn để vay tiền ở ngân hàng, tôi đã vay tiền qua app điện thoại. Tôi trễ hạn trả nợ 03 ngày nay và bị những cuộc gọi, tin nhắn đe dọa liên tục từ app cho vay tiền. Tôi đang lo tiền để trả nhưng khá hoang mang về việc bị đe dọa này, tôi phải làm như thế nào để xử lý? Xin cảm ơn!
+
+### DS-0105
+Vợ chồng tôi lấy nhau đã được 5 năm. Gần đây, chồng tôi thường xuyên đi làm sớm nhưng về nhà rất khuya. Tôi nghi ngờ chồng mình ngoại tình nên muốn cài định vị vào điện thoại của chồng mình để kiểm tra và thu thập bằng chứng ngoại tính. Luật sư cho tôi hỏi cài định vị vào điện thoại người khác có phạm luật không? Bị xử phạt thế nào? Xin cảm ơn Luật sư.
+
+### DS-0109
+Xin hỏi nếu mang ô tô hoặc xe máy nhưng không có giấy tờ xe, đăng ký xe đi cầm cố để vay tiền thì liệu rằng có bị mất xe nếu không trả được nợ không? Chủ tiệm cầm đồ nếu nhận cầm cố tài sản không có giấy tờ này thì bị xử lý không? Xin cảm ơn!
+
+### DS-0124
+Tôi là thợ lặn. Hôm qua trong lúc đâng lặn dưới biển, tôi tìm thấy một hộp bên trong có chứa vàng. Theo tôi ước tính tầm 15 cây vàng. Xin hỏi tôi có cần trình báo về vấn đề này cho cơ quan nào không? Tôi có thể tự ý sở hữu số vàng nói trên không? Nếu tôi không khai báo cho cơ quan thì tôi có bị phạt không? Mức phạt cụ thể là bao nhiêu? Xin cảm ơn!
+
+### DS-0128
+Có nhóm người kéo tới nhà tôi đòi nợ. Họ thường xuyên chửi bới, tạt sơn lên tường, cửa ngõ và sân nhà tôi. Thực tế tôi không vay, em chồng tôi vay. Tuy nhiên, em chồng tôi đã bỏ nhà đi từ lâu. Họ nói người nhà tôi mượn không có khả năng trả, giờ tôi phải trả thay. Xin hỏi trường hợp này tôi phải làm sao? Xin cảm ơn!
+
+### DS-0156
+Chồng ngoại tình nên tôi đã thuê thám tử theo dõi để có bằng chứng làm thủ tục ly hôn. Tuy nhiên, khi tôi và thám tử gặp để nhận kết quả thì chồng tôi phát hiện và dọa kiện. Chồng tôi cho rằng hành vi của tôi và thám tử đang vi phạm pháp luật vì xâm phạm đời tư của anh ta. Xin hỏi trường hợp này tôi có vi phạm không? Bằng chứng anh ta ngoại tình mà thám tử thu thập được có thể làm căn cứ để tôi ly hôn được không? Xin cảm ơn!
+
+### DS-0167
+Gia đình tôi có người nhà là ông A - công chức làm việc tại cơ quan nhà nước tỉnh B. Trong giờ làm việc ông sử dụng xe của cơ quan để giải quyết việc riêng, trên đường gây tai nạn do vượt quá tốc độ quy định. Vậy, cho tôi hỏi có những loại trách nhiệm pháp lý nào có thể áp dụng với ông A. Xin cảm ơn!
+
+### DS-0194
+Hôm qua tôi có tổ chức đám cưới cho con trai. Trong lúc đông khách, bà A có thuê một nhóm người đến phá, phát tờ rơi ghi nội dung tôi có vay nợ bà A 1 tỷ 3. Thực tế trước đó tôi có làm hợp đồng vay bà A 1 tỷ 3, nhưng do làm ăn thua lỗ nên đã quá hạn thanh toán 1 tháng. Việc bà A thuê người phá đám cưới đã làm ảnh hưởng đến danh dự của gia đình tôi. Xin hỏi trường hợp này tôi có thể làm đơn khởi kiện bà A được không? Khởi kiện về hành vi gì? Xin cảm ơn!
+
+### DS-0200
+Mẹ tôi năm 2010 có vay của bà A 30 triệu đồng. Hợp đồng vay bằng giấy viết tay, không ghi thời gian trả và lãi suất vay. Năm 2012 mẹ tôi đã trả nợ được 15 triệu đồng. Năm 2013 mẹ tôi đi tù, thời hạn chấp hành hình phạt tù là 17 năm. Tháng 10 năm 2022 bà A đến yêu cầu chúng tôi trả 40 triệu (gồm cả gốc và lãi). Xin hỏi chúng tôi có phải trả nợ thay cho mẹ không? Nếu chúng tôi cố tình không trả thì bà A có thể khởi kiện chúng tôi ra tòa không? Khi ra tù, mẹ tôi chỉ trả gốc, không trả lãi được không? Xin cảm ơn!
+
+### DS-0220
+Hai vợ chồng tôi kết hôn 2 năm nhưng chưa có con. Chồng tôi ngoại tình và có con riêng với bồ, nay bạn đó yêu cầu chồng tôi cấp dưỡng. Xin hỏi chồng tôi có bắt buộc phải cấp dưỡng không? Nếu không cấp dưỡng thì có chế tài xử phạt không? Xin cảm ơn!
+
+### DS-0227
+Mẹ em và một số người trong xóm cùng cho chơi họ với một người (người quen do tin tưởng). Nhưng cách đây 2 tháng người đó đã bỏ trốn khỏi địa phương, không liên hệ được. Mẹ em và những người kia cũng không có giấy tờ ghi lại số tiền đã đóng vì hàng tháng đều mang tiền đến nộp và do người kia ghi vào sổ. Bây giờ người kia bỏ trốn, cầm theo giấy tờ. Mẹ em không có chứng cứ gì ghi lại số tiền đã nộp hàng tháng thì liệu khởi kiện được không? Làm cách nào để mẹ em và những người chơi khác lấy lại được tiền? Xin cảm ơn!
+
+### DS-0254
+Ngày 14/2/2020, tôi có mua một chiếc điện thoại X trị giá 10 triệu. Ngày 15/12/2020, tôi có làm rơi điện thoại tại Ngân hàng Y. Anh A là người nhặt được điện thoại của tôi và sau đó đã bán cho anh B với giá 7 triệu. Ngày 11/10/2021, tôi phát hiện điện thoại của tôi được anh B sử dụng và yêu cầu anh B trả lại. Tuy nhiên, anh B nhất quyết không trả điện thoại cho tôi. Vậy trong trường hợp trên, nếu tôi khởi kiện ra tòa án thì anh B có buộc phải trả lại điện thoại cho tôi không? Xin cảm ơn!
+
+### DS-0270
+Tôi có mua một chiếc xe ô tô tải cũ giá 40 triệu đồng từ anh A. Xe ô tô này đã bị mất giấy tờ và nó còn cũ nên tôi mua về để chở hàng quanh nhà. Trong quá trình tham gia giao thông, tôi bị công an bắt lại vì không có giấy tờ xe. Sau khi công an điều tra ra thì phát hiện chiếc xe tôi mua là tài sản ăn trộm của anh A. Vậy trong trường hợp này tôi có bị công an truy cứu trách nhiệm hình sự về tội tiêu thụ tài sản ăn trộm không? Nếu không thì chiếc xe này sẽ được xử lý như thế nào và tôi có được bồi thường gì từ ai đó không ạ? Xin cảm ơn!
+
+### DS-0301
+Tôi và một số hàng xóm có tổ chức một cuộc thi chọi gà có cá cược. Ông trưởng thôn có biết được sự việc này thì có nhắc chúng tôi là nếu công an phát hiện thì sẽ bị xử lý hình sự. Vậy cho tôi có phải chúng tôi tổ chức chọi gà có cá cược thì sẽ bị xử lý hình sự không ạ? Xin cảm ơn.
+
+### DS-0316
+Cho tôi hỏi, bà tôi là chủ sử dụng đất đã được cấp sổ đỏ, nay bà đang làm thủ tục tặng cho bố mẹ tôi. Do bà không biết viết chữ nên tôi đã ký thay bà trong giấy tờ chuyển nhượng. Cho tôi hỏi trường hợp này nếu bị phát hiện thì tôi sẽ bị xử phạt như thế nào? Xin cảm ơn
+
+### DS-0319
+Tôi biết một hành vi vi phạm pháp luật liên quan đến việc gây ô nhiễm môi trường rất nghiêm trọng nhưng tôi chưa biết phải thực hiện việc tố cáo hay tố giác đối với hành vi này. Có người bảo là tố cáo vì đây là một hành vi bình thường, có người bảo phải tố giác vì đây là hành vi phạm tội hình sự. Vậy, tố cáo và tố giác khác nhau như thế nào ạ? Xin cảm ơn!
+
+### DS-0320
+Tôi có chuyển khoản qua ngân hàng Vietcombank cho người thân nhưng do sơ suất lại chuyển nhầm cho người khác. Số tiền là 50 triệu đồng. Vậy cho tôi hỏi làm cách nào để lấy lại tiền nhanh nhất và đúng quy định của pháp luật. Xin cảm ơn.
+
+### DS-0325
+Tôi có bán cho anh H một chiếc xe, nhưng chiếc xe đó đang được thế chấp tại ngân hàng. Hai bên đồng ý thoả thuận là anh H sẽ thay tôi trả nợ cho ngân hàng. Ngân hàng không biết về việc mua bán xe và thỏa thuận nêu trên. Một thời gian sau, anh H bỏ trốn, tôi phải đứng ra trả nợ cho ngân hàng hàng tháng, còn xe của tôi thì anh H chạy đâu tôi không biết. Vậy, tôi phải làm sao?
+
+### DS-0329
+Tôi có làm hồ sơ vay vốn tại một công ty tài chính với số tiền 10 triệu đồng. Lúc vay, do chủ quan và tin tưởng được người quen giới thiệu nên tôi có ký 1 tờ giấy đề nghị vay vốn, nhưng trong tờ giấy chưa hề ghi và điền nội dung vay cũng như lãi suất vay bao nhiêu. Về sau kiểm tra lại thì được biết tổng số tiền cả gốc và lãi tôi phải trả sau hai năm là 18 triệu đồng. Vậy cho tôi hỏi như vậy có phải cho vay nặng lãi không ạ? Bây giờ, tôi không trả hàng tháng nữa thì công ty tài chính có quyền khởi kiện tôi không ạ?
+
+### DS-0351
+Chào anh chị ạ, em đã đóng tiền cho một người ở Hà Nội để đi xuất khẩu lao động Hàn Quốc với số tiền là 15.000$ từ năm 2017 mà họ chưa làm cho em đi được vậy em có thể nộp đơn khởi tố không ạ?
+
+### DS-0360
+Kính chào luật sư! Tôi muốn hỏi hai vấn đề sau: 1. Bà tôi có mảnh đất 500m2, bà làm giấy cho chú tôi 300m2 đất vào năm 2003, có xác nhận của xã, năm đó chưa có sổ đỏ, nên năm 2004 bà tôi làm sổ đỏ đứng tên bà tôi 500m2 đó (nghĩa là bà tôi không cho nữa). Vậy tờ giấy bà tôi cho chú đất năm 2003 còn hợp lệ không ạ? 2. Nếu trong trường hợp trên là chú tôi làm giả giấy bà tôi cho chú ấy, thì xử lý thế nào?
+
+### VM-0001
+Người phạm tội bị tuyên hình phạt tử hình (trước ngày 01/7/2025) về Tội sản xuất trái phép chất ma túy (Điều 248) hoặc Tội mua bán trái phép chất ma túy (Điều 251) với khối lượng ma túy rất lớn nhưng họ không phải là chủ mưu, cầm đầu, chỉ huy hoặc không có 02 tình tiết tăng nặng trách nhiệm hình sự trở lên thì họ có được chuyển hình phạt tử hình thành tù chung thân không?
+
+### VM-0002
+Khi xử lý vật, tiền có liên quan trong vụ án hình sự về Tội cho vay lãi nặng trong giao dịch dân sự, cơ quan có thẩm quyền căn cứ vào tổng số tiền cho vay qua nhiều lần giao dịch hay chỉ căn cứ vào số tiền gốc ban đầu để tịch thu sung quỹ nhà nước?
+
+### VM-0003
+Bị cáo thực hiện hành vi vi phạm quy định về điều khiển phương tiện giao thông đường bộ, quá trình điều tra và tại phiên tòa bị cáo khai trước khi tham gia giao thông không uống rượu, bia. Kết quả giám định xác định nồng độ cồn trong máu của bị cáo là 0,282mg/100ml (không xác định nồng độ cồn do nguyên nhân nào). Trường hợp này có áp dụng tình tiết “trong tình trạng có sử dụng rượu, bia mà trong máu hoặc hơi thở có nồng độ cồn vượt quá mức quy định, có sử dụng chất ma túy hoặc chất kích thích mạnh khác” quy định tại điểm b khoản 2 Điều 260 của Bộ luật Hình sự đối với bị cáo không?
+
+### VM-0004
+Nguyễn Văn A đưa bạn gái là Nguyễn Thị B (B 15 tuổi) về phòng trọ của A. Tại phòng trọ, trong một khoảng thời gian, A đã thực hiện hành vi giao cấu với B 02 lần. Trường hợp này, A có bị áp dụng tình tiết “phạm tội 02 lần trở lên” không?
+
+### VM-0005
+Tình tiết “đã bị xử phạt vi phạm hành chính về một trong các hành vi quy định tại Điều này” quy định tại khoản 1 Điều 306 của Bộ luật Hình sự chỉ được áp dụng cho khoản 1 Điều 306 của Bộ luật Hình sự hay được áp dụng cho tất cả các khoản khác tại Điều 306 của Bộ luật Hình sự?
+
+### VM-0006
+Nguyễn Văn A đủ 18 tuổi, nhiều lần thực hiện hành vi quan hệ tình dục đều có sự đồng ý của Nguyễn Thị B. Trong đó có lần quan hệ tình dục khi B chưa đủ 13 tuổi và có lần quan hệ tình dục khi B đã đủ 13 tuổi đến dưới 16 tuổi. Vậy A bị truy cứu trách nhiệm hình sự về Tội hiếp dâm người dưới 16 tuổi theo quy định tại Điều 142 của Bộ luật Hình sự hay Tội giao cấu hoặc thực hiện hành vi quan hệ tình dục khác với người từ đủ 13 tuổi đến dưới 16 tuổi theo quy định tại Điều 145 của Bộ luật Hình sự hay bị truy cứu trách nhiệm hình sự về cả 02 tội trên?
+
+### VM-0007
+Trường hợp người có hành vi sử dụng dao có tính sát thương cao gây rối, làm mất trật tự công cộng thì bị truy cứu trách nhiệm hình sự về Tội gây rối trật tự công cộng theo quy định tại điểm b khoản 2 Điều 318 của Bộ luật Hình sự hay bị truy cứu trách nhiệm hình sự về 02 tội là Tội gây rối trật tự công cộng theo quy định tại điểm b khoản 2 Điều 318 của Bộ luật Hình sự và Tội chế tạo, tàng trữ, vận chuyển, sử dụng, mua bán trái phép hoặc chiếm đoạt súng săn, vũ khí thô sơ, vũ khí thể thao hoặc công cụ hỗ trợ theo quy định tại Điều 306 của Bộ luật Hình sự?
+
+### VM-0008
+Về khó khăn vướng mắc đối với Tội làm giả con dấu, tài liệu của cơ quan, tổ chức; sử dụng con dấu hoặc tài liệu giả của cơ quan, tổ chức quy định tại Điều 341 của Bộ luật Hình sự:
+
+### VM-0009
+Theo quy định tại khoản 1 Điều 256a của Bộ luật Hình sự thì người nào: (1) đang trong thời hạn cai nghiện ma túy hoặc điều trị nghiện các chất ma túy bằng thuốc thay thế; (2) đang trong thời hạn quản lý sau cai nghiện ma túy; (3) đang trong thời hạn 02 năm kể từ ngày hết thời hạn quản lý sau cai nghiện ma túy và trong thời hạn quản lý người sử dụng trái phép chất ma túy; (4) đang trong thời hạn 02 năm kể từ khi tự ý chấm dứt cai nghiện ma túy tự nguyện hoặc điều trị nghiện các chất ma túy bằng thuốc thay thế mà sử dụng trái phép chất ma túy thì bị truy cứu trách nhiệm hình sự về Tội sử dụng trái phép chất ma túy.
+Trường hợp, người sử dụng trái phép chất ma túy sau ngày 01/7/2025 mà đang còn một trong 04 thời hạn nêu trên thì có bị truy cứu trách nhiệm hình sự về Tội sử dụng trái phép chất ma túy không? Thời điểm xác định các thời hạn nêu trên là trước ngày 01/7/2025 hay sau ngày 01/7/2025 (ngày Luật sửa đổi, bổ sung một số điều của Bộ luật Hình sự có hiệu lực thi hành)?
+
+### VM-0010
+Người nghiện ma túy đăng ký cai nghiện tự nguyện tại gia đình, cộng đồng hoặc điều trị nghiện các chất dạng thuốc phiện bằng thuốc thay thế nhưng không có quyết định cai nghiện ma túy tự nguyện của Chủ tịch Ủy ban nhân dân cấp xã mà lại sử dụng trái phép chất ma túy thì họ có bị truy cứu trách nhiệm hình sự về Tội sử dụng trái phép chất ma túy theo quy định tại Điều 256a của Bộ luật Hình sự không?
+
+### VM-0011
+Nguyễn Văn A đã có 01 tiền án về Tội trộm cắp tài sản chưa được xóa án tích, sau đó A lại thực hiện 02 hành vi trộm cắp, trong đó: 01 hành vi đủ định lượng, 01 hành vi không đủ định lượng của Tội trộm cắp tài sản theo quy định tại khoản 1 Điều 173 của Bộ luật Hình sự. Trường hợp này, A bị truy cứu trách nhiệm hình sự về Tội trộm cắp tài sản với tình tiết là tái phạm hay phạm tội 02 lần trở lên?
+
+### VM-0012
+Nguyễn Văn A hỏi mua chất ma túy của Nguyễn Văn B để sử dụng. B đồng ý bán chất ma túy và đã nhận tiền của A. B mua chất ma túy của C theo số lượng mà A đã đặt mua. Trên đường mang chất ma túy về giao cho A thì B bị thu giữ số ma túy trên. Trường hợp này, A phạm tội mua bán trái phép chất ma túy hay tội tàng trữ trái phép chất ma túy (thuộc trường hợp phạm tội chưa đạt)?
+
+### VM-0014
+Nguyễn Văn A bị xử phạt 05 năm tù về Tội giết người, chấp hành hình phạt tù trong trại giam được hơn 02 năm thì bỏ trốn khỏi nơi giam, cơ quan có thẩm quyền không ra lệnh truy nã ngay mà hơn 14 năm sau mới ra lệnh truy nã, đến nay vẫn chưa bắt được. Trường hợp này A có được hưởng thời hiệu thi hành bản án hay không?
+
+### VM-0015
+Trường hợp người đang chấp hành hình phạt tù bị áp dụng biện pháp tư pháp bắt buộc chữa bệnh theo quyết định của Tòa án mà hết thời hạn chấp hành án phạt tù vẫn chưa khỏi bệnh thì Tòa án giải quyết như thế nào?
+
+### VM-0016
+Nguyễn Văn A dùng xe mô tô chở Nguyễn Thị B là người dưới 16 tuổi gây tai nạn giao thông, hậu quả B chết. A bị truy cứu trách nhiệm hình sự về Tội vi phạm quy định về tham gia giao thông đường bộ. Trường hợp này, A có bị áp dụng tình tiết tăng nặng trách nhiệm hình sự “Phạm tội đối với người dưới 16 tuổi” theo quy định tại điểm i khoản 1 Điều 52 của Bộ luật Hình sự không?
+
+### VM-0017
+Trường hợp nhóm thanh, thiếu niên tụ tập, điều khiển mô tô, xe máy di chuyển tốc độ cao, lạng lách, đánh võng, mang theo hung khí nguy hiểm tìm đánh nhau để giải quyết mâu thuẫn thì bị truy cứu trách nhiệm hình sự theo quy định tại khoản 6 Điều 134 hay điểm b khoản 2 Điều 318 của Bộ luật Hình sự?
+
+### VM-0018
+Nguyễn Văn A có hành vi tàng trữ 01 khẩu súng kíp và 100 gam thuốc nổ. A khai thuốc nổ dùng để làm mồi nổ của súng, súng kíp dùng để đi săn thú rừng. Hành vi tàng trữ 01 khẩu súng kíp của A bị xử phạt vi phạm hành chính theo quy định tại khoản 4 Điều 11 Nghị định số 144/2021/NĐ-CP. Đối với hành vi tàng trữ thuốc nổ của A có bị truy cứu trách nhiệm hình sự về Tội tàng trữ trái phép vật liệu nổ theo quy định tại Điều 305 của Bộ luật Hình sự không?
+
+### VM-0026
+2. Về hành vi sử dụng dao có tính sát thương cao gây thương tích hoặc gây tổn hại cho sức khỏe của người khác
+
+### VM-0027
+Về truy cứu trách nhiệm hình sự đối với người có hành vi buôn bán, tàng trữ, vận chuyển thuốc lá điếu nhập lậu
+
+### VM-0029
+Nguyễn Văn A có hành vi phá két sắt nhằm mục đích trộm cắp tài sản và đã lấy được số tiền 5.000.000 đồng; két sắt do Nguyễn Văn A hủy hoại có giá trị 10.000.000 đồng. Trường hợp này, Nguyễn Văn A chỉ phạm 01 tội là “Tội trộm cắp tài sản” hay phạm 02 tội là “Tội trộm cắp tài sản” và “Tội hủy hoại tài sản”.
+
+### VM-0030
+Quy định “Làm cho quan hệ hôn nhân của một hoặc hai bên dẫn đến ly hôn” tại điểm a khoản 1 Điều 182 của Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) được hiểu như thế nào?
+
+### VM-0031
+Nguyễn Văn A là nhân viên của cửa hàng điện thoại di động MT do ông Trần Thanh B làm chủ, cửa hàng MT được đăng ký kinh doanh là hộ kinh doanh. Trong quá trình làm việc tại cửa hàng, Nguyễn Văn A được giao nhiệm vụ thu tiền bán thẻ điện thoại, máy điện thoại và có trách nhiệm trực tiếp quản lý tiền thu được và nộp lại cho chủ cửa hàng. Nguyễn Văn A đã lợi dụng nhiệm vụ được giao, sau khi thu tiền của khách hàng, Nguyễn Văn A không nộp về cho cửa hàng mà chiếm đoạt số tiền 20.000.000 đồng. Hành vi của Nguyễn Văn A bị truy cứu trách nhiệm hình sự về “Tội lạm dụng tín nhiệm chiếm đoạt tài sản” hay “Tội tham ô tài sản”?
+
+### VM-0032
+Nguyễn Văn A vi phạm quy định về tham gia giao thông đường bộ gây tai nạn chết người. Trong quá trình điều tra phát hiện, Nguyễn Văn A dùng giấy phép lái xe hạng B2 giả (Nguyễn Văn A cung cấp thông tin của mình cho đối tượng làm giả) để điều khiển phương tiện tham gia giao thông đường bộ.
+Trường hợp này, Nguyễn Văn A bị truy cứu trách nhiệm hình sự về “Tội làm giả con dấu, tài liệu của cơ quan tổ chức” hay “Tội sử dụng con dấu hoặc tài liệu của cơ quan, tổ chức”?
+
+### VM-0033
+Nguyễn Văn A nhờ người làm giả căn cước công dân đứng tên người khác. Sau khi nhận được căn cước công dân giả thì Nguyễn Văn A dán ảnh của mình trên căn cước công dân đó để lừa đảo chiếm đoạt 1.800.000.000 đồng.
+Trường hợp này, Nguyễn Văn A bị truy cứu trách nhiệm hình sự về “Tội lừa đảo chiếm đoạt tài sản” theo Điều 174 của Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) hay bị truy cứu trách nhiệm hình sự về 02 tội là “Tội làm giả con dấu, tài liệu của cơ quan, tổ chức” theo Điều 341 và “Tội lừa đảo chiếm đoạt tài sản” theo Điều 174 của Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017)?
+
+### VM-0034
+Một người có một trong các hành vi quy định tại khoản 1 Điều 158 của Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) trong thời gian bao lâu thì bị truy cứu trách nhiệm hình sự.
+Trường hợp con ở cùng nhà với cha mẹ (nhà thuộc quyền sở hữu của cha mẹ) mà đuổi cha mẹ ra khỏi nhà thì có bị truy cứu trách nhiệm hình sự về “Tội xâm phạm chỗ ở của người khác” theo quy định tại Điều 158 của Bộ luật Hình sự không?
+
+### VM-0035
+Tại khoản 6 Điều 134 của Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) quy định “Người nào chuẩn bị vũ khí, vật liệu nổ, hung khí nguy hiểm, a-xít nguy hiểm, hóa chất nguy hiểm hoặc thành lập hoặc tham gia nhóm tội phạm nhằm gây thương tích hoặc gây tổn hại cho sức khỏe của người khác, thì bị phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm”. Trường hợp này có phải xác định cụ thể đối tượng mà bị cáo nhằm gây thương tích hoặc gây tổn hại sức khỏe hay không?
+
+### VM-0040
+Các đối tượng có hành vi lấn chiếm đất và đã xây dựng nhà, công trình, vật kiến trúc trái phép trên đất lấn chiếm. Sau đó, có một số đối tượng khác đến tiếp tục lấn chiếm trên những phần đất này và có hành vi đập phá nhà, công trình, vật kiến trúc đã xây dựng trái phép nêu trên. Hành vi đập phá nhà, công trình, vật kiến trúc xây dựng trái phép của các đối tượng trên có cấu thành tội hủy hoại hoặc cố ý làm hư hỏng tài sản theo quy định tại Điều 178 của Bộ luật Hình sự không?
+
+### VM-0041
+Bị cáo có hành vi nhờ người khác làm giả giấy đi đường, sau đó sử dụng giấy tờ giả đó để thực hiện hành vi trái pháp luật. Trường hợp này hành vi của bị cáo phạm hai tội “Làm giả con dấu, tài liệu của cơ quan, tổ chức” và tội “Sử dụng con dấu hoặc tài liệu giả của cơ quan, tổ chức” hay “Tội làm giả con dấu, tài liệu của cơ quan, tổ chức; tội sử dụng con dấu hoặc tài liệu giả của cơ quan, tổ chức”?
+
+### VM-0042
+Bị cáo sử dụng pháp nhân của Công ty để nhập khẩu hàng hóa theo loại hình nhập nguyên liệu sản xuất xuất khẩu, tạm nhập tái xuất, thủ tục kê khai hải quan khi nhập khẩu là đúng quy định của pháp luật. Tuy nhiên, sau khi nhập hàng hóa là nguyên liệu về Việt Nam, bị cáo không tiến hành sản xuất để xuất khẩu theo quy định mà tự ý chuyển tiêu thụ nội địa, không khai báo với cơ quan chức năng. Hành vi của bị cáo phạm tội “Buôn lậu” hay tội “Trốn thuế”?
+
+### VM-0043
+Bị cáo là nhân viên thu tiền điện thoại, tiền cước viễn thông thực hiện việc thu tiền của khách hàng cho Công ty, nhưng sau khi thu được tiền của khách hàng, bị cáo đã chiếm đoạt số tiền này, không nộp về cho Công ty. Hành vi của bị cáo phạm tội “Lạm dụng tín nhiệm chiếm đoạt tài sản” hay tội “Tham ô tài sản”?
+
+### VM-0044
+Chủ thể của tội “Cố ý công bố thông tin sai lệch hoặc che giấu thông tin trong hoạt động chứng khoán” quy định tại Điều 209 của Bộ luật Hình sự năm 2015 (sửa đổi, bổ sung năm 2017) có bao gồm đối tượng là người thực hiện giao dịch mua, bán chứng khoán không?
+
+### VM-0045
+Nguyễn Văn A là người có quyền sử dụng thửa đất thổ cư tại phường X, quận Y, thành phố H. Năm 2017, A chuyển nhượng thửa đất trên cho anh Trần Văn B với giá 5 tỷ đồng, hợp đồng chuyển nhượng được công chứng theo đúng quy định của pháp luật, A đã nhận đủ tiền theo hợp đồng. Do bận công tác, anh B chưa nhận giấy tờ và nhờ A làm giúp thủ tục sang tên. Năm 2018, A lợi dụng việc anh B đi công tác xa, chủ động tìm gặp và bán thửa đất trên cho anh Hoàng Văn C với giá 3,5 tỷ đồng. Sau khi chuyển tiền cho A, anh C đã làm thủ tục cấp giấy chứng nhận quyền sử dụng đất. Khi anh C triển khai xây dựng công trình trên đất thì anh B phát hiện và làm đơn tố giác đến cơ quan điều tra. A bị truy cứu trách nhiệm hình sự về tội “Lừa đảo chiếm đoạt tài sản” theo quy định tại Điều 174 của Bộ luật Hình sự; giá trị thửa đất được định giá là 4 tỷ đồng. Trường hợp này, việc xác định bị hại và tài sản chiếm đoạt là như thế nào?
+
+### VM-0054
+Người có hành vi hủy hoại tài sản thuộc khu di tích lịch sử - văn hóa hoặc danh lam thắng cảnh có giá trị từ 100 triệu đồng trở lên thì phạm tội “Vi phạm các quy định về bảo vệ và sử dụng di tích lịch sử - văn hóa, danh lam thắng cảnh gây hậu quả nghiêm trọng” theo Điều 345 Bộ Luật Hình sự hay tội “Hủy hoại hoặc cố ý làm hư hỏng tài sản” theo Điều 178 Bộ luật Hình sự hay cả hai tội?
+
+### VM-0058
+Trong vụ án hình sự có đồng phạm bị Tòa án áp dụng tình tiết tăng nặng trách nhiệm hình sự “phạm tội có tính chất côn đồ” hoặc tình tiết định khung tăng nặng “phạm tội có tính chất côn đồ” theo quy định của Bộ luật Hình sự, đối với đồng phạm khác là người phạm tội có vai trò không đáng kể, không trực tiếp tham gia thực hiện hành vi phạm tội thì khi xét xử có được cho hưởng án treo không?
+
+### VM-0059
+Do có mâu thuẫn nên P, L đã đánh nhau với Y. Y đã dùng lưỡi dao lam gây thương tích cho P 14%, L 44%. Vậy Y bị truy cứu trách nhiệm hình sự theo quy định tại hai điểm c, d khoản 3 hay chỉ điểm c hoặc điểm d khoản 3 Điều 134 của Bộ luật Hình sự?
+
+### VM-0060
+Trường hợp bị cáo phạm tội lúc chưa đủ 70 tuổi. Tại thời điểm xét xử, bị cáo đã trên 70 tuổi thì có được áp dụng tình tiết giảm nhẹ trách nhiệm hình sự “người phạm tội là người đủ 70 tuổi trở lên” theo quy định tại điểm o khoản 1 Điều 51 của Bộ luật Hình sự hay không?
+
+### VM-0061
+Người sử dụng phương tiện giao thông của người khác gây tai nạn thì thiệt hại đối với tài sản này có bị coi là gây “thiệt hại cho người khác” quy định tại khoản 1 Điều 260 của Bộ luật Hình sự không?
+
+### VM-0064
+A là người đi mua ma túy về (B không biết A mua ma túy). Sau đó A và B đến nhà C chơi. Khi đến nhà C, A mới bỏ ma túy ra và bảo “ai chơi thì chơi”. Lúc này cả 03 người cùng sử dụng ma túy, sau đó D đến nhà C và thấy ma túy trên bàn nên đã tự lấy sử dụng. A, B, C và D đều là người nghiện ma túy. Vậy A có bị truy cứu trách nhiệm hình sự về tội tổ chức sử dụng trái phép chất ma túy hay không?
+
+### VM-0066
+Thẩm quyền tổng hợp hình phạt của Tòa án quy định tại khoản 3 Điều 56 của Bộ luật Hình sự được thực hiện như thế nào?
+
+### VM-0073
+Đối tượng có hành vi đưa ma túy cho người khác sử dụng, nhưng không phát hiện có người chỉ huy, phân công, điều hành đối tượng để đưa ma túy cho người khác sử dụng. Vậy trường hợp này có xử lý đối tượng là người trực tiếp đã cung cấp ma túy cho người khác về tội “Tổ chức sử dụng trái phép chất ma túy” hay không?
+
+### VM-0074
+Trường hợp rủ nhau sử dụng trái phép chất ma túy thì có được xác định là rủ rê, dụ dỗ người khác sử dụng trái phép chất ma túy để xử lý hình sự theo quy định tại Điều 258 của Bộ luật Hình sự hay không?
+
+### VM-0077
+Trong vụ án mua bán trái phép chất ma túy, các đối tượng đã trộn ma túy ở thể rắn vào chất rắn khác, sau đó dập thành viên nén để bán. Qua giám định xác định chất thu giữ là chất ma túy nhưng hàm lượng ma túy thấp. Trường hợp này để xử lý hình sự thì căn cứ vào khối lượng chất thu giữ hay phải giám định hàm lượng để xác định khối lượng ma túy trong chất thu giữ.
+
+### VM-0078
+Trường hợp thu được 02 chất ma túy trở lên, nhưng đều được quy định trong một điểm của điều luật (ví dụ Heroine và MDMA) thì có cộng tổng các chất ma túy và xử lý theo điểm đó hay xử lý theo điểm “có 02 chất ma túy trở lên mà tổng khối lượng hoặc thể tích của các chất đó tương đương với khối lượng hoặc thể tích chất ma túy quy định tại một trong các điểm từ….khoản này”?
+
+### VM-0081
+Do có mâu thuẫn từ trước nên một nhóm đối tượng bàn bạc chuẩn bị các loại hung khí như búa đinh, dao phay, kiếm, tuýt sắt dài nhằm mục đích tấn công gây thương tích hoặc gây tổn hại cho sức khỏe người khác. Khi đang trên đường đi gây án thì bị phát hiện và được ngăn chặn kịp thời. Trường hợp này nhóm đối tượng trên có bị xử lý hình sự về tội cố ý gây thương tích không?
+
+### VM-0083
+Sau khi Tòa án tuyên án nhưng bản án chưa có hiệu lực pháp luật, chưa có quyết định thi hành án thì người được hưởng án treo không có mặt tại nơi cư trú hoặc vi phạm nội quy, quy chế tại nơi cư trú có được xác định là vi phạm nghĩa vụ theo quy định tại Điều 87 của Luật Thi hành án hình sự hay không?
+
+### VM-0085
+Vướng mắc về tội cho vay lãi nặng trong giao dịch dân sự (quy định tại Điều 201 của Bộ luật Hình sự).
+- Khoản tiền thu lợi bất chính để xác định trách nhiệm hình sự là tổng số tiền lãi thu được từ việc cho vay hay là khoản tiền lãi thu được sau khi trừ đi tiền lãi theo quy định của Bộ luật Dân sự?
+
+### VM-0086
+Trường hợp người chấp hành án mới được xét giảm thời hạn chấp hành án phạt tù (trong thời hạn 01 năm) thì có được xét tha tù trước thời hạn có điều kiện hay không?
+
+### VM-0087
+Tình tiết giảm nhẹ trách nhiệm hình sự “Người phạm tội tích cực hợp tác với cơ quan có trách nhiệm trong việc phát hiện tội phạm hoặc trong quá trình giải quyết vụ án” có tương tự như tình tiết “Người phạm tội thành khẩn khai báo, ăn năn hối cải” không?
+
+### VM-0090
+Bị cáo bị Tòa án cấp sơ thẩm buộc nộp lại số tiền thu lợi bất chính hoặc bị áp dụng hình phạt bổ sung là phạt tiền. Bị cáo kháng cáo xin giảm nhẹ hình phạt chính và đã nộp tiền thu lợi bất chính hoặc nộp tiền phạt thì có được coi là tình tiết giảm nhẹ mới ở Tòa án cấp phúc thẩm không?
+
+### VM-0092
+Trường hợp sau khi bị khởi tố bị cáo mới có thai thì Tòa án có áp dụng tình tiết “Người phạm tội là phụ nữ có thai” không?
+
+### VM-0093
+Người thực hiện hành vi làm giả các giấy tờ tài liệu của cơ quan, tổ chức để lừa đảo chiếm đoạt tài sản thì bị xử lý hình sự về tội lừa đảo chiếm đoạt tài sản hay tội sử dụng con dấu hoặc tài liệu giả của cơ quan, tổ chức?
+
+### VM-0103
+Tình tiết “đã bồi thường được một phần nghĩa vụ dân sự” quy định tại khoản 1 Điều 63 của Bộ luật Hình sự được hiểu như thế nào?
+
+### VM-0104
+Tình tiết “chứa mại dâm 04 người trở lên” quy định tại điểm d khoản 2 Điều 327 và “đối với 02 người trở lên” quy định tại điểm đ khoản 2 Điều 328 của Bộ luật Hình sự được hiếu như thế nào (người bán dâm hay bao gồm cả người mua dâm)?
+
+### VM-0105
+Trường hợp một người thực hiện nhiều lần cùng loại hành vi phạm tội xâm phạm sở hữu, mà trị giá tài sản của các lần phạm tội đã được cộng lại để xử lý trách nhiệm hình sự theo khung tăng nặng, thì họ có bị áp dụng thêm tình tiết tăng nặng trách nhiệm hình sự “phạm tội 02 lần trở lên” hay không?
+
+### VM-0106
+Khi xem xét, áp dụng tình tiết định khung “sử dụng mạng internet, mạng máy tính, mạng viễn thông, phương tiện điện tử để phạm tội” quy định tại điểm c khoản 2 Điều 321 và điểm c khoản 2 Điều 322 của Bộ luật Hình sự ngoài việc chứng minh, làm rõ các bị cáo sử dụng trang mạng đánh bạc trực tuyến không được phép hoạt động trên lãnh thổ nước Cộng hòa xã hội Việt Nam để đánh bạc thì có phải chứng minh các bị cáo nhận, trả tiền thắng, thua bạc qua tài khoản mạng hay không?
+
+### VM-0108
+Người chấp hành án đã chấp hành xong hình phạt tù, đã đủ thời gian được xem là đương nhiên được xóa án tích theo quy định tại Điều 70 của Bộ luật Hình sự nhưng chưa thi hành hình phạt bổ sung, chưa nộp tiền án phí hình sự sơ thẩm và các quyết định khác của bản án do không nhận được thông báo và quyết định thi hành án của Cơ quan thi hành án dân sự. Trường hợp này có được đương nhiên xóa án tích không?
+
+### VM-0125
+Theo nội dung tại mục 1 Công văn số 276/TANDTC-PC ngày 13-9-2016 của Tòa án nhân dân tối cao thì kể từ ngày 01-7-2016 mới được áp dụng một số quy định có lợi cho người phạm tội của Bộ luật hình sự năm 2015. Tuy nhiên, theo quy định tại khoản 3 Điều 7 Bộ luật hình sự năm 2015 và Điều 2 Nghị quyết số 109/2015/QH13 của Quốc hội thì những quy định có lợi cho người phạm tội theo Bộ luật hình sự năm 2015 là kể từ ngày Bộ luật hình sự năm 2015 được công bố (ngày 09-12-2015). Như vậy, thời điểm áp dụng các quy định có lợi cho người phạm tội theo nội dung tại mục 1 Công văn số 276/TANDTC-PC nêu trên có mâu thuẫn với quy định tại khoản 3 Điều 7 Bộ luật hình sự năm 2015 không?
+
+### VM-0137
+Việc xử lý các hành vi mà theo quy định của BLHS năm 1999 là tội phạm nhưng theo quy định của BLHS năm 2015 thì hành vi đó chưa cấu thành tội phạm do có bổ sung, thay đổi các yếu tố cấu thành tội phạm đó (ví dụ hành vi đánh bạc dưới 05 triệu đồng; hành vi tàng trữ trái phép dưới 0,1 gam hêrôin) được thực hiện như thế nào?
+
+### VM-0145
+Khi đã có quyết định khởi tố bị can thì có tiếp tục tính thời hiệu truy cứu trách nhiệm hình sự hay không?
+
+### VM-0146
+Việc miễn trách nhiệm hình sự cho người thực hiện tội phạm theo quy định tại khoản 3 Điều 29 BLHS năm 2015 có phải là căn cứ để ra quyết định không khởi tố vụ án hình sự hay không?
+
+### VM-0148
+Công ty trách nhiệm hữu hạn một thành viên có phải là pháp nhân thương mại không? Trường hợp có 02 pháp nhân thương mại trở lên cố ý cùng thực hiện một tội phạm thì có được xác định là đồng phạm không?
+
+### VM-0151
+Trường hợp nhiều lần đánh bạc với hình thức chơi số đề, có lần đánh bạc dưới 5.000.000 đồng, có lần trên 5.000.000 đồng, có lần trên 50.000.000 đồng thì tổng số tiền, hiện vật dùng để đánh bạc được xác định như thế nào? Có áp dụng tình tiết tăng nặng trách nhiệm hình sự “phạm tội 02 lần trở lên” trong trường hợp này hay không?
+
+### VM-0153
+Tình tiết tăng nặng trách nhiệm hình sự “phạm tội 02 lần trở lên” quy định tại điểm g khoản 1 Điều 52 BLHS năm 2015 được áp dụng như thế nào đối với trường hợp một người thực hiện nhiều lần hành vi cho vay lãi nặng theo quy định tại Điều 201 BLHS năm 2015? Có áp dụng án phí dân sự có giá ngạch trong vụ án hình sự đối với loại tội này không?
+
+### VM-0154
+Xử lý như thế nào đối với hành vi vận chuyển trái phép chân của cá thể Gấu ngựa?
+
+### VM-0156
+B làm thuê tại nước ngoài. Ngày 06/11/2018, B mua 21 viên hồng phiến. Ngày 07/11/2018, B về Việt Nam và mang theo số hồng phiến đã mua với mục đích để sử dụng, khi làm thủ tục nhập cảnh tại cửa khẩu thì bị phát hiện và bắt giữ. Qua giám định, xác định số hồng phiến thu giữ của B là Methamphetamine có tổng khối lượng là 2,1625 gam. Hành vi của B phạm tội Vận chuyển trái phép chất ma túy với tình tiết “qua biên giới” hay phạm tội Tàng trữ trái phép chất ma túy?
+
+### VM-0157
+D bị bắt quả tang có hành vi bán 01 ống thủy tinh, 01 ống nhựa dùng để sử dụng ma túy đá; tàng trữ tổng số 141 ống thủy tinh, 32 chai ga, 32 bật lửa các loại, 15 bình thủy tinh, 55 ống nhựa màu trắng, 03 bịch ống hút, 63 bịch nilon trong suốt để bán cho những người sử dụng trái phép chất ma túy đá thu lời bất chính. Vậy hành vi của D có dấu hiệu của tội gì? Cơ quan có thẩm quyền có phải trưng cầu giám định các đồ vật thu giữ được hay không?
+
+### VM-0158
+Trường hợp người nghiện ma túy có hành vi cho người nghiện ma túy khác hoặc để mặc cho người nghiện ma túy 02 lần sử dụng trái phép chất ma túy trở lên hoặc để mặc cho nhiều người nghiện ma túy sử dụng trái phép chất ma túy tại địa điểm thuộc quyền sở hữu, chiếm hữu hoặc quản lý của mình, thì có phạm tội Chứa chấp việc sử dụng trái phép chất ma túy hay không? Ngoài hành vi nêu trên, người nghiện ma túy còn có hành vi cung cấp chất ma túy cho người nghiện ma túy khác (không xác định được khối lượng số ma túy này vì các đối tượng đã sử dụng hết) thì xử lý như thế nào?
+
+### VM-0159
+Tình tiết “để cho 10 người đánh bạc trở lên trong cùng một lúc” quy định điểm b khoản 1 Điều 322 BLHS năm 2015 có thể bao gồm cả người đứng ra tổ chức đánh bạc hoặc gá bạc trái phép hay không? Xử lý thế nào đối với A có hành vi cho 09 người khác tham gia đánh bạc tại địa điểm thuộc quyền sở hữu của mình để thu lợi bất chính 600.000 đồng của những người này; đồng thời A tham gia đánh bạc cùng 09 người này trong cùng 1 lúc với tổng số tiền dùng đánh bạc là 15.045.000 đồng?
+
+### VM-0160
+Quá trình điều tra về hành vi trộm cắp tài sản của A xảy ra vào ngày 02/12/2019, phát hiện A chính là người đã thực hiện hành vi trộm cắp tài sản xảy ra vào ngày 01/01/2015. Vậy còn thời hiệu truy cứu trách nhiệm hình sự của A đối với hành vi trộm cắp tài sản xảy ra vào ngày 01/01/2015 không? Nếu Cơ quan điều tra đã đình chỉ điều tra đối với vụ án này rồi thì xử lý như thế nào?
+
+### VM-0161
+A được tha tù trước thời hạn có điều kiện, thời gian thử thách là 03 năm. Hết 03 năm, cơ quan thi hành án hình sự mới có đề nghị hủy bỏ quyết định này đối với người được tha tù trước thời hạn có điều kiện. Vậy, Tòa án có mở thủ tục xem xét đề nghị này nữa không?
+
+### VM-0162
+Các trường hợp đã và đang thực hiện đầy đủ và đúng thời hạn nghĩa vụ cấp dưỡng mà đến thời điểm xét, có đơn cam kết sẽ tiếp tục thực hiện nghĩa vụ cấp dưỡng theo đúng quy định thì có được xem xét để lập hồ sơ đề nghị tha tù trước thời hạn có điều kiện không?
+
+### VM-0163
+Khi quyết định rút ngắn thời gian thử thách của án treo, cơ quan có thẩm quyền có cần xem xét điều kiện chấp hành đầy đủ hình phạt bổ sung, nghĩa vụ bồi thường thiệt hại không?
+
+### VM-0165
+Xác định án tích đối với người từ đủ 16 tuổi đến dưới 18 tuổi bị kết án về tội phạm ít nghiêm trọng được cho hưởng án treo; sau đó, tiếp tục phạm tội mới trong thời gian thử thách như thế nào?
+
+### VM-0166
+Trường hợp người phạm tội đang có tiền án, tiền sự mà yếu tố đang có tiền án, tiền sự này đã được lấy làm yếu tố cấu thành tội phạm thì có được hưởng án treo theo quy định tại Điều 65 BLHS năm 2015 hay không?
+
+### VM-0167
+Hành vi săn bắt, giết, nuôi, nhốt, vận chuyển, buôn bán trái phép động vật vừa thuộc Danh mục thực vật rừng, động vật rừng nguy cấp, quý, hiếm Nhóm IB vừa thuộc Danh mục loài nguy cấp, quý, hiếm được ưu tiên bảo vệ thì bị xử lý theo điểm a khoản 1 hay điểm d khoản 1 Điều 244 BLHS năm 2015?
+
+### VM-0168
+Việc áp dụng tình tiết định khung “sử dụng người dưới 16 tuổi phạm tội” quy định tại điểm d khoản 2 Điều 249 BLHS năm 2015 có phải phụ thuộc vào nhận thức của bị can, bị cáo vị độ tuổi của người mà bị can, bị cáo sử dụng để phạm tội hay không?
+
+### VM-0170
+Trường hợp bắt quả tang, thu giữ chất ma túy tương ứng khoản 1 Điều 251 BLHS năm 2015; người phạm tội khai nhận: số ma túy đó để sử dụng và để bán kiếm lời; quá trình điều tra, người phạm tội khai đã 01 lần bán trót lọt ma túy cho người khác thì xử lý trách nhiệm hình sự như thế nào?
+
+### VM-0171
+Người có hành vi dùng vũ lực cản trở người thi hành quyết định cưỡng chế, tuy nhiên quá trình cưỡng chế người thi hành quyết định cưỡng chế không tuân thủ trình tự, thủ tục theo quy định của pháp luật, thì có bị truy cứu trách nhiệm hình sự theo quy định tại Điều 330 BLHS năm 2015 không?
+
+### VM-0172
+Hành vi “không chấp hành lệnh gọi công dân khám sức khỏe nghĩa vụ quân sự” có bị truy cứu trách nhiệm hình sự theo quy định tại Điều 332 BLHS năm 2015 không?
+
+### VM-0173
+Hành vi thuê người làm giả giấy tờ và sử dụng giấy tờ giả để lừa đảo, chiếm đoạt tiền của người khác thì bị truy cứu trách nhiệm hình sự về tội gì?
+
+### VM-0174
+Công chứng viên thuộc Văn phòng Công chứng có phải là chủ thể của tội thiếu trách nhiệm gây hậu quả nghiêm trọng quy định tại Điều 360 BLHS năm 2015 không?
+
+### VM-0176
+Việc phân loại tội phạm khi giữ người trong trường hợp khẩn cấp theo quy định tại điểm a khoản 1 Điều 110 BLTTHS năm 2015 căn cứ vào loại tội phạm mà người phạm tội muốn hướng đến hay căn cứ vào mức hình phạt đối với hành vi chuẩn bị phạm tội đó?
+
+### VM-0177
+Khi bị hại không rút yêu cầu khởi tố vụ án, chỉ rút yêu cầu khởi tố đối với một hoặc một số bị can, bị cáo trong trường hợp vụ án khởi tố theo yêu cầu của bị hại có nhiều đồng phạm thì có được ra quyết định đình chỉ điều tra, đình chỉ vụ án đối với những bị can, bị cáo đó hay không?
+
+### VM-0178
+Thời hiệu truy cứu trách nhiệm hình sự được tính từ ngày tội phạm được thực hiện hay tính từ khi phát hiện ra người thực hiện hành vi phạm tội đó? Cơ quan tiến hành tố tụng đã đình chỉ điều tra do hết thời hiệu truy cứu trách nhiệm hình sự đối với trường hợp tạm đình chỉ điều tra do chưa xác định được bị can nhưng sau đó xác định được bị can và phát hiện bị can thực hiện hành vi phạm tội mới trong thời hạn quy định tại khoản 2 Điều 27 BLHS năm 2015 thì giải quyết như thế nào?

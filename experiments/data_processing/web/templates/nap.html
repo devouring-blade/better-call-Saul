@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Nạp văn bản</h1>
+<div class="the">
+  <form method="post" action="/nap" enctype="multipart/form-data">
+    <p><b>Văn bản này là:</b><br>
+    {% for k, t in TEN_BUOC.items() %}
+      <label style="margin-right:18px"><input type="radio" name="buoc" value="{{ k }}" {{ 'checked' if (buoc or 'sua_doi') == k }}> {{ t }}</label>
+    {% endfor %}</p>
+    <p><input type="file" name="tep" accept=".docx,.txt" required></p>
+    <p><label><input type="checkbox" name="xem_truoc" value="true"> Chỉ xem trước, không lưu</label>
+       <label style="margin-left:18px"><input type="checkbox" name="khong_llm" value="true"> Không gọi LLM (văn bản sửa đổi)</label></p>
+    <button class="chinh">Nạp</button>
+  </form>
+  <p class="mo">File được lưu vào data_raw/ đúng thư mục của bước, rồi máy đọc thông tin, cắt Điều.
+  Văn bản sửa đổi: đọc chỉ dẫn thành lệnh (câu khó thì nhờ LLM) và áp lại vào bộ luật. Văn bản hướng dẫn: gắn vào các Điều nó hướng dẫn.
+  Văn bản hợp nhất: chỉ dùng để chấm, không sửa kho.</p>
+</div>
+
+{% if in_ra or loi %}
+<h2>Kết quả: {{ ten }} {% if xem_truoc %}<span class="nhan vang">xem trước, chưa lưu</span>{% endif %}</h2>
+{% if loi %}<div class="thong-bao loi">{{ loi }}</div>{% endif %}
+<pre class="out">{{ in_ra }}</pre>
+{% if so_hieu and not xem_truoc %}
+  {% if buoc == 'doi_chieu' %}<a class="nut chinh" href="/doi-chieu?so={{ so_hieu|urlencode }}">Xem kết quả đối chiếu</a>
+  {% else %}<a class="nut chinh" href="/van-ban?so={{ so_hieu|urlencode }}">Xem văn bản {{ so_hieu }}</a>{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

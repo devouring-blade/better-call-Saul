@@ -1,0 +1,433 @@
+# NHIỆM VỤ
+
+Bạn là chuyên gia luật hình sự Việt Nam. Bên dưới là một lô Điều của Bộ luật Hình sự 2015 (sửa đổi, bổ sung). Với MỖI Điều, hãy rút ra một **phiếu cấu thành** dạng JSON theo đúng mẫu bên dưới.
+
+Phiếu này sẽ được dùng để so khớp với lời kể của người dân (ví dụ: "em tôi 17 tuổi đánh nhau gây thương tích 15% cho người khác…"), nên phải ghi đúng các yếu tố pháp lý mà Điều quy định.
+
+# QUY TẮC
+
+1. **Chỉ dựa vào chữ của Điều.** Không thêm kiến thức ngoài, không suy diễn. Điều không nói thì để `null` hoặc `[]`.
+2. **Ghi ngắn bằng cụm từ**, không chép nguyên câu dài. Dùng từ ngữ pháp lý trong Điều.
+3. **Làm đủ mọi Điều trong lô, đúng thứ tự, không bỏ Điều nào.** Giữ nguyên mã Điều (ví dụ `BLHS_D134`).
+4. **Đầu ra: mỗi Điều một dòng JSON (JSONL)**, không đánh số, không giải thích, không bọc trong ``` . Không viết gì ngoài các dòng JSON.
+5. Nếu bị cắt giữa chừng vì quá dài, dừng ở cuối một dòng hoàn chỉnh. Khi người dùng gõ "tiếp", viết tiếp từ Điều kế tiếp.
+
+# MẪU PHIẾU
+
+```
+{
+  "dieu": "BLHS_D134",
+  "loai": "toi_danh" | "quy_dinh_chung",
+  "ten": "tên Điều",
+
+  // ----- dùng cho loai = "toi_danh" -----
+  "khach_the": "quan hệ xã hội / lợi ích bị xâm phạm, vd: sức khỏe của người khác",
+  "doi_tuong_tac_dong": "người hoặc vật bị tác động, vd: người khác; tài sản; hàng cấm",
+  "chu_the": "chỉ ghi nếu Điều đòi hỏi chủ thể đặc biệt, vd: người có chức vụ, quyền hạn; người từ đủ 18 tuổi; nếu chủ thể thường thì null",
+  "hanh_vi": ["các hành vi khách quan, vd: cố ý gây thương tích", "gây tổn hại cho sức khỏe"],
+  "hau_qua": "hậu quả bắt buộc để cấu thành tội (khung cơ bản), null nếu tội cấu thành hình thức",
+  "loi": "cố ý" | "vô ý" | null,
+  "muc_dich_dong_co": "mục đích/động cơ bắt buộc, vd: nhằm chiếm đoạt tài sản; null nếu không có",
+  "dieu_kien_khac": ["điều kiện cấu thành khác, vd: đã bị xử phạt vi phạm hành chính về hành vi này mà còn vi phạm"],
+  "cac_khung": [
+    {
+      "khoan": 1,
+      "hinh_phat": "vd: phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm",
+      "tinh_tiet": ["tình tiết của khoản này, vd: dùng hung khí nguy hiểm", "có tổ chức"],
+      "dinh_luong": [
+        {"dai_luong": "ty_le_ton_thuong", "tu": 11, "den": 30, "don_vi": "%"}
+      ]
+    }
+  ],
+
+  // ----- dùng cho loai = "quy_dinh_chung" (và cả tội danh nếu Điều có nói) -----
+  "van_de_xu_ly": ["vấn đề pháp lý Điều giải quyết, vd: điều kiện hưởng án treo", "thời gian thử thách"],
+  "ap_dung_cho": "đối tượng/trường hợp áp dụng, vd: người dưới 18 tuổi phạm tội; pháp nhân thương mại; null nếu chung",
+  "dieu_kien": ["điều kiện để áp dụng, vd: bị phạt tù không quá 03 năm", "có nhân thân tốt"],
+  "he_qua_phap_ly": ["kết quả khi áp dụng, vd: miễn chấp hành hình phạt tù có điều kiện"],
+
+  // ----- cho mọi Điều -----
+  "cach_nguoi_dan_noi": ["2–4 cụm từ đời thường người dân hay dùng khi gặp tình huống thuộc Điều này, vd: đánh người bị thương", "chém nhau"]
+}
+```
+
+# HƯỚNG DẪN CHI TIẾT
+
+- **`loai`**: Điều mô tả một tội cụ thể (có "Người nào… thì bị phạt…") là `toi_danh`. Còn lại (nguyên tắc, hình phạt, án treo, đồng phạm, thời hiệu, tình tiết tăng nặng/giảm nhẹ, người dưới 18 tuổi, pháp nhân…) là `quy_dinh_chung`.
+- Với `toi_danh`: điền nhóm trường tội danh. Chỉ điền `van_de_xu_ly`, `ap_dung_cho`, `dieu_kien`, `he_qua_phap_ly` nếu Điều thật sự có nói (vd: khoản miễn trách nhiệm hình sự). Còn không thì để `[]`/`null`.
+- Với `quy_dinh_chung`: điền nhóm quy định chung; các trường tội danh để `null`/`[]`, `cac_khung` là `[]`.
+- **`cac_khung`**: mỗi khoản có mức hình phạt riêng là một phần tử, đánh số khoản theo thứ tự xuất hiện (khoản 1, 2, 3…). Khoản chỉ quy định **hình phạt bổ sung** (phạt tiền, cấm đảm nhiệm chức vụ…) cũng ghi thành một phần tử, `tinh_tiet` để `[]`.
+- **`dinh_luong`**: chỉ ghi khi Điều có con số/khoảng cụ thể. Dùng các tên đại lượng sau:
+  - `ty_le_ton_thuong` (%), `so_nguoi` (người), `gia_tri_tai_san` (đồng), `so_tien` (đồng), `tuoi_nan_nhan` (tuổi), `tuoi_nguoi_pham_toi` (tuổi), `khoi_luong` (gam/kilogam — ghi đúng đơn vị và thêm `"vat"`: tên chất/vật, vd heroin), `so_lan` (lần), `dien_tich` (m2/ha), `thoi_gian` (ngày/tháng/năm), `khac` (thêm `"ten"`).
+  - Ghi tiền theo số nguyên đồng, vd 50.000.000 đồng → `50000000`.
+  - "từ X trở lên" → `"tu": X, "den": null`; "dưới X" → `"tu": null, "den": X`.
+- **`cach_nguoi_dan_noi`**: là cách nói đời thường, KHÔNG chép lại từ ngữ luật.
+
+
+# DỮ LIỆU — LÔ 04 (27 Điều: BLHS_D127 … BLHS_D153)
+
+### BLHS_D127 | Tội làm chết người trong khi thi hành công vụ
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào trong khi thi hành công vụ mà làm chết người do dùng vũ lực ngoài những trường hợp pháp luật cho phép, thì bị phạt tù từ 05 năm đến 10 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 08 năm đến 15 năm:
+Làm chết 02 người trở lên;
+Đối với người dưới 16 tuổi, phụ nữ mà biết là có thai.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D128 | Tội vô ý làm chết người
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào vô ý làm chết người, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 01 năm đến 05 năm.
+Phạm tội làm chết 02 người trở lên, thì bị phạt tù từ 03 năm đến 10 năm.
+
+### BLHS_D129 | Tội vô ý làm chết người do vi phạm quy tắc nghề nghiệp hoặc quy tắc hành chính
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào vô ý làm chết người do vi phạm quy tắc nghề nghiệp hoặc quy tắc hành chính, thì bị phạt tù từ 01 năm đến 05 năm.
+Phạm tội làm chết 02 người trở lên, thì bị phạt tù từ 05 năm đến 12 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D130 | Tội bức tử
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào đối xử tàn ác, thường xuyên ức hiếp, ngược đãi hoặc làm nhục người lệ thuộc mình làm người đó tự sát, thì bị phạt tù từ 02 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 12 năm:
+Đối với 02 người trở lên;
+Đối với người dưới 16 tuổi, phụ nữ mà biết là có thai.
+
+### BLHS_D131 | Tội xúi giục hoặc giúp người khác tự sát
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào thực hiện một trong các hành vi sau đây, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Kích động, dụ dỗ, thúc đẩy người khác tự tước đoạt tính mạng của họ;
+Tạo điều kiện vật chất hoặc tinh thần cho người khác tự tước đoạt tính mạng của họ.
+Phạm tội làm 02 người trở lên tự sát, thì bị phạt tù từ 02 năm đến 07 năm.
+
+### BLHS_D132 | Tội không cứu giúp người đang ở trong tình trạng nguy hiểm đến tính mạng
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào thấy người khác đang ở trong tình trạng nguy hiểm đến tính mạng, tuy có điều kiện mà không cứu giúp dẫn đến hậu quả người đó chết, thì bị phạt cảnh cáo, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 01 năm đến 05 năm:
+Người không cứu giúp là người đã vô ý gây ra tình trạng nguy hiểm;
+Người không cứu giúp là người mà theo pháp luật hay nghề nghiệp có nghĩa vụ phải cứu giúp.
+Phạm tội dẫn đến hậu quả 02 người trở lên chết, thì bị phạt tù từ 03 năm đến 07 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D133 | Tội đe dọa giết người
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào đe dọa giết người, nếu có căn cứ làm cho người bị đe dọa lo sợ rằng việc đe dọa này sẽ được thực hiện, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:
+Đối với 02 người trở lên;
+Lợi dụng chức vụ, quyền hạn;
+Đối với người đang thi hành công vụ hoặc vì lý do công vụ của nạn nhân;
+Đối với người dưới 16 tuổi;
+Để che giấu hoặc trốn tránh việc bị xử lý về một tội phạm khác.
+
+### BLHS_D134 | Tội cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 11% đến 30% hoặc dưới 11% nhưng thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Dùng vũ khí, vật liệu nổ, hung khí nguy hiểm hoặc thủ đoạn có khả năng gây nguy hại cho nhiều người;
+Dùng a-xít nguy hiểm hoặc hóa chất nguy hiểm;
+Đối với người dưới 16 tuổi, phụ nữ mà biết là có thai, người già yếu, ốm đau hoặc người khác không có khả năng tự vệ;
+Đối với ông, bà, cha, mẹ, thầy giáo, cô giáo của mình, người nuôi dưỡng, chữa bệnh cho mình;
+Có tổ chức;
+Lợi dụng chức vụ, quyền hạn;
+Trong thời gian đang bị giữ, tạm giữ, tạm giam, đang chấp hành án phạt tù, đang chấp hành biện pháp giáo dục tại trường giáo dưỡng hoặc đang chấp hành biện pháp xử lý vi phạm hành chính đưa vào cơ sở giáo dục bắt buộc, đưa vào trường giáo dưỡng hoặc đưa vào cơ sở cai nghiện bắt buộc;
+Thuê gây thương tích hoặc gây tổn hại cho sức khỏe của người khác hoặc gây thương tích hoặc gây tổn hại cho sức khỏe của người khác do được thuê;
+Có tính chất côn đồ;
+Đối với người đang thi hành công vụ hoặc vì lý do công vụ của nạn nhân.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 06 năm:
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người từ 11% đến 30%;
+Phạm tội 02 lần trở lên;
+Tái phạm nguy hiểm;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 11% đến 30% nhưng thuộc một trong các trường hợp quy định tại các điểm từ điểm a đến điểm k khoản 1 Điều này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên, nếu không thuộc trường hợp quy định tại điểm b khoản 4 Điều này;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người từ 31% đến 60%;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60% nhưng thuộc một trong các trường hợp quy định tại các điểm từ điểm a đến điểm k khoản 1 Điều này;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người từ 11% đến 30% nhưng thuộc một trong các trường hợp quy định tại các điểm từ điểm a đến điểm k khoản 1 Điều này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 14 năm:
+Làm chết người;
+Gây thương tích làm biến dạng vùng mặt của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người 61% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên nhưng thuộc một trong các trường hợp quy định tại các điểm từ điểm a đến điểm k khoản 1 Điều này;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người từ 31% đến 60% nhưng thuộc một trong các trường hợp quy định tại các điểm từ điểm a đến điểm k khoản 1 Điều này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm hoặc tù chung thân:
+Làm chết 02 người trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người 61% trở lên nhưng thuộc một trong các trường hợp quy định tại các điểm từ điểm a đến điểm k khoản 1 Điều này.
+Người nào chuẩn bị vũ khí, vật liệu nổ, hung khí nguy hiểm, a-xít nguy hiểm, hóa chất nguy hiểm hoặc thành lập hoặc tham gia nhóm tội phạm nhằm gây thương tích hoặc gây tổn hại cho sức khỏe của người khác, thì bị phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm.
+
+### BLHS_D135 | Tội cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác trong trạng thái tinh thần bị kích động mạnh
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60% trong trạng thái tinh thần bị kích động mạnh do hành vi trái pháp luật nghiêm trọng của nạn nhân đối với người đó hoặc đối với người thân thích của người đó, thì bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 06 tháng đến 03 năm:
+Gây thương tích hoặc gây tổn hại cho sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người 31% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên hoặc dẫn đến chết người.
+
+### BLHS_D136 | Tội cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác do vượt quá giới hạn phòng vệ chính đáng hoặc do vượt quá mức cần thiết khi bắt giữ người phạm tội
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào cố ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60% do vượt quá giới hạn phòng vệ chính đáng hoặc do vượt quá mức cần thiết khi bắt giữ người phạm tội, thì bị phạt tiền từ 5.000.000 đồng đến 20.000.000 đồng hoặc phạt cải tạo không giam giữ đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 tháng đến 02 năm:
+Đối với 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người từ 31% đến 60%;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên.
+Phạm tội dẫn đến chết người hoặc gây thương tích hoặc gây tổn hại sức khỏe của 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người 61% trở lên, thì bị phạt tù từ 01 năm đến 03 năm.
+
+### BLHS_D137 | Tội gây thương tích hoặc gây tổn hại cho sức khỏe của người khác trong khi thi hành công vụ
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào trong khi thi hành công vụ dùng vũ lực ngoài những trường hợp pháp luật cho phép gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60%, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc bị phạt tù từ 06 tháng đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 02 năm đến 07 năm:
+Đối với 02 người trở lên, mà tỷ lệ tổn thương cơ thể của mỗi người 31% trở lên;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Đối với người dưới 16 tuổi, phụ nữ mà biết là có thai, người già yếu, ốm đau hoặc người khác không có khả năng tự vệ.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D138 | Tội vô ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào vô ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể từ 31% đến 60%, thì bị phạt cảnh cáo, phạt tiền từ 5.000.000 đồng đến 20.000.000 đồng hoặc phạt cải tạo không giam giữ đến 01 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ từ 01 năm đến 02 năm hoặc phạt tù từ 03 tháng đến 02 năm:
+Đối với 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người từ 31% đến 60%;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên.
+Phạm tội đối với 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người 61% trở lên, thì bị phạt cải tạo không giam giữ từ 02 năm đến 03 năm hoặc phạt tù từ 01 năm đến 03 năm.
+
+### BLHS_D139 | Tội vô ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác do vi phạm quy tắc nghề nghiệp hoặc quy tắc hành chính
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào vô ý gây thương tích hoặc gây tổn hại cho sức khỏe của người khác do vi phạm quy tắc nghề nghiệp hoặc quy tắc hành chính mà tỷ lệ tổn thương cơ thể từ 31% đến 60%, thì bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, phạt cải tạo không giam giữ đến 02 năm hoặc phạt tù từ 03 tháng đến 01 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt cải tạo không giam giữ từ 02 năm đến 03 năm hoặc phạt tù từ 06 tháng đến 03 năm:
+Đối với 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người từ 31% đến 60%;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của người khác mà tỷ lệ tổn thương cơ thể 61% trở lên.
+Phạm tội đối với 02 người trở lên mà tỷ lệ tổn thương cơ thể của mỗi người 61% trở lên, thì bị phạt tù từ 02 năm đến 05 năm.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D140 | Tội hành hạ người khác
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào đối xử tàn ác hoặc làm nhục người lệ thuộc mình nếu không thuộc các trường hợp quy định tại Điều 185 của Bộ luật này, thì bị phạt cải tạo không giam giữ đến 03 năm hoặc phạt tù từ 03 tháng đến 02 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 01 năm đến 03 năm:
+Đối với người dưới 16 tuổi, phụ nữ mà biết là có thai, người già yếu, ốm đau hoặc người khác không có khả năng tự vệ;
+Gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 31% trở lên;
+Đối với 02 người trở lên.
+
+### BLHS_D141 | Tội hiếp dâm
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào dùng vũ lực, đe dọa dùng vũ lực hoặc lợi dụng tình trạng không thể tự vệ được của nạn nhân hoặc thủ đoạn khác giao cấu hoặc thực hiện hành vi quan hệ tình dục khác trái với ý muốn của nạn nhân, thì bị phạt tù từ 02 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Có tổ chức;
+Đối với người mà người phạm tội có trách nhiệm chăm sóc, giáo dục, chữa bệnh;
+Nhiều người hiếp một người;
+Phạm tội 02 lần trở lên;
+Đối với 02 người trở lên;
+Có tính chất loạn luân;
+Làm nạn nhân có thai;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm hoặc tù chung thân:
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Biết mình bị nhiễm HIV mà vẫn phạm tội;
+Làm nạn nhân chết hoặc tự sát.
+Phạm tội đối với người từ đủ 16 tuổi đến dưới 18 tuổi, thì bị phạt tù từ 05 năm đến 10 năm.
+Phạm tội thuộc một trong các trường hợp quy định tại khoản 2 hoặc khoản 3 Điều này, thì bị xử phạt theo mức hình phạt quy định tại các khoản đó.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D142 | Tội hiếp dâm người dưới 16 tuổi
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào thực hiện một trong các hành vi sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Dùng vũ lực, đe dọa dùng vũ lực hoặc lợi dụng tình trạng không thể tự vệ được của nạn nhân hoặc thủ đoạn khác giao cấu hoặc thực hiện hành vi quan hệ tình dục khác với người từ đủ 13 tuổi đến dưới 16 tuổi trái với ý muốn của họ;
+Giao cấu hoặc thực hiện hành vi quan hệ tình dục khác với người dưới 13 tuổi.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm:
+Có tính chất loạn luân;
+Làm nạn nhân có thai;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Đối với người mà người phạm tội có trách nhiệm chăm sóc, giáo dục, chữa bệnh;
+Phạm tội 02 lần trở lên;
+Đối với 02 người trở lên;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù 20 năm, tù chung thân hoặc tử hình:
+Có tổ chức;
+Nhiều người hiếp một người;
+Đối với người dưới 10 tuổi;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Biết mình bị nhiễm HIV mà vẫn phạm tội;
+Làm nạn nhân chết hoặc tự sát.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D143 | Tội cưỡng dâm
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào dùng mọi thủ đoạn khiến người lệ thuộc mình hoặc người đang ở trong tình trạng quẫn bách phải miễn cưỡng giao cấu hoặc miễn cưỡng thực hiện hành vi quan hệ tình dục khác, thì bị phạt tù từ 01 năm đến 05 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Nhiều người cưỡng dâm một người;
+Phạm tội 02 lần trở lên;
+Đối với 02 người trở lên;
+Có tính chất loạn luân;
+Làm nạn nhân có thai;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 10 năm đến 18 năm:
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Biết mình bị nhiễm HIV mà vẫn phạm tội;
+Làm nạn nhân chết hoặc tự sát.
+Cưỡng dâm người từ đủ 16 tuổi đến dưới 18 tuổi, thì bị phạt tù từ 02 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp quy định tại khoản 2 hoặc khoản 3 Điều này, thì bị xử phạt theo mức hình phạt quy định tại các khoản đó.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D144 | Tội cưỡng dâm người từ đủ 13 tuổi đến dưới 16 tuổi
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào dùng mọi thủ đoạn khiến người từ đủ 13 tuổi đến dưới 16 tuổi đang ở trong tình trạng lệ thuộc mình hoặc trong tình trạng quẫn bách phải miễn cưỡng giao cấu hoặc miễn cưỡng thực hiện hành vi quan hệ tình dục khác, thì bị phạt tù từ 05 năm đến 10 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Có tính chất loạn luân;
+Làm nạn nhân có thai;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Phạm tội 02 lần trở lên;
+Đối với 02 người trở lên;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm hoặc tù chung thân:
+Nhiều người cưỡng dâm một người;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Biết mình bị nhiễm HIV mà vẫn phạm tội;
+Làm nạn nhân chết hoặc tự sát.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D145 | Tội giao cấu hoặc thực hiện hành vi quan hệ tình dục khác với người từ đủ 13 tuổi đến dưới 16 tuổi
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào đủ 18 tuổi trở lên mà giao cấu hoặc thực hiện hành vi quan hệ tình dục khác với người từ đủ 13 tuổi đến dưới 16 tuổi, nếu không thuộc trường hợp quy định tại Điều 142 và Điều 144 của Bộ luật này, thì bị phạt tù từ 01 năm đến 05 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 10 năm:
+Phạm tội 02 lần trở lên;
+Đối với 02 người trở lên;
+Có tính chất loạn luân;
+Làm nạn nhân có thai;
+Gây thương tích hoặc gây tổn hại cho sức khỏe của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Đối với người mà người phạm tội có trách nhiệm chăm sóc, giáo dục, chữa bệnh.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Gây thương tích hoặc gây tổn hại cho sức khỏe của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Biết mình bị nhiễm HIV mà vẫn phạm tội.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D146 | Tội dâm ô đối với người dưới 16 tuổi
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào đủ 18 tuổi trở lên mà có hành vi dâm ô đối với người dưới 16 tuổi không nhằm mục đích giao cấu hoặc không nhằm thực hiện các hành vi quan hệ tình dục khác, thì bị phạt tù từ 06 tháng đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Phạm tội có tổ chức;
+Phạm tội 02 lần trở lên;
+Đối với 02 người trở lên;
+Đối với người mà người phạm tội có trách nhiệm chăm sóc, giáo dục, chữa bệnh;
+Gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 12 năm:
+Gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Làm nạn nhân tự sát.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D147 | Tội sử dụng người dưới 16 tuổi vào mục đích khiêu dâm
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào đủ 18 tuổi trở lên mà lôi kéo, dụ dỗ, ép buộc người dưới 16 tuổi trình diễn khiêu dâm hoặc trực tiếp chứng kiến việc trình diễn khiêu dâm dưới mọi hình thức, thì bị phạt tù từ 06 tháng đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Phạm tội có tổ chức;
+Phạm tội 02 lần trở lên;
+Đối với 02 người trở lên;
+Đối với người mà người phạm tội có trách nhiệm chăm sóc, giáo dục, chữa bệnh;
+Có mục đích thương mại;
+Gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%;
+Tái phạm nguy hiểm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 12 năm:
+Gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Làm nạn nhân tự sát.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D148 | Tội lây truyền HIV cho người khác
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào biết mình bị nhiễm HIV mà cố ý lây truyền HIV cho người khác, trừ trường hợp nạn nhân đã biết về tình trạng nhiễm HIV của người bị HIV và tự nguyện quan hệ tình dục, thì bị phạt tù từ 01 năm đến 03 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Đối với 02 người trở lên;
+Đối với người dưới 18 tuổi, nếu không thuộc trường hợp quy định tại Điều 142 và Điều 145 của Bộ luật này;
+Đối với phụ nữ mà biết là có thai;
+Đối với thầy thuốc hoặc nhân viên y tế trực tiếp chữa bệnh cho mình;
+Đối với người đang thi hành công vụ hoặc vì lý do công vụ của nạn nhân.
+
+### BLHS_D149 | Tội cố ý truyền HIV cho người khác
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào cố ý truyền HIV cho người khác, nếu không thuộc trường hợp quy định tại Điều 148 của Bộ luật này, thì bị phạt tù từ 03 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 15 năm:
+Có tổ chức;
+Đối với người đang thi hành công vụ hoặc vì lý do công vụ của nạn nhân;
+Đối với người dưới 18 tuổi;
+Đối với từ 02 người đến 05 người;
+Lợi dụng nghề nghiệp;
+Gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm hoặc tù chung thân:
+Đối với phụ nữ mà biết là có thai;
+Đối với 06 người trở lên;
+Gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Làm nạn nhân tự sát.
+Người phạm tội còn có thể bị cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D150 | Tội mua bán người
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào dùng vũ lực, đe dọa dùng vũ lực, lừa gạt hoặc thủ đoạn khác thực hiện một trong các hành vi sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Chuyển giao hoặc tiếp nhận người để giao, nhận tiền, tài sản hoặc lợi ích vật chất khác;
+Chuyển giao hoặc tiếp nhận người để bóc lột tình dục, cưỡng bức lao động, lấy bộ phận cơ thể của nạn nhân hoặc vì mục đích vô nhân đạo khác;
+Tuyển mộ, vận chuyển, chứa chấp người khác để thực hiện hành vi quy định tại điểm a hoặc điểm b khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 08 năm đến 15 năm:
+Có tổ chức;
+Vì động cơ đê hèn;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%, nếu không thuộc trường hợp quy định tại điểm b khoản 3 Điều này;
+Đưa nạn nhân ra khỏi biên giới của nước Cộng hòa xã hội chủ nghĩa Việt Nam;
+Đối với từ 02 người đến 05 người;
+Phạm tội 02 lần trở lên.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm:
+Có tính chất chuyên nghiệp;
+Đã lấy bộ phận cơ thể của nạn nhân;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Làm nạn nhân chết hoặc tự sát;
+Đối với 06 người trở lên;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 20.000.000 đồng đến 100.000.000 đồng, phạt quản chế, cấm cư trú từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D151 | Tội mua bán người dưới 16 tuổi
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào thực hiện một trong các hành vi sau đây, thì bị phạt tù từ 07 năm đến 12 năm:
+Chuyển giao hoặc tiếp nhận người dưới 16 tuổi để giao, nhận tiền, tài sản hoặc lợi ích vật chất khác, trừ trường hợp vì mục đích nhân đạo;
+Chuyển giao hoặc tiếp nhận người dưới 16 tuổi để bóc lột tình dục, cưỡng bức lao động, lấy bộ phận cơ thể hoặc vì mục đích vô nhân đạo khác;
+Tuyển mộ, vận chuyển, chứa chấp người dưới 16 tuổi để thực hiện hành vi quy định tại điểm a hoặc điểm b khoản này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 12 năm đến 20 năm:
+Lợi dụng chức vụ, quyền hạn;
+Lợi dụng hoạt động cho, nhận con nuôi để phạm tội;
+Đối với từ 02 người đến 05 người;
+Đối với người mà mình có trách nhiệm chăm sóc, nuôi dưỡng;
+Đưa nạn nhân ra khỏi biên giới của nước Cộng hòa xã hội chủ nghĩa Việt Nam;
+Phạm tội 02 lần trở lên;
+Vì động cơ đê hèn;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%, nếu không thuộc trường hợp quy định tại điểm d khoản 3 Điều này.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 18 năm đến 20 năm hoặc tù chung thân:
+Có tổ chức;
+Có tính chất chuyên nghiệp;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Đã lấy bộ phận cơ thể của nạn nhân;
+Làm nạn nhân chết hoặc tự sát;
+Đối với 06 người trở lên;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 50.000.000 đồng đến 200.000.000 đồng, phạt quản chế, cấm cư trú, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm hoặc tịch thu một phần hoặc toàn bộ tài sản.
+
+### BLHS_D152 | Tội đánh tráo người dưới 01 tuổi
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào đánh tráo người dưới 01 tuổi, thì bị phạt tù từ 02 năm đến 05 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 03 năm đến 07 năm:
+Có tổ chức;
+Lợi dụng chức vụ, quyền hạn, nghề nghiệp;
+Đối với người dưới 01 tuổi mà mình có trách nhiệm chăm sóc, nuôi dưỡng;
+Phạm tội 02 lần trở lên.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 07 năm đến 12 năm:
+Có tính chất chuyên nghiệp;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.
+
+### BLHS_D153 | Tội chiếm đoạt người dưới 16 tuổi
+[Bộ luật Hình sự > Các tội phạm > Các tội xâm phạm tính mạng, sức khỏe, nhân phẩm, danh dự của con người]
+Người nào dùng vũ lực, đe dọa dùng vũ lực hoặc thủ đoạn khác chiếm giữ hoặc giao cho người khác chiếm giữ người dưới 16 tuổi, thì bị phạt tù từ 03 năm đến 07 năm.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 05 năm đến 10 năm:
+Có tổ chức;
+Lợi dụng chức vụ, quyền hạn, nghề nghiệp;
+Đối với người mà mình có trách nhiệm chăm sóc, nuôi dưỡng;
+Đối với từ 02 người đến 05 người;
+Phạm tội 02 lần trở lên;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể từ 31% đến 60%.
+Phạm tội thuộc một trong các trường hợp sau đây, thì bị phạt tù từ 10 năm đến 15 năm:
+Có tính chất chuyên nghiệp;
+Đối với 06 người trở lên;
+Gây thương tích, gây tổn hại cho sức khỏe hoặc gây rối loạn tâm thần và hành vi của nạn nhân mà tỷ lệ tổn thương cơ thể 61% trở lên;
+Làm nạn nhân chết;
+Tái phạm nguy hiểm.
+Người phạm tội còn có thể bị phạt tiền từ 10.000.000 đồng đến 50.000.000 đồng, cấm đảm nhiệm chức vụ, cấm hành nghề hoặc làm công việc nhất định từ 01 năm đến 05 năm.

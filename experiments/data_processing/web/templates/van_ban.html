@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ vb.so_hieu }}{% endblock %}
+{% block body %}
+<h1>{{ vb.ten }}</h1>
+<div class="the">
+  <table>
+    <tr><th style="width:200px">Số hiệu</th><td>{{ vb.so_hieu }}</td></tr>
+    <tr><th>Loại</th><td>{{ TEN_BUOC[{'b1_goc': 'goc', 'b2_sua_doi': 'sua_doi', 'b3_huong_dan': 'huong_dan'}[buoc]] }} · {{ vb.loai }} · {{ vb.co_quan }}</td></tr>
+    <tr><th>Ngày ban hành</th><td>{{ vb.ngay_ban_hanh }}</td></tr>
+    <tr><th>Hiệu lực (dùng chung)</th><td>{{ vb.ngay_hieu_luc }} → {{ het or 'nay' }}<div class="mo">{{ vb.cau_hieu_luc }}</div></td></tr>
+    {% if vb.thay_the %}<tr><th>Thay thế</th><td>{{ vb.thay_the|join(', ') }}</td></tr>{% endif %}
+    <tr><th>File</th><td class="mo">{{ vb.file }}</td></tr>
+    {% if vb.canh_bao %}<tr><th>Cảnh báo</th><td>{% for c in vb.canh_bao %}<div class="nhan vang">{{ c }}</div>{% endfor %}</td></tr>{% endif %}
+  </table>
+</div>
+
+{% if buoc == 'b1_goc' %}
+  <p><a class="nut chinh" href="/dieu?bo_luat={{ vb.so_hieu|urlencode }}">Xem các Điều ({{ vb.dieu|length }})</a></p>
+
+{% elif buoc == 'b2_sua_doi' %}
+  {% for k, n in vb.doi_hieu_luc.items() %}<div class="thong-bao">Đổi ngày hiệu lực của {{ k }} thành {{ n }}</div>{% endfor %}
+  {% if vb.khong_hieu %}
+  <h2>Chỉ dẫn máy chưa hiểu ({{ vb.khong_hieu|length }})</h2>
+  {% for x in vb.khong_hieu %}<div class="thong-bao loi"><b>{{ x.vi_tri }}</b>: {{ x.cau }}<div class="mo">{{ x.loi }}</div></div>{% endfor %}
+  {% endif %}
+  <h2>{{ vb.lenh|length }} lệnh sửa, theo Điều bị sửa</h2>
+  <table>
+    <tr><th>Điều</th><th>Lệnh</th></tr>
+    {% for (bl, d), ds in theo_dieu %}
+    <tr><td style="white-space:nowrap"><a href="/dieu?bo_luat={{ bl|urlencode }}&so={{ d }}&ngay={{ vb.ngay_hieu_luc }}">Điều {{ d }} {{ ten_ngan(bl) }}</a></td>
+      <td>{% for x in ds %}
+        <div style="margin-bottom:8px">
+          <span class="nhan lam">{{ x.loai_lenh }}</span>
+          {% if x.llm %}<span class="nhan vang">LLM đọc</span>{% endif %}
+          <span class="mo">{{ x.vi_tri }}</span>
+          <div class="trich">{{ x.cau_dan }}</div>
+          {% if x.cum_tu_cu or x.cum_tu_moi %}<div>«{{ x.cum_tu_cu or '' }}» → «{{ x.cum_tu_moi or '' }}»</div>{% endif %}
+          {% if x.noi_dung %}<details><summary class="mo">Nội dung mới</summary><div class="noi-dung">{{ x.noi_dung }}</div></details>{% endif %}
+        </div>
+      {% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+
+{% else %}
+  <h2>Hướng dẫn các Điều</h2>
+  {% for bl, ds in vb.huong_dan_cho.items() %}
+    <p><b>{{ bl }}</b>: {% for d in ds %}<a href="/dieu?bo_luat={{ bl|urlencode }}&so={{ d }}">Điều {{ d }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>
+  {% else %}<p class="mo">Chưa thấy văn bản này hướng dẫn Điều nào của bộ luật trong kho.</p>{% endfor %}
+  <h2>Nội dung ({{ vb.dieu|length }} Điều)</h2>
+  {% for d in vb.dieu %}
+    <div class="the"><b>Điều {{ d.so }}. {{ d.tieu_de }}</b><div class="noi-dung" style="margin-top:6px">{{ d.noi_dung }}</div></div>
+  {% endfor %}
+{% endif %}
+{% endblock %}
