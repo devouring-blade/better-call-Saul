@@ -1,16 +1,18 @@
-"""Module 5 - văn bản hướng dẫn (nghị quyết HĐTP...): gắn mỗi văn bản vào những Điều nó hướng dẫn. Chỉ bằng code.
+"""Bước 4: văn bản hướng dẫn (nghị quyết HĐTP...): gắn mỗi văn bản vào những Điều nó hướng dẫn. Chỉ bằng code.
 
 Đọc các cụm "Điều 51 của Bộ luật Hình sự", "Điều 66 và Điều 106 của Bộ luật Hình sự số 100/2015/QH13",
 "khoản 3 Điều 7 Bộ luật hình sự". Văn bản hướng dẫn dùng nguyên bản, không bị sửa.
-Kết quả: data/huong_dan/<số hiệu>.json = thông tin + các Điều + huong_dan_cho {bộ luật: [số Điều]}.
+Kết quả: data/law_store/guidance/<số hiệu>.json = thông tin + các Điều + huong_dan_cho {bộ luật: [số Điều]}.
 """
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
-from law_store import store
-from law_store.document import cat, doc_file, lay_thong_tin
+from law_builder import store
+from law_builder.parse.docx_reader import doc_file
+from law_builder.parse.metadata import lay_thong_tin
+from law_builder.parse.splitter import cat
 
 RE_TEN = re.compile(r"Bộ luật (Tố tụng hình sự|Tố tụng dân sự|Hình sự|Dân sự)(?: số (\d+/\d{4}/QH\d+)| năm (\d{4}))?", re.I)
 RE_CAC_DIEU = re.compile(r"\b(?:các )?[Đđ]iều (\d+[a-zđ]?(?:\s*(?:,|và)\s*\d+[a-zđ]?)*)")

@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "law_store",
+      "name": "law_builder",
       "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "law_store", "web"],
+      "runtimeArgs": ["-m", "law_builder", "web"],
       "port": 8001
     },
     {

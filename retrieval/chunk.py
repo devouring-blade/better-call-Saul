@@ -15,7 +15,7 @@ import json
 import unicodedata
 from pathlib import Path
 
-from law_store import store
+from law_builder import store
 
 DATA = Path(__file__).resolve().parent / "data"
 TAU = 300  # âm tiết

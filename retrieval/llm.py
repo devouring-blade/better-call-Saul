@@ -64,7 +64,7 @@ Trả về đúng một JSON: {"chon": ["BLHS - 173", "..."]}"""
 
 def _client():
     import anthropic
-    from law_store.agent import nap_env
+    from law_builder.amend.graph import nap_env
     nap_env()
     return anthropic.Anthropic()
 

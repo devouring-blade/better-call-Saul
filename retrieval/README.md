@@ -1,6 +1,6 @@
 # retrieval: tìm Điều luật cho một câu hỏi
 
-Phần 2 của hệ thống. Đầu vào là kho luật ([law_store/](../law_store/README.md)), đầu ra là danh sách Điều luật liên quan
+Phần 2 của hệ thống. Đầu vào là kho luật ([law_builder/](../law_builder/README.md)), đầu ra là danh sách Điều luật liên quan
 tới một câu hỏi, đã tính cả các Điều tòa hay áp dụng cùng.
 
 ## Bốn bước

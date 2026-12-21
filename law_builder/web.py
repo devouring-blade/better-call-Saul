@@ -1,9 +1,9 @@
-"""Module 3 - trang web xem kho và duyệt đề xuất của agent.
+"""Trang web xem kho và duyệt đề xuất của agent.
 
   /                tổng quan: 4 bộ luật, các văn bản sửa đổi (chờ / duyệt / từ chối), bảng chấm với văn bản hợp nhất
   /van-ban?so=     từng Điều bị một văn bản sửa: chỉ dẫn, đối chiếu TRƯỚC | SAU, nút Duyệt / Từ chối
   /dieu?bo=&so=    tra một Điều: bản có hiệu lực tại một ngày và mọi chunk theo thời gian
-Duyệt rồi thì kho chính thức (data/kho) được dựng lại ngay.
+Duyệt rồi thì kho chính thức (data/law_store/3_store) được dựng lại ngay.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from html import escape as e
 from fastapi import FastAPI, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 
-from law_store import store
+from law_builder import store
 
 app = FastAPI()
 NHAN = {store.CHO: "chờ duyệt", store.DUYET: "đã duyệt", store.TU_CHOI: "từ chối"}

@@ -1,35 +1,44 @@
-# law_store/ — kho luật theo thời gian
+# law_builder/ — dựng kho luật theo thời gian
 
-Thư mục này tự đủ: file Word tải về nằm trong `raw/`, code đọc chúng và ghi kho vào `data/`.
+Module này chỉ có code. Dữ liệu nằm ngoài, ở `data/` của dự án, vì các phần khác (truy xuất, agent trả lời) cũng đọc nó.
 
 ```
-raw/  (đầu vào)                         data/  (đầu ra)
-  codes/         4 bộ luật gốc      ──►   1_original/    bộ luật đã cắt thành Điều, khoản, điểm
-  amendments/    19 văn bản sửa đổi ──►   2_proposals/   lệnh sửa do agent đề xuất, kèm trạng thái duyệt
-                                          3_store/       kho chính thức = 1_original + lệnh đã duyệt
-  guidance/      26 nghị quyết HĐTP ──►   guidance/      văn bản hướng dẫn, gắn vào Điều nó hướng dẫn
-  consolidated/  15 văn bản hợp nhất ──►  score.json     kết quả chấm kho với văn bản hợp nhất
+data/input/  (file Word tải về)            data/law_store/  (do code tạo ra)
+  codes/         4 bộ luật gốc      ──►      1_original/    bộ luật đã cắt thành Điều, khoản, điểm
+  amendments/    19 văn bản sửa đổi ──►      2_proposals/   lệnh sửa do agent đề xuất, kèm trạng thái duyệt
+                                             3_store/       kho chính thức = 1_original + lệnh đã duyệt
+  guidance/      26 nghị quyết HĐTP ──►      guidance/      văn bản hướng dẫn, gắn vào Điều nó hướng dẫn
+  consolidated/  15 văn bản hợp nhất ──►     score.json     kết quả chấm kho với văn bản hợp nhất
 ```
 
 Hai việc:
 
-- **build**: dựng lại toàn bộ `data/` từ `raw/` và `2_proposals/`. Chỉ có code, không gọi API, chạy lại luôn ra cùng kết quả.
+- **build**: dựng lại toàn bộ `data/law_store/` từ `data/input/` và `2_proposals/`. Chỉ có code, không gọi API, chạy lại luôn
+  ra cùng kết quả.
 - **amend**: agent (Claude) đọc văn bản sửa đổi và ghi lệnh sửa vào `2_proposals/`. Gọi API nên tốn tiền, mỗi lần chạy có thể
   ra hơi khác, và phải có người duyệt trên web. Vì vậy `2_proposals/` là dữ liệu đã chốt, được lưu trong git; chỉ chạy lại khi
   có văn bản sửa đổi mới.
 
-Phần còn lại của hệ thống chỉ đọc `3_store/` và `guidance/`.
+## Code: mỗi file một việc, xếp theo thứ tự dữ liệu chạy
 
-| File | Việc |
-|---|---|
-| `document.py` | file .docx → dòng sạch → thông tin chung (số hiệu, tên, ngày hiệu lực) → cắt 7 cấp Phần / Chương / Mục / Tiểu mục / Điều / khoản / điểm |
-| `store.py` | đọc ghi file JSON; 5 loại lệnh sửa; dựng lịch sử từng Điều; các hàm tra cứu cho truy xuất và agent trả lời (`lay_dieu`, `lich_su`, `cac_dieu`, `huong_dan`) |
-| `agent.py` | agent LangGraph: lời dặn cho Claude, đề bài, đồ thị hai nút, tính tiền |
-| `tools.py` | 6 công cụ `@tool` của agent và phần kiểm tra, áp thử từng lệnh |
-| `guidance.py` | gắn nghị quyết HĐTP vào những Điều nó hướng dẫn, chỉ bằng code |
-| `score.py` | đọc văn bản hợp nhất, so từng Điều với kho |
-| `web.py` | trang xem kho, đối chiếu trước / sau và duyệt lệnh sửa |
-| `__main__.py` | hai việc build và amend, và mở trang web |
+| Bước | File | Việc |
+|---|---|---|
+| 1. Cắt | `parse/docx_reader.py` | file .docx → các dòng chữ sạch |
+| | `parse/metadata.py` | số hiệu, tên, ngày ban hành, ngày có hiệu lực |
+| | `parse/splitter.py` | cắt 7 cấp: Phần / Chương / Mục / Tiểu mục / Điều / khoản / điểm |
+| 2. Sửa | `amend/prompt.py` | lời dặn cho Claude và đề bài (văn bản đánh số dòng) |
+| | `amend/tools.py` | 6 công cụ `@tool` mà Claude gọi |
+| | `amend/session.py` | kiểm tra và áp thử từng lệnh Claude gọi |
+| | `amend/graph.py` | đồ thị LangGraph (model ↔ công cụ), chạy agent, tính tiền |
+| 3. Dựng kho | `store/files.py` | đọc, ghi file JSON; đường dẫn dữ liệu |
+| | `store/commands.py` | 5 loại lệnh sửa và cách áp một lệnh vào một Điều |
+| | `store/builder.py` | áp lệnh theo ngày hiệu lực, dựng các bản của từng Điều |
+| | `store/lookup.py` | tra cứu: Điều tại một ngày, lịch sử, hướng dẫn (truy xuất và agent trả lời gọi) |
+| 4. Hướng dẫn | `guidance.py` | gắn nghị quyết HĐTP vào những Điều nó hướng dẫn, chỉ bằng code |
+| 5. Chấm | `check/consolidated_reader.py` | đọc văn bản hợp nhất |
+| | `check/compare.py` | so từng Điều của kho với văn bản hợp nhất |
+| | `web.py` | trang xem kho, đối chiếu trước / sau và duyệt lệnh sửa |
+| | `__main__.py` | hai việc build và amend, và mở trang web |
 
 ## Một Điều trong kho
 

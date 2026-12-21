@@ -1,24 +1,28 @@
 """File vận hành của kho luật.
 
-  python -m law_store build              dựng lại toàn bộ data/ từ raw/ và các lệnh sửa đã có (không gọi API):
+  python -m law_builder build              dựng lại toàn bộ data/ từ data/input và các lệnh sửa đã có (không gọi API):
                                          cắt 4 bộ luật gốc -> áp lệnh sửa đã duyệt -> gắn văn bản hướng dẫn -> chấm
-  python -m law_store amend [file...]    agent đọc văn bản sửa đổi, ghi lệnh sửa vào data/2_proposals (gọi API, tốn tiền)
-  python -m law_store amend --dry-run    chỉ in đề bài agent sẽ nhận, không gọi API
-  python -m law_store web                trang xem kho và duyệt lệnh sửa
+  python -m law_builder amend [file...]    agent đọc văn bản sửa đổi, ghi lệnh sửa vào data/law_store/2_proposals (gọi API, tốn tiền)
+  python -m law_builder amend --dry-run    chỉ in đề bài agent sẽ nhận, không gọi API
+  python -m law_builder web                trang xem kho và duyệt lệnh sửa
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-from law_store import agent, guidance, score, store
-from law_store.document import cat, doc_file, kiem_tra, lay_thong_tin
+from law_builder import guidance, store
+from law_builder.amend import graph, prompt
+from law_builder.check import compare
+from law_builder.parse.docx_reader import doc_file
+from law_builder.parse.metadata import lay_thong_tin
+from law_builder.parse.splitter import cat, kiem_tra
 
-RAW = Path(__file__).resolve().parent / "raw"
+RAW = store.DAU_VAO
 
 
 def cat_bo_luat() -> None:
-    """Bước 1: cắt 4 bộ luật gốc trong raw/codes thành Điều, khoản, điểm; ghi data/1_original."""
+    """Bước 1: cắt 4 bộ luật gốc trong data/input/codes thành Điều, khoản, điểm; ghi data/law_store/1_original."""
     for f in sorted((RAW / "codes").glob("*.docx")):
         dong = doc_file(f)
         bl, cac_dieu = lay_thong_tin(dong), cat(dong)
@@ -57,14 +61,14 @@ def build() -> None:
     print(f"{len(ds)} văn bản hướng dẫn, gắn vào {len(duoc_gan)} Điều; không gắn được: {khong_gan or 'không'}")
 
     print("4. Chấm với văn bản hợp nhất")
-    for k in score.cham_tat_ca(RAW / "consolidated"):
+    for k in compare.cham_tat_ca(RAW / "consolidated"):
         chua_co = f"  (chưa có: {', '.join(k['chua_co'])})" if k["chua_co"] else ""
         print(f"{k['bo_luat']:<15}{k['vbhn']:<26}{k['ty_le_khop']:>7.1%}  lệch {len(k['lech'])}, "
               f"thiếu {len(k['thieu'])}, thừa {len(k['thua'])}{chua_co}")
 
 
 def _file_sua_doi(ten: list[str]) -> list[Path]:
-    """File đưa vào, hoặc mọi file trong raw/amendments, xếp theo ngày hiệu lực (văn bản có trước chạy trước)."""
+    """File đưa vào, hoặc mọi file trong data/input/amendments, xếp theo ngày hiệu lực (văn bản có trước chạy trước)."""
     ds = [Path(t) for t in ten] or sorted((RAW / "amendments").glob("*.docx"))
     return sorted(ds, key=lambda f: lay_thong_tin(doc_file(f))["ngay_hieu_luc"] or "")
 
@@ -74,7 +78,7 @@ def amend(ten: list[str], chay_thu: bool) -> None:
         tong = 0
         for f in _file_sua_doi(ten):
             dong = doc_file(f)
-            de = agent.de_bai(dong)
+            de = prompt.de_bai(dong)
             tong += len(de)
             print(f"{f.name[:60]:<62}{len(dong):>6} dòng, gửi agent {len(de):>8} ký tự")
             if ten:
@@ -84,7 +88,7 @@ def amend(ten: list[str], chay_thu: bool) -> None:
     tong = 0.0
     for f in _file_sua_doi(ten):
         print(f.name[:70])
-        vb = agent.chay(f)
+        vb = graph.chay(f)
         tong += vb["agent"]["usd"]
         print(f"   → {len(vb['lenh'])} lệnh, {vb['agent']['usd']} USD. {vb['agent']['ket_luan'][:300]}")
     store.dung_kho()
@@ -100,6 +104,6 @@ if __name__ == "__main__":
         amend([t for t in tham_so if t != "--dry-run"], chay_thu="--dry-run" in tham_so)
     elif viec == "web":
         import uvicorn
-        uvicorn.run("law_store.web:app", host="127.0.0.1", port=8001)
+        uvicorn.run("law_builder.web:app", host="127.0.0.1", port=8001)
     else:
         print(__doc__)

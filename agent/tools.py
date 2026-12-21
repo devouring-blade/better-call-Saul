@@ -2,7 +2,7 @@
 docstring là lời tả gửi cho model (phần Args tả từng tham số), kiểu của tham số thành JSON schema.
 
 Dữ liệu lấy từ hai phần trước của hệ thống:
-  phần 1 (law_store.store)  bản Điều luật có hiệu lực vào một ngày, lịch sử sửa đổi, văn bản hướng dẫn
+  phần 1 (law_builder.store)  bản Điều luật có hiệu lực vào một ngày, lịch sử sửa đổi, văn bản hướng dẫn
   phần 2 (retrieval.search)     bộ tìm Điều luật gộp RRF
          (retrieval.companion)  bảng tra "Điều đi kèm" thống kê từ bản án
          (retrieval.llm)        bước lọc: LLM chọn trong các Điều tìm được và Điều bảng tra đề cử
@@ -25,7 +25,7 @@ from typing import Literal
 
 from langchain_core.tools import tool
 
-from law_store import store
+from law_builder import store
 from retrieval import companion, graph, llm
 from retrieval.bm25 import BM25
 from retrieval.chunk import doc_dieu, ma

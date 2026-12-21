@@ -2,7 +2,7 @@
 
 Phần 3 của hệ thống. Một ứng dụng chat trên web: người dùng đăng ký, đăng nhập, kể vụ việc; agent (dựng bằng LangGraph,
 model Claude) tra kho luật
-([law_store/](../law_store/README.md)) và bộ tìm ([retrieval/](../retrieval/README.md)) rồi tư vấn kèm căn cứ pháp lý.
+([law_builder/](../law_builder/README.md)) và bộ tìm ([retrieval/](../retrieval/README.md)) rồi tư vấn kèm căn cứ pháp lý.
 
 ## Một lượt trả lời
 
