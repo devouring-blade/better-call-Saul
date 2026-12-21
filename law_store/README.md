@@ -24,7 +24,7 @@ Phần còn lại của hệ thống chỉ đọc `3_store/` và `guidance/`.
 |---|---|
 | `document.py` | file .docx → dòng sạch → thông tin chung (số hiệu, tên, ngày hiệu lực) → cắt 7 cấp Phần / Chương / Mục / Tiểu mục / Điều / khoản / điểm |
 | `store.py` | đọc ghi file JSON; 5 loại lệnh sửa; dựng lịch sử từng Điều; các hàm tra cứu cho truy xuất và agent trả lời (`lay_dieu`, `lich_su`, `cac_dieu`, `huong_dan`) |
-| `agent.py` | Claude đọc văn bản sửa đổi, gọi công cụ để tạo lệnh sửa |
+| `agent.py` | agent LangGraph: Claude đọc văn bản sửa đổi, gọi công cụ (`@tool`) để tạo lệnh sửa |
 | `guidance.py` | gắn nghị quyết HĐTP vào những Điều nó hướng dẫn, chỉ bằng code |
 | `score.py` | đọc văn bản hợp nhất, so từng Điều với kho |
 | `web.py` | trang xem kho, đối chiếu trước / sau và duyệt lệnh sửa |
@@ -37,6 +37,11 @@ sinh ra nó), `tieu_de`, `phan`, `chuong`, `muc`, `tieu_muc`, `noi_dung`, `khoan
 Sửa luật không ghi đè: bản cũ được đóng ngày, bản mới thêm vào sau.
 
 ## Agent sửa đổi
+
+Agent dựng bằng LangGraph, cùng kiểu với agent trả lời ở `agent/`: model lấy bằng `init_chat_model`, công cụ là hàm gắn
+`@tool`, đồ thị có hai nút: `model` gọi Claude và `cong_cu` chạy các công cụ Claude vừa gọi, lặp tới khi Claude không gọi
+nữa. Nút `cong_cu` chạy lần lượt theo thứ tự Claude gọi (nút dựng sẵn của LangGraph chạy song song), vì lệnh sau phải
+thấy kết quả của lệnh trước trên cùng một Điều.
 
 Agent nhận văn bản đã đánh số dòng, chỉ gồm các Điều có nhắc tới việc sửa 4 bộ luật. Nó có 6 công cụ:
 `doc_dieu`, `thay`, `chen`, `bai_bo`, `thay_cum_tu`, `doi_ngay`. Code chặn ba điều:

@@ -1,9 +1,9 @@
 """Kho luật theo thời gian: lưu file JSON và áp lệnh sửa đổi vào Điều.
 
-  data/goc/<bộ luật>.json      bộ luật gốc đã cắt (Module 1), không bao giờ sửa
-  data/de_xuat/<văn bản>.json  lệnh sửa do agent đề xuất + trạng thái duyệt từng Điều
-  data/kho/<bộ luật>.json      kho chính thức = gốc + các đề xuất ĐÃ DUYỆT (dựng lại bằng dung_kho)
-  data/huong_dan/<văn bản>.json văn bản hướng dẫn và các Điều nó hướng dẫn (huong_dan.py)
+  data/1_original/<bộ luật>.json   bộ luật gốc đã cắt, không bao giờ sửa
+  data/2_proposals/<văn bản>.json  lệnh sửa do agent đề xuất + trạng thái duyệt từng Điều
+  data/3_store/<bộ luật>.json      kho chính thức = gốc + các đề xuất ĐÃ DUYỆT (dựng lại bằng dung_kho)
+  data/guidance/<văn bản>.json     văn bản hướng dẫn và các Điều nó hướng dẫn (guidance.py)
 
 Chunk = một phiên bản của một Điều: tu, den, nguon + tieu_de, noi_dung, khoan[...]. Sửa luật không ghi đè:
 chunk cũ được đóng ngày (den), chunk mới thêm vào sau nó.

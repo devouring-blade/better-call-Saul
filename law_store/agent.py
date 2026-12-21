@@ -1,18 +1,27 @@
-"""Module 2 - agent sửa đổi: Claude đọc một văn bản sửa đổi và gọi công cụ để tạo ĐỀ XUẤT sửa 4 bộ luật.
+"""Agent sửa đổi, dựng bằng LangGraph: Claude đọc một văn bản sửa đổi và gọi công cụ để tạo ĐỀ XUẤT sửa 4 bộ luật.
+
+  model     init_chat_model, mặc định Claude Sonnet 5.5 (đổi bằng AGENT_MODEL trong .env)
+  công cụ   6 hàm gắn @tool trong PhienSua.cong_cu(): tên hàm là tên công cụ, docstring là lời tả, kiểu tham số thành schema
+  đồ thị    hai nút: "model" gọi Claude, "cong_cu" chạy các công cụ Claude vừa gọi; lặp tới khi Claude không gọi nữa
 
 Agent không ghi vào kho và không tự gõ chữ luật:
   - chữ luật mới = các dòng [từ..đến] của chính văn bản sửa đổi, code tự chép (agent chỉ đưa số dòng);
   - cụm từ mới (thay_cum_tu) phải có thật trong văn bản sửa đổi;
   - khoản, điểm, cụm từ cũ phải có thật trong Điều đang có hiệu lực, không thì công cụ báo lỗi để agent sửa.
-Kết quả: data/de_xuat/<số hiệu>.json, chờ người duyệt (web.py).
+Kết quả: data/2_proposals/<số hiệu>.json, chờ người duyệt (web.py).
 """
 from __future__ import annotations
 
 import os
 import re
 from pathlib import Path
+from typing import Literal
 
-import anthropic
+from langchain.chat_models import init_chat_model
+from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.tools import tool
+from langgraph.graph import END, START, MessagesState, StateGraph
+from pydantic import ValidationError
 
 from law_store import store
 from law_store.document import RE_DIEU, _dong_ngoac, _mo_ngoac, doc_file, lay_thong_tin
@@ -22,6 +31,7 @@ GIA = (2.0, 10.0)                    # USD / 1 triệu token vào, ra (Sonnet 5.
 SO_VONG = 80
 BO_LUAT = {"100/2015/QH13": "Bộ luật Hình sự 2015", "101/2015/QH13": "Bộ luật Tố tụng hình sự 2015",
            "91/2015/QH13": "Bộ luật Dân sự 2015", "92/2015/QH13": "Bộ luật Tố tụng dân sự 2015"}
+BoLuat = Literal["100/2015/QH13", "101/2015/QH13", "91/2015/QH13", "92/2015/QH13"]
 
 HE_THONG = f"""Bạn cập nhật kho luật Việt Nam. Kho có 4 bộ luật:
 {chr(10).join(f"- {so}: {ten}" for so, ten in BO_LUAT.items())}
@@ -46,41 +56,6 @@ Không đưa dòng chỉ dẫn vào khoảng đó. chi_dan là số dòng của 
 Số Điều, khoản, điểm đưa dạng "173", "2a", "đ" (không kèm chữ Điều, khoản, điểm).
 Gọi nhiều công cụ trong một lượt khi được. Công cụ báo lỗi thì dùng doc_dieu xem Điều hiện tại rồi gọi lại cho đúng.
 Xong hết thì trả lời ngắn: đã xử lý bao nhiêu chỉ dẫn, chỉ dẫn nào không xử lý được và vì sao."""
-
-_VI_TRI = {"bo_luat": {"type": "string", "enum": list(BO_LUAT)},
-           "khoan": {"type": "string", "description": "số khoản; bỏ trống nếu là cả Điều"},
-           "diem": {"type": "string", "description": "tên điểm; bỏ trống nếu là cả khoản"},
-           "chi_dan": {"type": "integer", "description": "số dòng của câu chỉ dẫn"}}
-_MOT_DIEU = {"dieu": {"type": "string"}}
-_NHIEU_DIEU = {"dieu": {"type": "array", "items": {"type": "string"}, "description": "một hoặc nhiều số Điều"}}
-_DONG = {"dong_tu": {"type": "integer"}, "dong_den": {"type": "integer"}}
-
-
-def _cong_cu(ten: str, mo_ta: str, thuoc_tinh: dict, bat_buoc: list[str]) -> dict:
-    return {"name": ten, "description": mo_ta,
-            "input_schema": {"type": "object", "properties": thuoc_tinh, "required": bat_buoc}}
-
-
-CONG_CU = [
-    _cong_cu("doc_dieu", "Xem Điều đang có hiệu lực (sau các lệnh đã gọi).",
-             {"bo_luat": _VI_TRI["bo_luat"], **_MOT_DIEU}, ["bo_luat", "dieu"]),
-    _cong_cu("thay", "Thay cả Điều / một khoản / một điểm bằng các dòng dong_tu..dong_den của văn bản. "
-             "Điều chưa có thì thành Điều mới.", {**_VI_TRI, **_MOT_DIEU, **_DONG},
-             ["bo_luat", "dieu", "dong_tu", "dong_den", "chi_dan"]),
-    _cong_cu("chen", "Chèn các dòng dong_tu..dong_den vào cuối Điều, cuối khoản (nêu khoan) hoặc ngay sau một điểm "
-             "(nêu khoan và diem).", {**_VI_TRI, **_MOT_DIEU, **_DONG},
-             ["bo_luat", "dieu", "dong_tu", "dong_den", "chi_dan"]),
-    _cong_cu("bai_bo", "Bãi bỏ cả Điều, một khoản hoặc một điểm. Bãi bỏ cả chương: đưa chuong, để dieu rỗng.",
-             {**_VI_TRI, **_NHIEU_DIEU, "chuong": {"type": "string", "description": "số La Mã của chương, ví dụ XII"}},
-             ["bo_luat", "dieu", "chi_dan"]),
-    _cong_cu("thay_cum_tu", "Thay cụm từ cu bằng moi (moi rỗng = bỏ cụm từ) trong khoản / điểm; không nêu khoản thì "
-             "thay trong cả Điều kể cả tên Điều. Chỉ sửa tên Điều: đặt ten_dieu=true.",
-             {**_VI_TRI, **_NHIEU_DIEU, "cu": {"type": "string"}, "moi": {"type": "string"}, "ten_dieu": {"type": "boolean"}},
-             ["bo_luat", "dieu", "cu", "moi", "chi_dan"]),
-    _cong_cu("doi_ngay", "Đổi ngày bắt đầu có hiệu lực của cả bộ luật.",
-             {"bo_luat": _VI_TRI["bo_luat"], "ngay": {"type": "string", "description": "YYYY-MM-DD"},
-              "chi_dan": _VI_TRI["chi_dan"]}, ["bo_luat", "ngay", "chi_dan"]),
-]
 
 # Một Điều của văn bản sửa đổi là "liên quan" khi có dòng vừa nêu tên một trong 4 bộ luật vừa nói tới việc sửa.
 _RE_TEN = re.compile(r"Bộ luật (?:Hình sự|Dân sự|Tố tụng hình sự|Tố tụng dân sự)|" + "|".join(BO_LUAT), re.I)
@@ -148,8 +123,103 @@ class PhienSua:
             ds[-1] = re.sub(r"”[.;,]*$", "", ds[-1])
         return [s.strip() for s in ds if s.strip()]
 
+    def cong_cu(self) -> list:
+        """6 công cụ của agent. Chúng là hàm con để dùng được self (văn bản đang xử lý); việc thật nằm ở goi()."""
+
+        @tool(parse_docstring=True)
+        def doc_dieu(bo_luat: BoLuat, dieu: str) -> str:
+            """Xem Điều đang có hiệu lực (sau các lệnh đã gọi).
+
+            Args:
+                bo_luat: số hiệu bộ luật
+                dieu: số Điều
+            """
+            return self.goi("doc_dieu", {"bo_luat": bo_luat, "dieu": dieu})
+
+        @tool(parse_docstring=True)
+        def thay(bo_luat: BoLuat, dieu: str, dong_tu: int, dong_den: int, chi_dan: int,
+                 khoan: str = "", diem: str = "") -> str:
+            """Thay cả Điều / một khoản / một điểm bằng các dòng dong_tu..dong_den của văn bản. Điều chưa có thì thành Điều mới.
+
+            Args:
+                bo_luat: số hiệu bộ luật
+                dieu: số Điều
+                dong_tu: dòng đầu của chữ luật mới
+                dong_den: dòng cuối của chữ luật mới
+                chi_dan: số dòng của câu chỉ dẫn
+                khoan: số khoản; bỏ trống nếu là cả Điều
+                diem: tên điểm; bỏ trống nếu là cả khoản
+            """
+            return self.goi("thay", {"bo_luat": bo_luat, "dieu": dieu, "dong_tu": dong_tu, "dong_den": dong_den,
+                                     "chi_dan": chi_dan, "khoan": khoan, "diem": diem})
+
+        @tool(parse_docstring=True)
+        def chen(bo_luat: BoLuat, dieu: str, dong_tu: int, dong_den: int, chi_dan: int,
+                 khoan: str = "", diem: str = "") -> str:
+            """Chèn các dòng dong_tu..dong_den vào cuối Điều, cuối khoản (nêu khoan) hoặc ngay sau một điểm (nêu khoan và diem).
+
+            Args:
+                bo_luat: số hiệu bộ luật
+                dieu: số Điều
+                dong_tu: dòng đầu của chữ luật mới
+                dong_den: dòng cuối của chữ luật mới
+                chi_dan: số dòng của câu chỉ dẫn
+                khoan: số khoản; bỏ trống nếu chèn vào cuối Điều
+                diem: tên điểm; bỏ trống nếu chèn vào cuối khoản
+            """
+            return self.goi("chen", {"bo_luat": bo_luat, "dieu": dieu, "dong_tu": dong_tu, "dong_den": dong_den,
+                                     "chi_dan": chi_dan, "khoan": khoan, "diem": diem})
+
+        @tool(parse_docstring=True)
+        def bai_bo(bo_luat: BoLuat, dieu: list[str], chi_dan: int,
+                   khoan: str = "", diem: str = "", chuong: str = "") -> str:
+            """Bãi bỏ cả Điều, một khoản hoặc một điểm. Bãi bỏ cả chương: đưa chuong, để dieu rỗng.
+
+            Args:
+                bo_luat: số hiệu bộ luật
+                dieu: một hoặc nhiều số Điều
+                chi_dan: số dòng của câu chỉ dẫn
+                khoan: số khoản; bỏ trống nếu là cả Điều
+                diem: tên điểm; bỏ trống nếu là cả khoản
+                chuong: số La Mã của chương, ví dụ XII
+            """
+            return self.goi("bai_bo", {"bo_luat": bo_luat, "dieu": dieu, "chi_dan": chi_dan,
+                                       "khoan": khoan, "diem": diem, "chuong": chuong})
+
+        @tool(parse_docstring=True)
+        def thay_cum_tu(bo_luat: BoLuat, dieu: list[str], cu: str, moi: str, chi_dan: int,
+                        khoan: str = "", diem: str = "", ten_dieu: bool = False) -> str:
+            """Thay cụm từ cu bằng moi (moi rỗng = bỏ cụm từ) trong khoản / điểm; không nêu khoản thì thay trong cả Điều kể cả tên Điều.
+
+            Args:
+                bo_luat: số hiệu bộ luật
+                dieu: một hoặc nhiều số Điều
+                cu: cụm từ đang có, chép đúng từng chữ
+                moi: cụm từ thay vào; rỗng nếu chỉ bỏ cụm từ cũ
+                chi_dan: số dòng của câu chỉ dẫn
+                khoan: số khoản; bỏ trống nếu là cả Điều
+                diem: tên điểm; bỏ trống nếu là cả khoản
+                ten_dieu: đặt true nếu chỉ sửa tên Điều
+            """
+            return self.goi("thay_cum_tu", {"bo_luat": bo_luat, "dieu": dieu, "cu": cu, "moi": moi, "chi_dan": chi_dan,
+                                            "khoan": khoan, "diem": diem, "ten_dieu": ten_dieu})
+
+        @tool(parse_docstring=True)
+        def doi_ngay(bo_luat: BoLuat, ngay: str, chi_dan: int) -> str:
+            """Đổi ngày bắt đầu có hiệu lực của cả bộ luật.
+
+            Args:
+                bo_luat: số hiệu bộ luật
+                ngay: ngày mới, dạng YYYY-MM-DD
+                chi_dan: số dòng của câu chỉ dẫn
+            """
+            return self.goi("doi_ngay", {"bo_luat": bo_luat, "ngay": ngay, "chi_dan": chi_dan})
+
+        return [doc_dieu, thay, chen, bai_bo, thay_cum_tu, doi_ngay]
+
+
     def goi(self, ten: str, vao: dict) -> str:
-        """Thực hiện một lần gọi công cụ, trả câu báo lại cho agent. Lỗi thì ném LoiLenh."""
+        """Thực hiện một lần gọi công cụ (ten, tham số), trả câu báo lại cho agent. Lỗi thì ném LoiLenh."""
         bo = vao["bo_luat"]
         dieu = vao.get("dieu", "*")                                 # agent đưa một số Điều hoặc một danh sách
         cac_dieu = [_so(x) for x in (dieu if isinstance(dieu, list) else [dieu])]
@@ -188,43 +258,78 @@ class PhienSua:
         return "; ".join(bao)
 
 
-def chay(path: str | Path, in_ra=print) -> dict:
-    """Chạy agent trên một văn bản sửa đổi, lưu đề xuất, trả văn bản kèm lệnh và chi phí."""
+def dung_do_thi(model, cong_cu: list, in_ra=print):
+    """Đồ thị LangGraph của agent:  START -> model -> (có gọi công cụ?) -> cong_cu -> model -> ... -> END.
+
+    Không dùng nút công cụ dựng sẵn của LangGraph vì nó chạy các công cụ song song; ở đây lệnh sau phải thấy kết quả
+    của lệnh trước trên cùng một Điều, nên nút cong_cu chạy lần lượt theo đúng thứ tự Claude gọi.
+    """
+    theo_ten = {c.name: c for c in cong_cu}
+    model = model.bind_tools(cong_cu)
+
+    def goi_model(state: MessagesState) -> dict:
+        tin = [SystemMessage(HE_THONG), *state["messages"]]
+        tra_loi = model.invoke(tin, cache_control={"type": "ephemeral"})         # cache phần đầu giống nhau giữa các vòng
+        if tra_loi.response_metadata.get("stop_reason") == "refusal":
+            raise RuntimeError("model từ chối xử lý văn bản này")
+        return {"messages": [tra_loi]}
+
+    def chay_cong_cu(state: MessagesState) -> dict:
+        ket_qua = []
+        for goi in state["messages"][-1].tool_calls:
+            try:
+                ket_qua.append(theo_ten[goi["name"]].invoke(goi))                 # trả về một ToolMessage
+            except (store.LoiLenh, ValidationError, KeyError, IndexError, TypeError) as e:
+                ket_qua.append(ToolMessage(f"LỖI: {e}", tool_call_id=goi["id"], name=goi["name"], status="error"))
+        so_loi = sum(1 for k in ket_qua if k.status == "error")
+        in_ra(f"   {len(ket_qua)} lần gọi công cụ, {so_loi} lỗi")
+        return {"messages": ket_qua}
+
+    def re_nhanh(state: MessagesState) -> str:
+        return "cong_cu" if state["messages"][-1].tool_calls else END
+
+    do_thi = StateGraph(MessagesState)
+    do_thi.add_node("model", goi_model)
+    do_thi.add_node("cong_cu", chay_cong_cu)
+    do_thi.add_edge(START, "model")
+    do_thi.add_conditional_edges("model", re_nhanh, ["cong_cu", END])
+    do_thi.add_edge("cong_cu", "model")
+    return do_thi.compile()
+
+
+def _chi_phi(cac_tin: list) -> tuple[dict, float]:
+    """Cộng token của mọi lần gọi model và quy ra USD."""
+    token = {"vao": 0, "ghi_cache": 0, "doc_cache": 0, "ra": 0}
+    for m in cac_tin:
+        if isinstance(m, AIMessage) and m.usage_metadata:
+            u = m.usage_metadata
+            chi_tiet = u.get("input_token_details") or {}
+            doc_cache = chi_tiet.get("cache_read") or 0
+            ghi_cache = sum(chi_tiet.get(k) or 0
+                            for k in ("cache_creation", "ephemeral_5m_input_tokens", "ephemeral_1h_input_tokens"))
+            token["vao"] += u["input_tokens"] - doc_cache - ghi_cache              # input_tokens của LangChain gồm cả cache
+            token["ghi_cache"] += ghi_cache
+            token["doc_cache"] += doc_cache
+            token["ra"] += u["output_tokens"]
+    token_vao = token["vao"] + 1.25 * token["ghi_cache"] + 0.1 * token["doc_cache"]     # quy về giá token vào
+    return token, round(token_vao * GIA[0] / 1e6 + token["ra"] * GIA[1] / 1e6, 4)
+
+
+def chay(path: str | Path, in_ra=print, model=None) -> dict:
+    """Chạy agent trên một văn bản sửa đổi, lưu đề xuất, trả văn bản kèm lệnh và chi phí.
+    model: để trống thì dùng Claude; bài kiểm thử đưa model giả vào đây."""
     nap_env()
     phien = PhienSua(path)
     vb = phien.vb
-    client, model = anthropic.Anthropic(), os.environ.get("AGENT_MODEL", MODEL)
+    ten_model = os.environ.get("AGENT_MODEL", MODEL)
+    if model is None:                                    # streaming: câu trả lời dài không bị ngắt giữa chừng
+        model = init_chat_model(ten_model, model_provider="anthropic", max_tokens=32000, streaming=True)
+    do_thi = dung_do_thi(model, phien.cong_cu(), in_ra)
     de = f"Văn bản {vb['so_hieu']} - {vb['ten']} (hiệu lực {vb['ngay_hieu_luc']}):\n\n" + de_bai(phien.dong)
-    tin = [{"role": "user", "content": de}]
-    token = {"vao": 0, "ghi_cache": 0, "doc_cache": 0, "ra": 0}
-    ket = ""
-    for _ in range(SO_VONG):
-        with client.messages.stream(model=model, max_tokens=32000, system=HE_THONG, tools=CONG_CU, messages=tin,
-                                    cache_control={"type": "ephemeral"}) as luong:
-            r = luong.get_final_message()
-        u = r.usage
-        token["vao"] += u.input_tokens or 0
-        token["ghi_cache"] += u.cache_creation_input_tokens or 0
-        token["doc_cache"] += u.cache_read_input_tokens or 0
-        token["ra"] += u.output_tokens or 0
-        if r.stop_reason == "refusal":
-            raise RuntimeError("model từ chối xử lý văn bản này")
-        tin.append({"role": "assistant", "content": r.content})
-        ket = "".join(b.text for b in r.content if b.type == "text") or ket
-        goi = [b for b in r.content if b.type == "tool_use"]
-        if not goi:
-            break
-        tra = []
-        for b in goi:
-            try:
-                tra.append({"type": "tool_result", "tool_use_id": b.id, "content": phien.goi(b.name, b.input)})
-            except (store.LoiLenh, KeyError, IndexError, TypeError) as e:
-                tra.append({"type": "tool_result", "tool_use_id": b.id, "content": f"LỖI: {e}", "is_error": True})
-        so_loi = sum(1 for t in tra if t.get("is_error"))
-        in_ra(f"   {len(goi)} lần gọi công cụ, {so_loi} lỗi; tổng {len(vb['lenh'])} lệnh")
-        tin.append({"role": "user", "content": tra})
-    token_vao = token["vao"] + 1.25 * token["ghi_cache"] + 0.1 * token["doc_cache"]     # quy về giá token vào
-    usd = token_vao * GIA[0] / 1e6 + token["ra"] * GIA[1] / 1e6
-    vb["agent"] = {"model": model, "token": token, "usd": round(usd, 4), "ket_luan": ket}
+    ket_qua = do_thi.invoke({"messages": [("user", de)]}, {"recursion_limit": 2 * SO_VONG + 1})
+    cac_tin = ket_qua["messages"]
+    token, usd = _chi_phi(cac_tin)
+    ket_luan = [m.text for m in cac_tin if isinstance(m, AIMessage) and m.text]
+    vb["agent"] = {"model": ten_model, "token": token, "usd": usd, "ket_luan": ket_luan[-1] if ket_luan else ""}
     store.ghi(store.DE_XUAT, vb)
     return vb
