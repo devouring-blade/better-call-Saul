@@ -61,7 +61,7 @@ Bảng in ra màn hình và cất ở `experiments/results/<tên>.json`. Không 
 | `dieu.json`, `chunks.jsonl` | Điều hiện hành và chunk | dựng lại từ kho luật |
 | `emb_<model>.npz` | vector đã tính | dựng lại bằng model trên máy |
 | `companion.json` | bốn bảng Điều đi kèm | dựng lại từ `judgments.jsonl` |
-| `judgments.jsonl` | 7.990 bản án, mỗi bản là tập Điều trong phần Quyết định và phần Nhận định | bộ đọc PDF trong `archive/experiments/judgment_corpus/` |
+| `judgments.jsonl` | 7.990 bản án, mỗi bản là tập Điều trong phần Quyết định và phần Nhận định | bộ đọc PDF của hệ cũ (đã bỏ khỏi dự án, còn trong lịch sử git) |
 | `doc2query.json` | 5 câu hỏi đời thường cho mỗi Điều | LLM, làm một lần |
 | `khai_niem.json`, `hyde.json` | khái niệm và đoạn giả cho 1.114 câu hỏi benchmark | LLM, chỉ dùng khi đo |
 | `loc.json`, `loc_khong_di_kem.json` | Điều LLM chọn cho 1.114 câu hỏi benchmark, có và không có Điều đề cử | LLM, chỉ dùng khi đo |
