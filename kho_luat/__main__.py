@@ -22,14 +22,22 @@ def lenh_cat() -> None:
     for f in sorted((RAW / "bo_luat").glob("*.docx")):
         dong = doc_file(f)
         bl, cac_dieu = lay_thong_tin(dong), cat(dong)
-        bl["dieu"] = {d["so"]: [{"tu": bl["ngay_hieu_luc"], "den": None, "nguon": bl["so_hieu"], **d, "bai_bo": False}] for d in cac_dieu}
+        bl["dieu"] = {}
+        for d in cac_dieu:                                  # mỗi Điều bắt đầu bằng một chunk: bản gốc
+            ban_goc = {"tu": bl["ngay_hieu_luc"], "den": None, "nguon": bl["so_hieu"], **d, "bai_bo": False}
+            bl["dieu"][d["so"]] = [ban_goc]
         kho.ghi("goc", bl)
-        dem = lambda *khoa: len({tuple(d[k] for k in khoa) for d in cac_dieu if d[khoa[-1]]})
+
+        def dem(*cap) -> int:
+            """Số Phần / Chương / Mục khác nhau; Mục đếm theo cặp (chương, mục) vì số Mục lặp lại ở mỗi chương."""
+            return len({tuple(d[c] for c in cap) for d in cac_dieu if d[cap[-1]]})
+
+        so_khoan = sum(len(d["khoan"]) for d in cac_dieu)
+        so_diem = sum(len(k["diem"]) for d in cac_dieu for k in d["khoan"])
         print(f"{bl['so_hieu']}  {bl['ten']}  (hiệu lực {bl['ngay_hieu_luc']})\n"
               f"   {dem('phan')} Phần, {dem('chuong')} Chương, {dem('chuong', 'muc')} Mục, "
               f"{dem('chuong', 'muc', 'tieu_muc')} Tiểu mục, {len(cac_dieu)} Điều, "
-              f"{sum(len(d['khoan']) for d in cac_dieu)} khoản, "
-              f"{sum(len(k['diem']) for d in cac_dieu for k in d['khoan'])} điểm; cảnh báo: {kiem_tra(cac_dieu) or 'không'}")
+              f"{so_khoan} khoản, {so_diem} điểm; cảnh báo: {kiem_tra(cac_dieu) or 'không'}")
     kho.dung_kho()
 
 
@@ -64,8 +72,9 @@ def lenh_xem(ten: list[str]) -> None:
 
 def lenh_cham() -> None:
     for k in cham.cham_tat_ca(RAW / "vbhn"):
-        print(f"{k['bo_luat']:<15}{k['vbhn']:<26}{k['ty_le_khop']:>7.1%}  lệch {len(k['lech'])}, thiếu {len(k['thieu'])}, "
-              f"thừa {len(k['thua'])}" + (f"  (chưa có: {', '.join(k['chua_co'])})" if k["chua_co"] else ""))
+        chua_co = f"  (chưa có: {', '.join(k['chua_co'])})" if k["chua_co"] else ""
+        print(f"{k['bo_luat']:<15}{k['vbhn']:<26}{k['ty_le_khop']:>7.1%}  lệch {len(k['lech'])}, "
+              f"thiếu {len(k['thieu'])}, thừa {len(k['thua'])}{chua_co}")
 
 
 if __name__ == "__main__":
@@ -81,9 +90,9 @@ if __name__ == "__main__":
         lenh_cham()
     elif viec == "huong_dan":
         ds = huong_dan.nap(RAW / "huong_dan")
-        gan = {(bo, so) for v in ds for bo, cac in v["huong_dan_cho"].items() for so in cac}
-        print(f"{len(ds)} văn bản hướng dẫn, gắn vào {len(gan)} Điều; không gắn được: "
-              f"{[v['so_hieu'] for v in ds if not v['huong_dan_cho']] or 'không'}")
+        duoc_gan = {(bo, so) for v in ds for bo, cac_so in v["huong_dan_cho"].items() for so in cac_so}
+        khong_gan = [v["so_hieu"] for v in ds if not v["huong_dan_cho"]]
+        print(f"{len(ds)} văn bản hướng dẫn, gắn vào {len(duoc_gan)} Điều; không gắn được: {khong_gan or 'không'}")
     elif viec == "web":
         import uvicorn
         uvicorn.run("kho_luat.web:app", host="127.0.0.1", port=8001)

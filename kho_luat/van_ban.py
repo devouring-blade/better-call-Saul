@@ -282,23 +282,32 @@ def cat(dong: list[str]) -> list[dict]:
             continue
         if RE_HET_VAN_BAN.match(s):
             break
-        if m := RE_PHAN.match(s):
-            phan, chuong, muc, tieu_muc, cho, vua, dieu = f"Phần thứ {m.group(1)}", None, None, None, "phan", None, None
+        if m := RE_PHAN.match(s):                   # mở Phần mới: xóa chương, mục đang đọc; tên Phần ở dòng sau
+            phan = f"Phần thứ {m.group(1)}"
+            chuong = muc = tieu_muc = dieu = None
+            cho, vua = "phan", None
             continue
         if m := RE_CHUONG.match(s):
-            chuong, muc, tieu_muc, dieu = f"Chương {m.group(1)}", None, None, None
-            cho, vua = (None, "chuong") if m.group(2) else ("chuong", None)
-            if m.group(2):
+            chuong = f"Chương {m.group(1)}"
+            muc = tieu_muc = dieu = None
+            if m.group(2):                          # tên chương nằm cùng dòng
                 noi("chuong", m.group(2))
+                cho, vua = None, "chuong"
+            else:                                   # tên chương ở dòng sau
+                cho, vua = "chuong", None
             continue
         if m := RE_MUC.match(s):
-            muc, tieu_muc, dieu = f"Mục {m.group(1)}", None, None
-            cho, vua = (None, "muc") if m.group(2) else ("muc", None)
+            muc = f"Mục {m.group(1)}"
+            tieu_muc = dieu = None
             if m.group(2):
                 noi("muc", m.group(2))
+                cho, vua = None, "muc"
+            else:
+                cho, vua = "muc", None
             continue
         if m := RE_TIEU_MUC.match(s):
-            tieu_muc, dieu, cho, vua = f"Tiểu mục {m.group(1)} - {m.group(2)}", None, None, None
+            tieu_muc = f"Tiểu mục {m.group(1)} - {m.group(2)}"
+            dieu = cho = vua = None
             continue
         if m := RE_DIEU.match(s):
             dieu = {"so": m.group(1), "tieu_de": m.group(2).strip(), "phan": phan, "chuong": chuong, "muc": muc,

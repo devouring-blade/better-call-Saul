@@ -20,7 +20,6 @@ from __future__ import annotations
 import json
 import re
 from datetime import date
-from functools import reduce
 from pathlib import Path
 
 from kho_luat.van_ban import RE_DIEM, RE_DIEU, RE_KHOAN, cat
@@ -76,19 +75,49 @@ def _khoang(dong: list[str], khoan: str | None, diem: str | None) -> tuple[int, 
     return a, b
 
 
+def _viet_hoa_dau(s: str) -> str:
+    return s[:1].upper() + s[1:]
+
+
+def _thay_cum_tu(d: dict, lenh: dict, a: int, b: int) -> None:
+    """Thay cụm từ lenh["cu"] bằng lenh["moi"] trong các dòng [a, b) của Điều d và / hoặc trong tên Điều."""
+    cu, moi = lenh["cu"], lenh.get("moi")
+    mau = re.compile("|".join(map(re.escape, [cu, _viet_hoa_dau(cu)])))     # cả khi cụm từ đứng đầu câu (viết hoa)
+
+    def doi(dong: str) -> str:
+        def cum_moi(m: re.Match) -> str:
+            return moi if m.group() == cu else _viet_hoa_dau(moi)
+        return mau.sub(cum_moi, dong).strip()
+
+    chi_sua_ten = bool(lenh.get("ten_dieu"))
+    ca_dieu = not lenh.get("khoan") and not lenh.get("diem")
+    sua_ten = chi_sua_ten or ca_dieu                                        # nêu cả Điều thì sửa cả tên Điều
+    than = [] if chi_sua_ten else d["dong"][a:b]
+    noi_tim = than + ([d["tieu_de"]] if sua_ten else [])
+    if not mau.search("\n".join(noi_tim)):
+        raise LoiLenh(f"không thấy cụm từ «{cu}»")
+    if than:
+        d["dong"][a:b] = [doi(dong) for dong in than]
+    if sua_ten:
+        d["tieu_de"] = doi(d["tieu_de"])
+
+
 def ap_lenh(d: dict | None, lenh: dict) -> dict:
     """Điều đang có (None nếu chưa có) + một lệnh -> Điều mới. Điều ở dạng {tieu_de, dong, bai_bo}."""
     loai, khoan, diem = lenh["lenh"], lenh.get("khoan"), lenh.get("diem")
     moi = lenh.get("moi")
     if d is None or d["bai_bo"]:
         if loai != "thay" or khoan or not RE_DIEU.match(moi[0]):
-            raise LoiLenh("Điều này chưa có (hoặc đã bãi bỏ): chỉ thêm được bằng lệnh thay cả Điều, dòng đầu là 'Điều ...'")
+            raise LoiLenh("Điều này chưa có (hoặc đã bãi bỏ): chỉ thêm được bằng lệnh thay cả Điều, "
+                          "dòng đầu là 'Điều ...'")
         d = {"tieu_de": "", "dong": [], "bai_bo": False}
-    d = {**d, "dong": list(d["dong"])}
+    d = {**d, "dong": list(d["dong"])}                                      # bản sao, không sửa Điều đưa vào
     a, b = _khoang(d["dong"], khoan, diem)
     if loai == "thay":
-        if not khoan and not diem and (m := RE_DIEU.match(moi[0])):     # dòng đầu là "Điều 173. Tên điều"
-            d["tieu_de"], moi = m.group(2), moi[1:]
+        dong_dau = RE_DIEU.match(moi[0])
+        if not khoan and not diem and dong_dau:                             # dòng đầu là "Điều 173. Tên điều"
+            d["tieu_de"] = dong_dau.group(2)
+            moi = moi[1:]
         d["dong"][a:b] = moi
     elif loai == "chen":
         d["dong"][b:b] = moi
@@ -98,17 +127,7 @@ def ap_lenh(d: dict | None, lenh: dict) -> dict:
         else:
             d.update(bai_bo=True, dong=[])
     elif loai == "thay_cum_tu":
-        cu, hoa = lenh["cu"], lambda s: s[:1].upper() + s[1:]
-        mau = re.compile("|".join(map(re.escape, {cu, hoa(cu)})))       # cả khi cụm từ đứng đầu câu (viết hoa)
-        doi = lambda s: mau.sub(lambda m: moi if m.group() == cu else hoa(moi), s).strip()
-        ten = lenh.get("ten_dieu") or (not khoan and not diem)          # nêu cả Điều thì sửa cả tên Điều
-        than = [] if lenh.get("ten_dieu") else d["dong"][a:b]
-        if not mau.search("\n".join(than + [d["tieu_de"]] * ten)):
-            raise LoiLenh(f"không thấy cụm từ «{cu}»")
-        if than:
-            d["dong"][a:b] = [doi(s) for s in than]
-        if ten:
-            d["tieu_de"] = doi(d["tieu_de"])
+        _thay_cum_tu(d, lenh, a, b)
     else:
         raise LoiLenh(f"không có lệnh {loai}")
     return d
@@ -117,14 +136,17 @@ def ap_lenh(d: dict | None, lenh: dict) -> dict:
 # ---------------------------------------------------------------------------------------------- dựng lịch sử Điều
 
 def _mo(chunk: dict | None) -> dict | None:
-    return chunk and {"tieu_de": chunk["tieu_de"], "dong": chunk["noi_dung"].split("\n") if chunk["noi_dung"] else [],
-                      "bai_bo": bool(chunk.get("bai_bo"))}
+    """Chunk trong kho -> Điều ở dạng ap_lenh dùng: {tieu_de, dong, bai_bo}."""
+    if not chunk:
+        return chunk
+    dong = chunk["noi_dung"].split("\n") if chunk["noi_dung"] else []
+    return {"tieu_de": chunk["tieu_de"], "dong": dong, "bai_bo": bool(chunk.get("bai_bo"))}
 
 
 def _dong(so: str, d: dict, cu: dict | None, vb: dict) -> dict:
     """Điều sau khi sửa -> chunk mới: cắt lại khoản, điểm bằng bộ cắt của Module 1."""
     moi = cat([f"Điều {so}. {d['tieu_de']}", *d["dong"]])[0]
-    vi_tri = {k: (cu or {}).get(k) for k in ("phan", "chuong", "muc", "tieu_muc")}
+    vi_tri = {cap: (cu or {}).get(cap) for cap in ("phan", "chuong", "muc", "tieu_muc")}
     return {"tu": vb["ngay_hieu_luc"], "den": None, "nguon": vb["so_hieu"], **moi, **vi_tri, "bai_bo": d["bai_bo"]}
 
 
@@ -139,29 +161,44 @@ def dung(goc: dict, cac_vb: list[dict], nhan=(DUYET,), chi_gom: set[str] | None 
     chi_gom: chỉ áp những văn bản này (chấm với một văn bản hợp nhất).
     """
     bo = goc["so_hieu"]
-    cac_vb = [v for v in sorted(cac_vb, key=lambda v: v["ngay_hieu_luc"]) if chi_gom is None or v["so_hieu"] in chi_gom]
-    cua = {v["so_hieu"]: [x for x in v["lenh"] if x["bo_luat"] == bo and trang_thai(v, bo, x["dieu"]) in nhan]
-           for v in cac_vb}
-    bat_dau = ([goc["ngay_hieu_luc"]] + [x["ngay"] for ds in cua.values() for x in ds if x["lenh"] == "doi_ngay"])[-1]
-    dieu = {so: [{**c[0], "tu": bat_dau}] for so, c in goc["dieu"].items()}
+    cac_vb = sorted(cac_vb, key=lambda v: v["ngay_hieu_luc"])
+    if chi_gom is not None:
+        cac_vb = [v for v in cac_vb if v["so_hieu"] in chi_gom]
+
+    lenh_cua = {}                                   # số hiệu văn bản -> các lệnh của nó được áp vào bộ luật này
+    for vb in cac_vb:
+        lenh_cua[vb["so_hieu"]] = [x for x in vb["lenh"]
+                                   if x["bo_luat"] == bo and trang_thai(vb, bo, x["dieu"]) in nhan]
+
+    bat_dau = goc["ngay_hieu_luc"]                  # ngày bắt đầu có hiệu lực: lệnh doi_ngay sau cùng, nếu có
+    for cac_lenh in lenh_cua.values():
+        for x in cac_lenh:
+            if x["lenh"] == "doi_ngay":
+                bat_dau = x["ngay"]
+
+    dieu = {so: [{**cac_ban[0], "tu": bat_dau}] for so, cac_ban in goc["dieu"].items()}
     loi = []
     for vb in cac_vb:
-        theo_dieu: dict[str, list[dict]] = {}
-        for x in cua[vb["so_hieu"]]:
+        theo_dieu: dict[str, list[dict]] = {}       # số Điều -> các lệnh văn bản này sửa Điều đó
+        for x in lenh_cua[vb["so_hieu"]]:
             if x["lenh"] != "doi_ngay":
                 theo_dieu.setdefault(x["dieu"], []).append(x)
         for so, cac_lenh in theo_dieu.items():
             cu = dieu[so][-1] if so in dieu else None
             try:
-                moi = reduce(ap_lenh, cac_lenh, _mo(cu))
+                moi = _mo(cu)
+                for x in cac_lenh:
+                    moi = ap_lenh(moi, x)
             except LoiLenh as e:
                 loi.append(f"{vb['so_hieu']} → Điều {so}: {e}")
                 continue
-            ke = cu or dieu.get(str(thu_tu(so)[0]), [None])[-1]      # Điều mới 217a: nằm cùng chương với Điều 217
             if cu:
-                cu["den"] = vb["ngay_hieu_luc"]
+                ke = cu
+                cu["den"] = vb["ngay_hieu_luc"]     # đóng chunk cũ
+            else:                                   # Điều mới 217a: nằm cùng chương với Điều 217
+                ke = dieu.get(str(thu_tu(so)[0]), [None])[-1]
             dieu.setdefault(so, []).append(_dong(so, moi, ke, vb))
-    return dict(sorted(dieu.items(), key=lambda kv: thu_tu(kv[0]))), loi
+    return dict(sorted(dieu.items(), key=lambda muc: thu_tu(muc[0]))), loi
 
 
 def dung_kho() -> None:
@@ -169,37 +206,57 @@ def dung_kho() -> None:
     cac_vb = tat_ca("de_xuat")
     for goc in tat_ca("goc"):
         dieu, loi = dung(goc, cac_vb)
-        dieu = {so: [c for c in cac_ban if c["tu"] != c["den"]] for so, cac_ban in dieu.items()}   # bỏ chunk 0 ngày
+        for so, cac_ban in dieu.items():
+            dieu[so] = [c for c in cac_ban if c["tu"] != c["den"]]          # bỏ chunk 0 ngày
         ghi("kho", {**goc, "dieu": dieu, "loi_ap": loi})
 
 
 def tai_ngay(dieu: dict[str, list[dict]], ngay: str) -> dict[str, dict]:
     """{số Điều: chunk} đang có hiệu lực vào ngày 'YYYY-MM-DD'."""
-    return {so: c for so, cac_ban in dieu.items() for c in cac_ban
-            if c["tu"] <= ngay and (c["den"] is None or ngay < c["den"]) and not c.get("bai_bo")}
+    ket = {}
+    for so, cac_ban in dieu.items():
+        for c in cac_ban:
+            trong_khoang = c["tu"] <= ngay and (c["den"] is None or ngay < c["den"])
+            if trong_khoang and not c.get("bai_bo"):
+                ket[so] = c
+    return ket
+
+
+def hom_nay() -> str:
+    return date.today().isoformat()
 
 
 # ---------------------------------------------------------------------------------------------- tra cứu (tầng truy xuất, agent trả lời)
 
 def lich_su(bo_luat: str, so_dieu: str) -> list[dict]:
     """Mọi chunk của một Điều theo thời gian."""
-    return (doc("kho", bo_luat) or {"dieu": {}})["dieu"].get(so_dieu, [])
+    bo = doc("kho", bo_luat)
+    return bo["dieu"].get(so_dieu, []) if bo else []
 
 
 def lay_dieu(bo_luat: str, so_dieu: str, ngay: str | None = None) -> dict | None:
     """Chunk của Điều có hiệu lực vào ngày đó, bỏ trống = hôm nay (None: chưa có, đã bãi bỏ)."""
-    c = tai_ngay({so_dieu: lich_su(bo_luat, so_dieu)}, ngay or date.today().isoformat()).get(so_dieu)
-    return c and {"so_hieu": bo_luat, "so_dieu": so_dieu, **c}
+    c = tai_ngay({so_dieu: lich_su(bo_luat, so_dieu)}, ngay or hom_nay()).get(so_dieu)
+    if not c:
+        return c
+    return {"so_hieu": bo_luat, "so_dieu": so_dieu, **c}
 
 
 def cac_dieu(ngay: str | None = None) -> list[dict]:
     """Mọi Điều của mọi bộ luật đang có hiệu lực vào ngày đó (để lập chỉ mục truy xuất)."""
-    ngay = ngay or date.today().isoformat()
-    return [{"so_hieu": k["so_hieu"], "so_dieu": so, **c} for k in tat_ca("kho") for so, c in tai_ngay(k["dieu"], ngay).items()]
+    ket = []
+    for bo in tat_ca("kho"):
+        for so, c in tai_ngay(bo["dieu"], ngay or hom_nay()).items():
+            ket.append({"so_hieu": bo["so_hieu"], "so_dieu": so, **c})
+    return ket
 
 
 def huong_dan(bo_luat: str, so_dieu: str, ngay: str | None = None) -> list[dict]:
     """Văn bản hướng dẫn Điều đó, đã có hiệu lực vào ngày đó."""
-    ngay = ngay or date.today().isoformat()
-    return [{"so_hieu": v["so_hieu"], "ten": v["ten"], "ngay_hieu_luc": v["ngay_hieu_luc"]} for v in tat_ca("huong_dan")
-            if so_dieu in v["huong_dan_cho"].get(bo_luat, []) and (v["ngay_hieu_luc"] or "") <= ngay]
+    ngay = ngay or hom_nay()
+    ket = []
+    for vb in tat_ca("huong_dan"):
+        co_huong_dan = so_dieu in vb["huong_dan_cho"].get(bo_luat, [])
+        if co_huong_dan and (vb["ngay_hieu_luc"] or "") <= ngay:
+            ket.append({"so_hieu": vb["so_hieu"], "ten": vb["ten"], "ngay_hieu_luc": vb["ngay_hieu_luc"]})
+    return ket

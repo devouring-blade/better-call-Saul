@@ -21,11 +21,13 @@ def lien_ket(vb: dict, cac_bo_luat: list[dict]) -> dict[str, list[str]]:
     """{số hiệu bộ luật: [số Điều được hướng dẫn]} đọc từ tên văn bản và toàn văn các Điều của nó."""
     theo_ten = {b["ten"].lower(): b["so_hieu"] for b in cac_bo_luat}
     out: dict[str, list[str]] = {}
-    for doan in [vb["ten"] or ""] + [f"{d['tieu_de']}\n{d['noi_dung']}" for d in vb["dieu"]]:
+    cac_doan = [vb["ten"] or ""] + [f"{d['tieu_de']}\n{d['noi_dung']}" for d in vb["dieu"]]
+    for doan in cac_doan:
         for s in doan.split("\n"):
             for m in RE_TEN.finditer(s):
-                bo = m.group(2) or theo_ten.get(f"bộ luật {m.group(1).lower()}")
-                if bo not in theo_ten.values() or (m.group(3) and m.group(3) != bo.split("/")[1]):
+                ten, so_hieu, nam = m.groups()                   # "Hình sự", "100/2015/QH13" hoặc None, "2015" hoặc None
+                bo = so_hieu or theo_ten.get(f"bộ luật {ten.lower()}")
+                if bo not in theo_ten.values() or (nam and nam != bo.split("/")[1]):
                     continue                                     # bộ luật cũ (1999, 2005...) không có trong kho
                 truoc = s[:m.start()]                            # các "Điều N" đứng ngay trước tên bộ luật, cùng vế câu
                 dau = max((x.end() for x in RE_NGAT.finditer(truoc)), default=0)

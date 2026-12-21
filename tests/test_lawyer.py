@@ -44,5 +44,6 @@ def test_dau_vao_sai_thi_model_duoc_bao_loi_de_sua(tmp_path, monkeypatch):
     sai_ngay = {"name": "tinh_ngay", "args": {"ngay_bat_dau": "31/01/2026"}, "id": "g2"}       # ngày sai định dạng
     ls = luat_su(tmp_path, monkeypatch, [AIMessage("", tool_calls=[sai_kieu, sai_ngay]), AIMessage("Xin lỗi, tôi gọi lại.")])
     su = list(ls.tra_loi(3, "Mục lục BLHS"))
-    assert [(s["ten"], s["loi"]) for s in su if s["loai"] == "ket_qua"] == [("muc_luc", True), ("tinh_ngay", True)]
+    ket_qua = sorted((s["ten"], s["loi"]) for s in su if s["loai"] == "ket_qua")               # hai công cụ chạy song song
+    assert ket_qua == [("muc_luc", True), ("tinh_ngay", True)]
     assert su[-1] == {"loai": "tra_loi", "noi_dung": "Xin lỗi, tôi gọi lại."}                  # lượt trả lời không bị hỏng

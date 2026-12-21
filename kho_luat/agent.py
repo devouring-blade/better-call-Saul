@@ -117,6 +117,11 @@ def nap_env() -> None:
                 os.environ.setdefault(k.strip(), v.strip().strip("'\""))
 
 
+def _so(x) -> str | None:
+    """'Điều 51.', 'khoản 2', 'a)' -> '51', '2', 'a'; rỗng -> None."""
+    return re.sub(r"(?i)^(điều|khoản|điểm)\s*", "", str(x)).strip(" .)") or None
+
+
 class PhienSua:
     """Một lần agent xử lý một văn bản: giữ các Điều đang sửa dở và danh sách lệnh đã nhận."""
 
@@ -124,12 +129,13 @@ class PhienSua:
         self.dong = doc_file(path)
         self.vb = {**lay_thong_tin(self.dong), "file": Path(path).name, "lenh": [], "duyet": {}}
         self.toan_van = " ".join(self.dong)
-        truoc = [v for v in kho.tat_ca("de_xuat")
+        truoc = [v for v in kho.tat_ca("de_xuat")              # các văn bản sửa đổi có hiệu lực trước văn bản này
                  if v["so_hieu"] != self.vb["so_hieu"] and v["ngay_hieu_luc"] <= self.vb["ngay_hieu_luc"]]
         self.hien = {}      # (bộ luật, số Điều) -> Điều đang có hiệu lực ngay trước văn bản này, rồi sau từng lệnh
         for goc in kho.tat_ca("goc"):
             dieu, _ = kho.dung(goc, truoc, nhan=(kho.DUYET, kho.CHO))
-            self.hien.update({(goc["so_hieu"], so): kho._mo(c[-1]) for so, c in dieu.items()})
+            for so, cac_ban in dieu.items():
+                self.hien[goc["so_hieu"], so] = kho._mo(cac_ban[-1])
 
     def _trich(self, tu: int, den: int) -> list[str]:
         """Các dòng tu..den của văn bản, bỏ ngoặc kép bao ngoài."""
@@ -145,16 +151,19 @@ class PhienSua:
     def goi(self, ten: str, vao: dict) -> str:
         """Thực hiện một lần gọi công cụ, trả câu báo lại cho agent. Lỗi thì ném LoiLenh."""
         bo = vao["bo_luat"]
-        so = lambda x: re.sub(r"(?i)^(điều|khoản|điểm)\s*", "", str(x)).strip(" .)") or None
-        cac_dieu = [so(x) for x in (vao["dieu"] if isinstance(vao.get("dieu"), list) else [vao.get("dieu", "*")])]
+        dieu = vao.get("dieu", "*")                                 # agent đưa một số Điều hoặc một danh sách
+        cac_dieu = [_so(x) for x in (dieu if isinstance(dieu, list) else [dieu])]
         if vao.get("chuong"):               # bãi bỏ cả chương: lấy mọi Điều của chương đó trong bộ luật gốc
-            cac_dieu = [s for s, c in kho.doc("goc", bo)["dieu"].items()
-                        if (c[0]["chuong"] or "").startswith(f"Chương {vao['chuong']} ")]
+            dau_ten_chuong = f"Chương {vao['chuong']} "
+            cac_dieu = [so for so, cac_ban in kho.doc("goc", bo)["dieu"].items()
+                        if (cac_ban[0]["chuong"] or "").startswith(dau_ten_chuong)]
         if ten == "doc_dieu":
             d = self.hien.get((bo, cac_dieu[0]))
-            return "Điều này chưa có hoặc đã bãi bỏ." if not d or d["bai_bo"] else "\n".join([d["tieu_de"], *d["dong"]])
+            if not d or d["bai_bo"]:
+                return "Điều này chưa có hoặc đã bãi bỏ."
+            return "\n".join([d["tieu_de"], *d["dong"]])
         lenh = {"lenh": ten, "bo_luat": bo, "chi_dan": self.dong[vao["chi_dan"] - 1][:300],
-                "khoan": so(vao.get("khoan") or ""), "diem": so(vao.get("diem") or "")}
+                "khoan": _so(vao.get("khoan") or ""), "diem": _so(vao.get("diem") or "")}
         if ten == "doi_ngay":
             self.vb["lenh"].append({**lenh, "dieu": "*", "ngay": vao["ngay"]})
             return "đã ghi"
@@ -185,8 +194,8 @@ def chay(path: str | Path, in_ra=print) -> dict:
     phien = PhienSua(path)
     vb = phien.vb
     client, model = anthropic.Anthropic(), os.environ.get("AGENT_MODEL", MODEL)
-    tin = [{"role": "user", "content": f"Văn bản {vb['so_hieu']} - {vb['ten']} (hiệu lực {vb['ngay_hieu_luc']}):\n\n"
-            + de_bai(phien.dong)}]
+    de = f"Văn bản {vb['so_hieu']} - {vb['ten']} (hiệu lực {vb['ngay_hieu_luc']}):\n\n" + de_bai(phien.dong)
+    tin = [{"role": "user", "content": de}]
     token = {"vao": 0, "ghi_cache": 0, "doc_cache": 0, "ra": 0}
     ket = ""
     for _ in range(SO_VONG):
@@ -194,8 +203,10 @@ def chay(path: str | Path, in_ra=print) -> dict:
                                     cache_control={"type": "ephemeral"}) as luong:
             r = luong.get_final_message()
         u = r.usage
-        for k, v in zip(token, (u.input_tokens, u.cache_creation_input_tokens, u.cache_read_input_tokens, u.output_tokens)):
-            token[k] += v or 0
+        token["vao"] += u.input_tokens or 0
+        token["ghi_cache"] += u.cache_creation_input_tokens or 0
+        token["doc_cache"] += u.cache_read_input_tokens or 0
+        token["ra"] += u.output_tokens or 0
         if r.stop_reason == "refusal":
             raise RuntimeError("model từ chối xử lý văn bản này")
         tin.append({"role": "assistant", "content": r.content})
@@ -209,9 +220,11 @@ def chay(path: str | Path, in_ra=print) -> dict:
                 tra.append({"type": "tool_result", "tool_use_id": b.id, "content": phien.goi(b.name, b.input)})
             except (kho.LoiLenh, KeyError, IndexError, TypeError) as e:
                 tra.append({"type": "tool_result", "tool_use_id": b.id, "content": f"LỖI: {e}", "is_error": True})
-        in_ra(f"   {len(goi)} lần gọi công cụ, {sum(1 for t in tra if t.get('is_error'))} lỗi; tổng {len(vb['lenh'])} lệnh")
+        so_loi = sum(1 for t in tra if t.get("is_error"))
+        in_ra(f"   {len(goi)} lần gọi công cụ, {so_loi} lỗi; tổng {len(vb['lenh'])} lệnh")
         tin.append({"role": "user", "content": tra})
-    usd = (token["vao"] + 1.25 * token["ghi_cache"] + 0.1 * token["doc_cache"]) * GIA[0] / 1e6 + token["ra"] * GIA[1] / 1e6
+    token_vao = token["vao"] + 1.25 * token["ghi_cache"] + 0.1 * token["doc_cache"]     # quy về giá token vào
+    usd = token_vao * GIA[0] / 1e6 + token["ra"] * GIA[1] / 1e6
     vb["agent"] = {"model": model, "token": token, "usd": round(usd, 4), "ket_luan": ket}
     kho.ghi("de_xuat", vb)
     return vb

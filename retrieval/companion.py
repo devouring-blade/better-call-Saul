@@ -29,31 +29,38 @@ THU_TUC = ("BLTTHS ", "BLTTDS ")
 
 
 def _bang(cac_tap: list[list[str]], ten: list[str]) -> dict:
-    vt = {m: i for i, m in enumerate(ten)}
-    ti_le = max(1.0, len(cac_tap) / KHO_THAM_CHIEU)
-    X = np.zeros((len(cac_tap), len(ten)), dtype=np.float32)
-    for i, t in enumerate(cac_tap):
-        X[i, [vt[m] for m in t if m in vt]] = 1
-    n = X.sum(0).astype(np.float64)
-    sup = (X.T @ X).astype(np.float64)
+    """Các bản án (mỗi bản một danh sách Điều) -> {u: {v: [support, confidence, lift]}}, v xếp theo confidence giảm dần."""
+    vi_tri = {m: i for i, m in enumerate(ten)}
+    so_an = len(cac_tap)
+    ti_le = max(1.0, so_an / KHO_THAM_CHIEU)                 # kho lớn hơn kho tham chiếu bao nhiêu lần
+    X = np.zeros((so_an, len(ten)), dtype=np.float32)        # X[bản án, Điều] = 1 nếu bản án có Điều đó
+    for i, tap in enumerate(cac_tap):
+        X[i, [vi_tri[m] for m in tap if m in vi_tri]] = 1
+    n = X.sum(0).astype(np.float64)                          # n[u] = số bản án có u
+    sup = (X.T @ X).astype(np.float64)                       # sup[u, v] = số bản án có cả u và v
     np.fill_diagonal(sup, 0)
-    sup[n < round(N_U * ti_le)] = 0
-    sup[sup < round(N_UV * ti_le)] = 0
-    conf = sup / np.maximum(n, 1)[:, None]
-    lift = conf * len(cac_tap) / np.maximum(n, 1)[None, :]
-    return {ten[u]: {ten[v]: [int(sup[u, v]), round(conf[u, v], 4), round(lift[u, v], 3)]
-                     for v in sorted(np.flatnonzero(sup[u]), key=lambda v: (-conf[u, v], v))}
-            for u in np.flatnonzero(sup.any(1))}
+    sup[n < round(N_U * ti_le)] = 0                          # bỏ Điều u quá ít bản án
+    sup[sup < round(N_UV * ti_le)] = 0                       # bỏ cạnh quá ít bản án
+    conf = sup / np.maximum(n, 1)[:, None]                   # P(v|u)
+    lift = conf * so_an / np.maximum(n, 1)[None, :]          # P(v|u) / P(v)
+    bang = {}
+    for u in np.flatnonzero(sup.any(1)):
+        cac_v = sorted(np.flatnonzero(sup[u]), key=lambda v: (-conf[u, v], v))
+        bang[ten[u]] = {ten[v]: [int(sup[u, v]), round(conf[u, v], 4), round(lift[u, v], 3)] for v in cac_v}
+    return bang
 
 
 def dung() -> dict:
     """Dựng bốn bảng từ data/judgments.jsonl, ghi data/companion.json. Trả {tên bảng: số Điều có cạnh}."""
-    an = [json.loads(l) for l in (DATA / "judgments.jsonl").open(encoding="utf-8")]
+    with (DATA / "judgments.jsonl").open(encoding="utf-8") as f:
+        an = [json.loads(dong) for dong in f]
     ten = sorted({ma(d) for d in doc_dieu()})
-    bang = {"chung": _bang([r["dieu"] for r in an], ten), "nhan_dinh": _bang([r["nhan_dinh"] for r in an], ten)}
-    bang |= {loai: _bang([r["dieu"] for r in an if r["loai"] == loai], ten) for loai in ("hinh_su", "dan_su")}
+    bang = {"chung": _bang([r["dieu"] for r in an], ten),
+            "nhan_dinh": _bang([r["nhan_dinh"] for r in an], ten)}
+    for loai in ("hinh_su", "dan_su"):
+        bang[loai] = _bang([r["dieu"] for r in an if r["loai"] == loai], ten)
     (DATA / "companion.json").write_text(json.dumps(bang, ensure_ascii=False), encoding="utf-8")
-    return {"ban_an": len(an)} | {k: len(v) for k, v in bang.items()}
+    return {"ban_an": len(an)} | {ten_bang: len(b) for ten_bang, b in bang.items()}
 
 
 @cache
@@ -62,25 +69,42 @@ def bang() -> dict:
 
 
 def _keo(ung_vien: list[tuple[str, float]], giu: int):
-    """s' của từng ứng viên, g(v) / max g của từng Điều được neo kéo, và các cạnh đã kéo nó."""
+    """Từ danh sách tìm [(mã Điều, điểm)] trả ba thứ:
+      s    {Điều: s'} điểm tìm đưa về [0, 1]
+      g    {Điều v: g(v) / max g} mức các neo kéo v
+      neo  {Điều v: {neo u: (phần u góp vào g(v), cạnh u -> v để giải thích)}}"""
     diem = [x for _, x in ung_vien]
-    thap, rong = min(diem), max(diem) - min(diem)
+    thap = min(diem)
+    rong = max(diem) - thap
     s = {m: (x - thap) / rong if rong else 1.0 for m, x in ung_vien}
-    neo = defaultdict(dict)   # v -> {u: (phần u góp vào g(v), cạnh để giải thích)}
-    for ten, he_so in (("chung", 1), ("nhan_dinh", LAMBDA)):
-        for u in list(s)[:giu]:
-            for v, (n, p, lift) in bang()[ten].get(u, {}).items():
-                gop = s[u] * he_so * p * lift
-                if gop > 0:
-                    cu, canh = neo[v].get(u, (0, {"tu": u, "confidence": p, "support": n, "lift": lift, "bang": ten}))
-                    neo[v][u] = (cu + gop, canh)
-    g = {v: sum(x for x, _ in cac_u.values()) for v, cac_u in neo.items()}
+    cac_neo = list(s)[:giu]
+    neo = defaultdict(dict)
+    for ten_bang, he_so in (("chung", 1), ("nhan_dinh", LAMBDA)):
+        for u in cac_neo:
+            for v, (support, confidence, lift) in bang()[ten_bang].get(u, {}).items():
+                gop = s[u] * he_so * confidence * lift
+                if gop <= 0:
+                    continue
+                if u in neo[v]:                              # cạnh u -> v đã có ở bảng trước: cộng dồn, giữ cạnh cũ
+                    da_gop, canh = neo[v][u]
+                else:
+                    da_gop = 0
+                    canh = {"tu": u, "confidence": confidence, "support": support, "lift": lift, "bang": ten_bang}
+                neo[v][u] = (da_gop + gop, canh)
+    g = {v: sum(gop for gop, _ in cac_u.values()) for v, cac_u in neo.items()}
     g_max = max(g.values(), default=1)
     return s, {v: x / g_max for v, x in g.items()}, neo
 
 
 def _ly_do(neo: dict, m: str) -> list[dict]:
-    return [canh for _, canh in sorted(neo.get(m, {}).values(), key=lambda x: -x[0])[:3]]
+    """Tối đa 3 cạnh kéo Điều m mạnh nhất."""
+    manh_nhat = sorted(neo.get(m, {}).values(), key=lambda x: -x[0])[:3]
+    return [canh for _, canh in manh_nhat]
+
+
+def _duoc_them(m: str, s: dict) -> bool:
+    """Điều thủ tục chỉ được có mặt khi chính bộ tìm đã tìm ra nó, không được đưa vào từ bảng tra."""
+    return m in s or not m.startswith(THU_TUC)
 
 
 def ap_dung(ung_vien: list[tuple[str, float]], giu: int = 10, k: int = 20) -> list[dict]:
@@ -89,12 +113,18 @@ def ap_dung(ung_vien: list[tuple[str, float]], giu: int = 10, k: int = 20) -> li
     if not ung_vien:
         return []
     s, g, neo = _keo(ung_vien, giu)
-    hang, dau = {m: i for i, m in enumerate(s)}, list(s)[:giu]
+    hang = {m: i for i, m in enumerate(s)}
+    dau = list(s)[:giu]                                              # các Điều đứng yên
     f = {m: s.get(m, 0) + g.get(m, 0) for m in s.keys() | g.keys()}
-    sau = sorted((m for m in f if m not in dau and (m in s or not m.startswith(THU_TUC))),
-                 key=lambda m: (-f[m], hang.get(m, len(s)), m))
-    return [{"ma": m, "diem": round(f[m], 4), "nguon": "di_kem" if m not in s else "ca_hai" if m in g else "truy_xuat",
-             "ly_do": _ly_do(neo, m)} for m in (dau + sau)[:k]]
+    sau = [m for m in f if m not in dau and _duoc_them(m, s)]
+    sau.sort(key=lambda m: (-f[m], hang.get(m, len(s)), m))
+
+    def nguon(m):
+        if m not in s:
+            return "di_kem"
+        return "ca_hai" if m in g else "truy_xuat"
+
+    return [{"ma": m, "diem": round(f[m], 4), "nguon": nguon(m), "ly_do": _ly_do(neo, m)} for m in (dau + sau)[:k]]
 
 
 def de_cu(ung_vien: list[tuple[str, float]], n: int = 35, them: int = 15) -> list[dict]:
@@ -104,15 +134,26 @@ def de_cu(ung_vien: list[tuple[str, float]], n: int = 35, them: int = 15) -> lis
         return []
     s, g, neo = _keo(ung_vien, 10)
     dau = [m for m, _ in ung_vien[:n]]
-    keo = sorted((v for v in g if v not in dau and (v in s or not v.startswith(THU_TUC))), key=lambda v: -g[v])[:them]
-    return ([{"ma": m, "nguon": "ca_hai" if m in g else "truy_xuat", "ly_do": _ly_do(neo, m)} for m in dau]
-            + [{"ma": m, "nguon": "di_kem", "ly_do": _ly_do(neo, m)} for m in keo])
+    duoc_keo = [v for v in g if v not in dau and _duoc_them(v, s)]
+    duoc_keo = sorted(duoc_keo, key=lambda v: -g[v])[:them]
+    ket = [{"ma": m, "nguon": "ca_hai" if m in g else "truy_xuat", "ly_do": _ly_do(neo, m)} for m in dau]
+    ket += [{"ma": m, "nguon": "di_kem", "ly_do": _ly_do(neo, m)} for m in duoc_keo]
+    return ket
 
 
 def dieu_di_kem(ma_dieu: str, loai_an: str | None = None, k: int = 10) -> list[dict]:
     """Các Điều (trừ Điều thủ tục) tòa áp dụng cùng ma_dieu trong phần Quyết định, sắp theo confidence · lift.
     loai_an: hinh_su, dan_su hoặc bỏ trống (cả hai). Rỗng khi kho bản án có quá ít vụ áp dụng Điều đó."""
-    canh = [(v, *x) for v, x in bang()[loai_an or "chung"].get(ma_dieu, {}).items() if not v.startswith(THU_TUC)]
+    canh = []
+    for v, (support, confidence, lift) in bang()[loai_an or "chung"].get(ma_dieu, {}).items():
+        if not v.startswith(THU_TUC):
+            canh.append((v, support, confidence, lift))
     canh.sort(key=lambda x: (-x[2] * x[3], x[0]))
-    return [{"ma": v, "confidence": p, "support": n, "lift": lift,
-             "muc": "gan_nhu_luon" if p >= 0.8 else "tuy_tinh_tiet" if p >= 0.3 else "hiem"} for v, n, p, lift in canh[:k]]
+
+    def muc(confidence):
+        if confidence >= 0.8:
+            return "gan_nhu_luon"
+        return "tuy_tinh_tiet" if confidence >= 0.3 else "hiem"
+
+    return [{"ma": v, "confidence": confidence, "support": support, "lift": lift, "muc": muc(confidence)}
+            for v, support, confidence, lift in canh[:k]]

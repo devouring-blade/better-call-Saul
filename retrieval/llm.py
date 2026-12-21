@@ -62,81 +62,116 @@ Xếp Điều quan trọng nhất trước. Chỉ dùng mã có trong danh sách
 Trả về đúng một JSON: {"chon": ["BLHS - 173", "..."]}"""
 
 
+def _client():
+    import anthropic
+    from kho_luat.agent import nap_env
+    nap_env()
+    return anthropic.Anthropic()
+
+
 def hoi(he_thong: str, noi_dung: str, client=None) -> tuple[dict | None, int, int]:
     """Một lần gọi LLM -> (JSON trả về hoặc None, token vào, token ra)."""
-    if client is None:
-        import anthropic
-        from kho_luat.agent import nap_env
-        nap_env()
-        client = anthropic.Anthropic()
-    r = client.messages.create(model=MODEL, max_tokens=4000, system=he_thong, messages=[{"role": "user", "content": noi_dung}])
-    m = re.search(r"\{.*\}", "".join(b.text for b in r.content if b.type == "text"), re.DOTALL)
-    try:
-        kq = json.loads(m.group(0)) if m and r.stop_reason != "refusal" else None
-    except json.JSONDecodeError:
-        kq = None
+    client = client or _client()
+    r = client.messages.create(model=MODEL, max_tokens=4000, system=he_thong,
+                               messages=[{"role": "user", "content": noi_dung}])
+    van_ban = "".join(b.text for b in r.content if b.type == "text")
+    json_trong_van_ban = re.search(r"\{.*\}", van_ban, re.DOTALL)
+    kq = None
+    if json_trong_van_ban and r.stop_reason != "refusal":
+        try:
+            kq = json.loads(json_trong_van_ban.group(0))
+        except json.JSONDecodeError:
+            pass
     return kq, r.usage.input_tokens, r.usage.output_tokens
 
 
 def chay(ten: str, he_thong: str, viec: dict[str, str], goi: bool = False) -> dict[str, dict]:
-    """viec: {khóa: nội dung gửi LLM} -> {khóa: JSON LLM trả}; chỉ gồm các khóa đã có câu trả lời."""
+    """viec: {khóa: nội dung gửi LLM} -> {khóa: JSON LLM trả}; chỉ gồm các khóa đã có câu trả lời.
+    Câu trả lời cất trong data/<ten>.json; goi=True thì gọi LLM (8 luồng) cho các khóa còn thiếu rồi cất thêm."""
     f = DATA / f"{ten}.json"
-    da = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-    thieu = [k for k in viec if k not in da]
+    da_cat = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    thieu = [k for k in viec if k not in da_cat]
     if goi and thieu:
-        import anthropic
-        from kho_luat.agent import nap_env
-        nap_env()
-        client, token = anthropic.Anthropic(), [0, 0]
+        client = _client()
+        token_vao = token_ra = 0
 
         def mot(k):
-            kq, vao, ra = hoi(he_thong, viec[k], client)
-            token[0], token[1] = token[0] + vao, token[1] + ra
-            return k, kq
+            return k, hoi(he_thong, viec[k], client)
 
         with ThreadPoolExecutor(8) as ex:
-            da.update((k, v) for k, v in ex.map(mot, thieu) if v)
-        f.write_text(json.dumps(da, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"  [{ten}] {len(thieu)} lần gọi, ~{token[0] / 1e6 * GIA[0] + token[1] / 1e6 * GIA[1]:.4f} USD")
-    return {k: da[k] for k in viec if k in da}
+            for k, (kq, vao, ra) in ex.map(mot, thieu):
+                token_vao += vao
+                token_ra += ra
+                if kq:
+                    da_cat[k] = kq
+        f.write_text(json.dumps(da_cat, ensure_ascii=False, indent=1), encoding="utf-8")
+        usd = token_vao / 1e6 * GIA[0] + token_ra / 1e6 * GIA[1]
+        print(f"  [{ten}] {len(thieu)} lần gọi, ~{usd:.4f} USD")
+    return {k: da_cat[k] for k in viec if k in da_cat}
 
 
 def _ds(x, khoa: str) -> list[str]:
+    """Danh sách chuỗi ở x[khoa]; LLM trả sai dạng thì rỗng."""
     ds = x.get(khoa) if isinstance(x, dict) else None
-    return [str(s).strip() for s in ds if str(s).strip()] if isinstance(ds, list) else []
+    if not isinstance(ds, list):
+        return []
+    return [str(s).strip() for s in ds if str(s).strip()]
+
+
+def _bo_so_dieu(s: str) -> str:
+    """Xóa mọi "Điều N", "khoản N", "điểm N" khỏi một khái niệm."""
+    return re.sub(r"\s+", " ", SO_DIEU.sub(" ", s)).strip(" ,.;:-")
 
 
 def khai_niem(cau: dict[str, str], goi: bool = False) -> dict[str, list[str]]:
     """{id: câu hỏi} -> {id: [khái niệm]}; mọi "Điều N" lọt vào bị xóa, để kết quả không nhờ trí nhớ về số Điều."""
-    sach = lambda s: re.sub(r"\s+", " ", SO_DIEU.sub(" ", s)).strip(" ,.;:-")
-    return {k: [y for y in map(sach, _ds(v, "khai_niem")) if y] for k, v in chay("khai_niem", KHAI_NIEM, cau, goi).items()}
+    ket = {}
+    for k, tra_loi in chay("khai_niem", KHAI_NIEM, cau, goi).items():
+        sach = [_bo_so_dieu(x) for x in _ds(tra_loi, "khai_niem")]
+        ket[k] = [x for x in sach if x]
+    return ket
 
 
 def hyde(cau: dict[str, str], goi: bool = False) -> dict[str, str]:
     """{id: câu hỏi} -> {id: đoạn giả làm Điều luật}."""
-    return {k: str(v.get("doan") or "").strip() for k, v in chay("hyde", HYDE, cau, goi).items() if isinstance(v, dict)}
+    ket = {}
+    for k, tra_loi in chay("hyde", HYDE, cau, goi).items():
+        if isinstance(tra_loi, dict):
+            ket[k] = str(tra_loi.get("doan") or "").strip()
+    return ket
 
 
 def doc2query(dieu: list[dict], goi: bool = False) -> dict[str, list[str]]:
     """Các Điều -> {mã Điều: [câu hỏi đời thường]}; LLM chỉ đọc 700 âm tiết đầu của Điều, không đọc câu hỏi benchmark."""
-    de = lambda d: f"{TEN_BO[d['bo_luat']]}, Điều {d['so_dieu']}. " + " ".join(f"{d['tieu_de'] or ''}\n{d['noi_dung'] or ''}".split()[:700])
-    return {k: _ds(v, "cau_hoi") for k, v in chay("doc2query", DOC2QUERY, {ma(d): de(d) for d in dieu}, goi).items()}
+    de = {}
+    for d in dieu:
+        dau_dieu = " ".join(f"{d['tieu_de'] or ''}\n{d['noi_dung'] or ''}".split()[:700])
+        de[ma(d)] = f"{TEN_BO[d['bo_luat']]}, Điều {d['so_dieu']}. {dau_dieu}"
+    return {k: _ds(tra_loi, "cau_hoi") for k, tra_loi in chay("doc2query", DOC2QUERY, de, goi).items()}
 
 
 def de_loc(cau_hoi: str, ung_vien: list[str], dieu: dict[str, dict]) -> str:
     """Nội dung gửi LLM cho việc lọc: câu hỏi và mỗi ứng viên một dòng (mã | tên Điều | 45 âm tiết đầu)."""
-    dong = [f"{m} | {dieu[m]['tieu_de']} | {' '.join((dieu[m]['noi_dung'] or '').split()[:45])}" for m in ung_vien]
+    dong = []
+    for m in ung_vien:
+        dau_dieu = " ".join((dieu[m]["noi_dung"] or "").split()[:45])
+        dong.append(f"{m} | {dieu[m]['tieu_de']} | {dau_dieu}")
     return f"Câu hỏi: {cau_hoi}\n\nỨng viên:\n" + "\n".join(dong)
 
 
 def chon_loc(ung_vien: list[str], tra_loi: dict | None) -> list[str]:
-    """Các Điều LLM chọn, theo thứ tự LLM xếp; mã ngoài danh sách ứng viên bị bỏ."""
-    return list(dict.fromkeys(m for m in _ds(tra_loi, "chon") if m in ung_vien))
+    """Các Điều LLM chọn, theo thứ tự LLM xếp; mã ngoài danh sách ứng viên và mã lặp lại bị bỏ."""
+    chon = []
+    for m in _ds(tra_loi, "chon"):
+        if m in ung_vien and m not in chon:
+            chon.append(m)
+    return chon
 
 
 def loc(ten: str, de: dict[str, str], goi: bool = False) -> dict[str, dict]:
     """{id: đề (de_loc)} -> {id: JSON LLM trả}; cất trong data/<ten>.json, ghi lại sau mỗi 100 câu."""
     khoa, kq = list(de), {}
     for i in range(0, len(khoa), 100):
-        kq |= chay(ten, LOC, {k: de[k] for k in khoa[i:i + 100]}, goi)
+        lo = {k: de[k] for k in khoa[i:i + 100]}
+        kq |= chay(ten, LOC, lo, goi)
     return kq

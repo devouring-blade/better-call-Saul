@@ -37,8 +37,11 @@ def _chay(ten: str, van_ban: list[str]) -> np.ndarray:
 def ma_hoa(ten: str, van_ban: list[str], luu: bool = True) -> np.ndarray:
     """Ma trận vector cho danh sách văn bản. luu=False (câu hỏi lúc chạy): không ghi vector mới xuống đĩa."""
     f = DATA / f"emb_{ten}.npz"
-    if ten not in _da:
-        _da[ten] = dict(zip(*(lambda z: (z["khoa"].tolist(), z["vec"]))(np.load(f)))) if f.exists() else {}
+    if ten not in _da:                           # lần đầu: nạp các vector đã cất
+        _da[ten] = {}
+        if f.exists():
+            da_cat = np.load(f)
+            _da[ten] = dict(zip(da_cat["khoa"].tolist(), da_cat["vec"]))
     da = _da[ten]
     khoa = [hashlib.sha1(v.encode()).hexdigest()[:16] for v in van_ban]
     moi = {k: v for k, v in zip(khoa, van_ban) if k not in da}
