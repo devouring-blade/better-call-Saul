@@ -7,5 +7,5 @@ data/law_store/*.log
 retrieval/data/emb_*.npz
 agent/data/
 retrieval/data/signals.json
-experiments/*/data/
-experiments/*/raw/
+archive/experiments/*/data/
+archive/experiments/*/raw/

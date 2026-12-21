@@ -18,6 +18,4 @@ Phần sau chỉ đọc kết quả của phần trước: truy xuất đọc kh
 | `data/` | dữ liệu dùng chung: `input/` là file Word tải về (bộ luật, văn bản sửa đổi, hướng dẫn, hợp nhất), `law_store/` là kho luật do phần 1 dựng ra |
 | `benchmark/` | 1.124 câu hỏi pháp luật thực tế, mỗi câu kèm các Điều luật đúng; dùng để đo truy xuất |
 | `tests/` | kiểm thử |
-| `experiments/` | các thí nghiệm của hệ cũ đã làm để chọn ra cấu hình truy xuất hiện tại, bộ đọc bản án PDF, và phần xử lý dữ liệu đời đầu; giữ làm minh chứng, ba phần trên không phụ thuộc vào thư mục này |
-| `docs/`, `AI_benchmark/`, `benchmark_ban_an/` | tài liệu và hai bộ câu hỏi của hệ cũ, giữ làm minh chứng |
-| `data_raw/` | án lệ và hỏi đáp thô (kho luật không dùng) |
+| `archive/` | hệ cũ, giữ làm minh chứng: các thí nghiệm đã làm để chọn cấu hình truy xuất (`experiments/`), tài liệu (`docs/`), hai bộ câu hỏi cũ (`AI_benchmark/`, `benchmark_ban_an/`), án lệ và hỏi đáp thô (`data_raw/`). Ba phần trên không phụ thuộc vào thư mục này |
