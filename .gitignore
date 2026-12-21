@@ -8,3 +8,4 @@ retrieval/data/emb_*.npz
 agent/data/
 experiments/*/data/
 experiments/*/raw/
+retrieval/data/signals.json

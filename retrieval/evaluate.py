@@ -55,11 +55,11 @@ def doc_dieu_chung(co_trong_kho: set[str]) -> dict[str, list[str]]:
     return chung
 
 
-def cham(dieu: list[str], nhan: list[str]) -> dict:
-    """Chấm một danh sách Điều đã xếp hạng với các nhãn của câu."""
+def cham(dieu: list[str], nhan: list[str], cac_k: tuple[int, ...] = (5, 10, 20, 25)) -> dict:
+    """Chấm một danh sách Điều đã xếp hạng với các nhãn của câu: MRR, P@1 và R@k với từng k."""
     hang = [dieu.index(n) + 1 for n in nhan if n in dieu]                 # hạng của từng nhãn tìm thấy
     diem = {"MRR": 1 / min(hang) if hang else 0.0, "P@1": float(1 in hang)}
-    for k in (5, 10, 20, 25):
+    for k in cac_k:
         diem[f"R@{k}"] = sum(h <= k for h in hang) / len(nhan)
     return diem
 
@@ -68,7 +68,7 @@ def trung_binh(bang: dict[str, list[dict]]) -> dict[str, dict]:
     """{tên dòng: [điểm từng câu]} -> {tên dòng: {chỉ số: trung bình}}."""
     ket = {}
     for ten, ds in bang.items():
-        ket[ten] = {c: round(sum(x[c] for x in ds) / len(ds), 4) for c in COT}
+        ket[ten] = {c: round(sum(x[c] for x in ds) / len(ds), 4) for c in ds[0]}
     return ket
 
 

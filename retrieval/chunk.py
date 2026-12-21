@@ -98,7 +98,7 @@ def _cac_dong(nhom: list[tuple[str, list[str]]]) -> list[str]:
     return [dong for _, cac_dong in nhom for dong in cac_dong]
 
 
-def cat(d: dict) -> list[dict]:
+def cat(d: dict, tau: float = TAU) -> list[dict]:
     mo_dau, khoan, _ = doc_cay(d)
 
     def dai(nhom) -> int:
@@ -107,13 +107,13 @@ def cat(d: dict) -> list[dict]:
 
     if not khoan:
         return [_chunk(d, [], mo_dau)]
-    if dai(khoan) <= TAU:
+    if dai(khoan) <= tau:
         return [_chunk(d, mo_dau, _cac_dong(khoan))]
     cac_nhom, nhom = [], []
     for k in khoan:
-        if dai(nhom + [k]) <= TAU:
+        if dai(nhom + [k]) <= tau:
             nhom.append(k)
-        else:                       # thêm khoản này thì quá TAU: đóng nhóm đang gom, khoản này mở nhóm mới
+        else:                       # thêm khoản này thì quá tau: đóng nhóm đang gom, khoản này mở nhóm mới
             if nhom:
                 cac_nhom.append(nhom)
             nhom = [k]

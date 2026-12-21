@@ -32,13 +32,13 @@ W = {"q_bm25": 1, "q_vn_law": 1, "q_dek21": 1, "kn_bm25": 2, "kn_bm25_rieng": 1,
      "hyde_bm25": 2, "hyde_emb": 2, "dq_emb": 1}
 
 
-def rrf(xep: dict[str, list[int]], w: dict[str, float], so_dieu: int) -> np.ndarray:
+def rrf(xep: dict[str, list[int]], w: dict[str, float], so_dieu: int, k: int = K_RRF) -> np.ndarray:
     """{tín hiệu: danh sách Điều đã xếp hạng} -> điểm RRF của từng Điều."""
     diem = np.zeros(so_dieu)
     for ten, ds in xep.items():
         if w.get(ten, 0) and ds:
             hang = np.arange(1, len(ds) + 1)
-            diem[np.asarray(ds)] += w[ten] / (K_RRF + hang)
+            diem[np.asarray(ds)] += w[ten] / (k + hang)
     return diem
 
 

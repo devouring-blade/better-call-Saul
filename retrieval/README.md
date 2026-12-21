@@ -22,6 +22,24 @@ Bảng tra chỉ biết hai Điều hay đi cùng nhau, không biết Điều đ
 nhất cũng chỉ đúng vài phần trăm. Vì vậy bảng tra chỉ đề cử, còn chọn là việc của bước lọc. Agent nhận các Điều được
 chọn để viện dẫn, và dùng các Điều đề cử không được chọn để hỏi lại người dùng về tình tiết còn thiếu.
 
+## Thí nghiệm từng thành phần
+
+Thư mục `experiments/` có tám file, mỗi file chạy riêng và so các phương án của một thành phần trên cùng 1.114 câu hỏi.
+Bảng in ra màn hình và cất ở `experiments/results/<tên>.json`. Không thí nghiệm nào gọi LLM: phần LLM viết đọc từ
+`data/`. Phần lựa chọn cuối cùng (λ, TAU, trọng số ...) nằm ở các file của hệ thống; thí nghiệm chỉ đọc chúng.
+
+| File | So cái gì | Hệ thống đang dùng |
+|---|---|---|
+| `bm25.py` | BM25 âm tiết, BM25 cặp âm tiết, comBM25 theo λ | λ = 0,4 |
+| `chunking.py` | ngưỡng cắt chunk 150 / 300 / 600 / không cắt (chỉ đo tìm theo chữ) | 300 âm tiết |
+| `embedding.py` | hai model embedding, riêng và gộp | cả hai |
+| `hybrid.py` | gộp chữ và nghĩa bằng RRF; hằng số k | k = 60 |
+| `query_expansion.py` | thêm khái niệm, HyDE, doc2query vào nền; từng tín hiệu một mình | cả ba |
+| `fusion.py` | trọng số bằng nhau, trọng số đã chốt, bỏ từng tín hiệu | trọng số đã chốt |
+| `companion.py` | bảng Điều đi kèm chưa có LLM: chèn hạng 11-20, đề cử 35 + 15 | đề cử 35 + 15 |
+| `llm_filter.py` | LLM lọc trên 35 Điều đầu và trên 35 + 15 đề cử | 35 + 15 đề cử |
+| `common.py` | phần dùng chung: nạp câu hỏi, tính tín hiệu một lần, chấm, in và cất bảng | |
+
 ## Các file
 
 | File | Loại | Nội dung |
