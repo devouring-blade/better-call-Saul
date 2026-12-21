@@ -20,16 +20,16 @@ from pathlib import Path
 from benchmark.nhan import SO_HIEU, rut_nhan
 from benchmark.sua_nhan import sua_nhan
 from benchmark.tach import tach_thu_muc
-from kho_luat import kho
+from law_store import store
 
 THU_MUC = Path(__file__).resolve().parent
 COT = ["id", "linh_vuc", "nguon", "cau_hoi", "nhan", "tra_loi", "ngay", "url"]
 
 
 def main() -> None:
-    dieu_co = {ten: set((kho.doc("kho", so) or {"dieu": {}})["dieu"]) for ten, so in SO_HIEU.items()}
+    dieu_co = {ten: set((store.doc(store.KHO, so) or {"dieu": {}})["dieu"]) for ten, so in SO_HIEU.items()}
     if not any(dieu_co.values()):
-        raise SystemExit("Chưa có kho, chạy trước: python -m kho_luat cat")
+        raise SystemExit("Chưa có kho, chạy trước: python -m law_store build")
 
     with open(THU_MUC / "cau_loai.csv", encoding="utf-8-sig", newline="") as f:
         loai = {r["id"]: r["loai"] for r in csv.DictReader(f)}

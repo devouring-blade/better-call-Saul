@@ -15,7 +15,7 @@ import json
 import unicodedata
 from pathlib import Path
 
-from kho_luat import kho
+from law_store import store
 
 DATA = Path(__file__).resolve().parent / "data"
 TAU = 300  # âm tiết
@@ -123,7 +123,7 @@ def cat(d: dict, tau: float = TAU) -> list[dict]:
 
 def tao(ngay: str | None = None) -> dict:
     """Cắt mọi Điều có hiệu lực vào ngày đó (mặc định hôm nay), ghi data/dieu.json và data/chunks.jsonl."""
-    dieu = [{"bo_luat": TEN_TAT[d["so_hieu"]], **d} for d in kho.cac_dieu(ngay)]
+    dieu = [{"bo_luat": TEN_TAT[d["so_hieu"]], **d} for d in store.cac_dieu(ngay)]
     chunks = [c for d in dieu for c in cat(d)]
     DATA.mkdir(exist_ok=True)
     noi_dung_dieu = json.dumps({"ngay": ngay, "dieu": dieu}, ensure_ascii=False, indent=1)

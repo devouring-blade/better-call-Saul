@@ -3,9 +3,8 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
-kho_luat/data/*.log
+law_store/data/*.log
 retrieval/data/emb_*.npz
 agent/data/
-experiments/*/data/
-experiments/*/raw/
 retrieval/data/signals.json
+experiments/

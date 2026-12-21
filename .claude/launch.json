@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "kho_luat",
+      "name": "law_store",
       "runtimeExecutable": ".venv/Scripts/python.exe",
-      "runtimeArgs": ["-m", "kho_luat", "web"],
+      "runtimeArgs": ["-m", "law_store", "web"],
       "port": 8001
     },
     {

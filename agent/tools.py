@@ -2,7 +2,7 @@
 docstring là lời tả gửi cho model (phần Args tả từng tham số), kiểu của tham số thành JSON schema.
 
 Dữ liệu lấy từ hai phần trước của hệ thống:
-  phần 1 (kho_luat.kho)  bản Điều luật có hiệu lực vào một ngày, lịch sử sửa đổi, văn bản hướng dẫn
+  phần 1 (law_store.store)  bản Điều luật có hiệu lực vào một ngày, lịch sử sửa đổi, văn bản hướng dẫn
   phần 2 (retrieval.search)     bộ tìm Điều luật gộp RRF
          (retrieval.companion)  bảng tra "Điều đi kèm" thống kê từ bản án
          (retrieval.llm)        bước lọc: LLM chọn trong các Điều tìm được và Điều bảng tra đề cử
@@ -25,7 +25,7 @@ from typing import Literal
 
 from langchain_core.tools import tool
 
-from kho_luat import kho
+from law_store import store
 from retrieval import companion, graph, llm
 from retrieval.bm25 import BM25
 from retrieval.chunk import doc_dieu, ma
@@ -58,14 +58,14 @@ def do_thi():
 def chi_muc_huong_dan():
     """BM25 trên từng Điều của các văn bản hướng dẫn (Nghị quyết HĐTP ...)."""
     muc = []
-    for vb in kho.tat_ca("huong_dan"):
+    for vb in store.tat_ca(store.HUONG_DAN):
         for d in vb.get("dieu") or []:
             muc.append((vb["so_hieu"], d["so"], f"{d.get('tieu_de') or ''}\n{d.get('noi_dung') or ''}"))
     return muc, BM25([f"{vb_ten(s)} {t}" for s, _, t in muc])
 
 
 def vb_ten(so_hieu: str) -> str:
-    vb = kho.doc("huong_dan", so_hieu)
+    vb = store.doc(store.HUONG_DAN, so_hieu)
     return vb["ten"] if vb else so_hieu
 
 
@@ -163,20 +163,20 @@ def doc_dieu_luat(bo_luat: BoLuat, so_dieu: str, ngay: str = "") -> dict:
         ngay: YYYY-MM-DD; bỏ trống = hôm nay
     """
     bo, so, ngay = bo_luat, _so(so_dieu), _ngay(ngay)
-    d = kho.lay_dieu(SO_HIEU[bo], so, ngay)
+    d = store.lay_dieu(SO_HIEU[bo], so, ngay)
     if not d:
-        ls = kho.lich_su(SO_HIEU[bo], so)
+        ls = store.lich_su(SO_HIEU[bo], so)
         if not ls:
             return {"loi": f"{TEN_BO[bo]} không có Điều {so}."}
         return {"loi": f"Điều {so} {TEN_BO[bo]} không có hiệu lực vào ngày {ngay or 'hôm nay'} "
                        f"(chưa có hiệu lực, hết hiệu lực hoặc bị bãi bỏ). Xem lich_su_dieu_luat."}
-    hd = kho.huong_dan(SO_HIEU[bo], so, ngay)
+    hd = store.huong_dan(SO_HIEU[bo], so, ngay)
     return {"dieu": f"Điều {so}. {d.get('tieu_de') or ''}", "bo_luat": TEN_BO[bo],
             "vi_tri": " / ".join(x for x in (d.get("phan"), d.get("chuong"), d.get("muc")) if x),
             "hieu_luc": {"tu": d["tu"], "den": d["den"], "theo_van_ban": d["nguon"]},
             "noi_dung": d.get("noi_dung") or "",
             "van_ban_huong_dan": [{"so_hieu": h["so_hieu"], "ten": h["ten"]} for h in hd],
-            "so_ban_trong_lich_su": len(kho.lich_su(SO_HIEU[bo], so))}
+            "so_ban_trong_lich_su": len(store.lich_su(SO_HIEU[bo], so))}
 
 
 @cong_cu
@@ -190,7 +190,7 @@ def lich_su_dieu_luat(bo_luat: BoLuat, so_dieu: str) -> dict:
         so_dieu: số Điều, ví dụ 173
     """
     bo, so = bo_luat, _so(so_dieu)
-    ls = kho.lich_su(SO_HIEU[bo], so)
+    ls = store.lich_su(SO_HIEU[bo], so)
     if not ls:
         return {"loi": f"{TEN_BO[bo]} không có Điều {so}."}
     return {"dieu": f"Điều {so} {TEN_BO[bo]}",
@@ -212,7 +212,7 @@ def so_sanh_dieu(bo_luat: BoLuat, so_dieu: str, ngay_cu: str, ngay_moi: str = ""
         ngay_moi: YYYY-MM-DD; bỏ trống = hôm nay
     """
     bo, so = bo_luat, _so(so_dieu)
-    cu, moi = (kho.lay_dieu(SO_HIEU[bo], so, _ngay(n)) for n in (ngay_cu, ngay_moi))
+    cu, moi = (store.lay_dieu(SO_HIEU[bo], so, _ngay(n)) for n in (ngay_cu, ngay_moi))
     for ban, n in ((cu, ngay_cu), (moi, ngay_moi or "hôm nay")):
         if not ban:
             return {"loi": f"Điều {so} {TEN_BO[bo]} không có hiệu lực vào ngày {n}. Xem lich_su_dieu_luat."}
@@ -326,9 +326,9 @@ def doc_van_ban_huong_dan(so_hieu: str, dieu: str = "") -> dict:
         so_hieu: số hiệu văn bản, vd 02/2018/NQ-HĐTP
         dieu: số Điều trong văn bản
     """
-    vb = kho.doc("huong_dan", so_hieu.strip())
+    vb = store.doc(store.HUONG_DAN, so_hieu.strip())
     if not vb:
-        ds = [v["so_hieu"] for v in kho.tat_ca("huong_dan")]
+        ds = [v["so_hieu"] for v in store.tat_ca(store.HUONG_DAN)]
         return {"loi": f"Không có văn bản {so_hieu}. Các văn bản hướng dẫn trong kho: {ds}"}
     dau = {"so_hieu": vb["so_hieu"], "ten": vb["ten"], "co_quan": vb.get("co_quan"),
            "hieu_luc_tu": vb.get("ngay_hieu_luc"), "het_hieu_luc": None,

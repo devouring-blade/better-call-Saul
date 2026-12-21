@@ -5,7 +5,7 @@
   hoi_thoai        mỗi cuộc trò chuyện của một người, tiêu đề lấy từ câu hỏi đầu
   tin_nhan         vai = "nguoi": noi_dung là câu hỏi; vai = "luat_su": noi_dung là JSON danh sách sự kiện của lượt trả
                    lời (công cụ đã gọi, câu trả lời, file, lỗi), đúng như đã gửi cho giao diện
-Kho luật và chỉ mục tìm kiếm không nằm ở đây: chúng chỉ đọc, vẫn là file trong kho_luat/data và retrieval/data.
+Kho luật và chỉ mục tìm kiếm không nằm ở đây: chúng chỉ đọc, vẫn là file trong law_store/data và retrieval/data.
 """
 from __future__ import annotations
 

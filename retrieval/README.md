@@ -1,6 +1,6 @@
 # retrieval: tìm Điều luật cho một câu hỏi
 
-Phần 2 của hệ thống. Đầu vào là kho luật ([kho_luat/](../kho_luat/README.md)), đầu ra là danh sách Điều luật liên quan
+Phần 2 của hệ thống. Đầu vào là kho luật ([law_store/](../law_store/README.md)), đầu ra là danh sách Điều luật liên quan
 tới một câu hỏi, đã tính cả các Điều tòa hay áp dụng cùng.
 
 ## Bốn bước
@@ -61,13 +61,13 @@ Bảng in ra màn hình và cất ở `experiments/results/<tên>.json`. Không 
 | `dieu.json`, `chunks.jsonl` | Điều hiện hành và chunk | dựng lại từ kho luật |
 | `emb_<model>.npz` | vector đã tính | dựng lại bằng model trên máy |
 | `companion.json` | bốn bảng Điều đi kèm | dựng lại từ `judgments.jsonl` |
-| `judgments.jsonl` | 7.990 bản án, mỗi bản là tập Điều trong phần Quyết định và phần Nhận định | bộ đọc PDF trong `experiments/judgment_corpus/` |
+| `judgments.jsonl` | 7.990 bản án, mỗi bản là tập Điều trong phần Quyết định và phần Nhận định | bộ đọc bản án PDF của hệ cũ (đã bỏ khỏi dự án, còn trong lịch sử git) |
 | `doc2query.json` | 5 câu hỏi đời thường cho mỗi Điều | LLM, làm một lần |
 | `khai_niem.json`, `hyde.json` | khái niệm và đoạn giả cho 1.114 câu hỏi benchmark | LLM, chỉ dùng khi đo |
 | `loc.json`, `loc_khong_di_kem.json` | Điều LLM chọn cho 1.114 câu hỏi benchmark, có và không có Điều đề cử | LLM, chỉ dùng khi đo |
 | `evaluate.json` | kết quả đo gần nhất | `evaluate.py` |
 
-Trọng số gộp, λ của comBM25, ngưỡng và hệ số của bảng Điều đi kèm được chọn trong các thí nghiệm ở `experiments/`;
+Trọng số gộp, λ của comBM25, ngưỡng và hệ số của bảng Điều đi kèm được chọn qua thí nghiệm;
 ở đây chúng là hằng số.
 
 ## Kết quả
@@ -108,6 +108,6 @@ Riêng 148 câu có nhãn là Điều chung đã kiểm tay là thật (`benchma
 của tập này, 50 nhãn nằm ngoài 20 Điều đầu mà bảng tra không với tới: 20 nhãn do bản án không viện dẫn Điều đó, 25 nhãn
 chỉ có cạnh từ Điều không liên quan tới câu hỏi, 5 nhãn do Điều chính của câu không nằm trong 10 neo.
 
-So với bản thí nghiệm (`experiments/level6_fusion`, `experiments/judgment_corpus`): bảng Điều đi kèm giống hệt. Trên 50
+So với bản thí nghiệm của hệ cũ: bảng Điều đi kèm giống hệt. Trên 50
 câu thử, 39 câu ra đúng 50 Điều đầu theo đúng thứ tự; 11 câu còn lại vẫn ra cùng 50 Điều, chỉ đổi thứ tự (10 câu từ hạng
 21 trở xuống, 1 câu từ hạng 8). Chỉ mục mới dựng từ kho luật mới, có 8 Điều khác chữ so với kho cũ.
