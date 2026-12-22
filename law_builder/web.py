@@ -59,7 +59,7 @@ def _chu(c: dict | None) -> str:
 
 
 def _ket_qua_cham() -> list[dict]:
-    """Kết quả lần chấm gần nhất với các văn bản hợp nhất (data/cham.json)."""
+    """Kết quả lần chấm gần nhất với các văn bản hợp nhất (data/law_store/score.json)."""
     return (store.doc("", "score") or {"ket_qua": []})["ket_qua"]
 
 

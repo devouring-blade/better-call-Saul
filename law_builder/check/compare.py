@@ -94,7 +94,7 @@ def cham(vbhn: dict, cac_vb: list[dict] | None = None) -> dict:
 
 
 def cham_tat_ca(thu_muc: str | Path) -> list[dict]:
-    """Chấm mọi VBHN trong thư mục (mỗi bộ luật một thư mục con), lưu data/cham.json."""
+    """Chấm mọi VBHN trong thư mục (mỗi bộ luật một thư mục con), lưu data/law_store/score.json."""
     kq = [cham(doc_vbhn(f)) for f in sorted(Path(thu_muc).glob("*/*.docx"))]
     kq.sort(key=lambda k: (k["bo_luat"], k["ngay_ky"] or ""))
     store.ghi("", {"so_hieu": "score", "ket_qua": kq})
