@@ -65,8 +65,9 @@ class LuatSu:
 
     def tra_loi(self, hoi_thoai: int, cau_hoi: str, truoc: list | None = None):
         """Trả lời cau_hoi trong cuộc trò chuyện hoi_thoai và sinh ra từng sự kiện:
-        {"loai": "cong_cu", "ten", "dau_vao"} | {"loai": "ket_qua", "ten", "loi"} | {"loai": "tra_loi", "noi_dung"}
+        {"loai": "cong_cu", "ten", "dau_vao", "id"} | {"loai": "ket_qua", "ten", "loi", "id"} | {"loai": "tra_loi", "noi_dung"}
         | {"loai": "file", "duong_dan"} | {"loai": "loi", "noi_dung"}
+        id nối kết quả với lần gọi của nó (các công cụ chạy song song, xong không theo thứ tự); tìm web không có id.
         truoc = các lượt cũ dạng [(vai, văn bản)], dùng khi thread chưa có trí nhớ (hội thoại lưu từ trước, hoặc
         trí nhớ đã bị xóa sau một lượt lỗi)."""
         cau_hinh = {"configurable": {"thread_id": str(hoi_thoai)}, "recursion_limit": 2 * SO_VONG + 1}
@@ -111,7 +112,7 @@ def su_kien(m):
 
 def _ket_qua_cong_cu(m: ToolMessage):
     loi = m.status == "error" or str(m.content).startswith('{"loi"')
-    yield {"loai": "ket_qua", "ten": m.name, "loi": loi}
+    yield {"loai": "ket_qua", "ten": m.name, "loi": loi, "id": m.tool_call_id}
     if m.name == "soan_van_ban" and not loi:
         yield {"loai": "file", "duong_dan": json.loads(m.content)["duong_dan_tai"]}
 
@@ -121,7 +122,7 @@ def _tin_cua_model(m: AIMessage):
         if isinstance(k, dict) and k.get("type") == "server_tool_use":
             yield {"loai": "cong_cu", "ten": k.get("name"), "dau_vao": k.get("input") or {}}
     for g in m.tool_calls:
-        yield {"loai": "cong_cu", "ten": g["name"], "dau_vao": g["args"]}
+        yield {"loai": "cong_cu", "ten": g["name"], "dau_vao": g["args"], "id": g["id"]}
     ly_do = m.response_metadata.get("stop_reason")
     if ly_do == "refusal":
         yield {"loai": "loi", "noi_dung": "Model từ chối trả lời yêu cầu này."}

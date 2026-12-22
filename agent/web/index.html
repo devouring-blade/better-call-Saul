@@ -5,219 +5,291 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Better Call Saul - Luật sư AI</title>
 <style>
-  :root { --nen: #f6f7f9; --the: #fff; --chu: #1d2330; --mo: #5d6677; --vien: #dfe3ea; --nhan: #1f5fbf;
-          --nhan-nhat: #e8f0fc; --do: #b42318; --do-nhat: #fdecea; --xanh: #1d7a46; --xanh-nhat: #e3f4ea; }
+  :root { --nen: #eef2f1; --the: #fff; --chu: #17211f; --mo: #51635e; --vien: #cfd8d5; --nhan: #1e6f5e; --nhan-dam: #175a4c;
+          --nhat: #e0efea; --dam: #12332d; --dam-2: #1f4a42; --tren-dam: #c5d6d1; --do: #a5281b; --do-nhat: #fbe9e7; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.6 "Segoe UI", system-ui, sans-serif; background: var(--nen); color: var(--chu);
-         display: flex; flex-direction: column; height: 100vh; }
-  header { background: #16243d; color: #fff; padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 54px; flex: none; }
-  header b { font-weight: 650; } header span { color: #c9d6ee; font-size: 13px; }
-  header .phai { margin-left: auto; display: flex; align-items: center; gap: 12px; }
-  #than { flex: 1; display: flex; min-height: 0; }
-  #ben { width: 250px; flex: none; background: var(--the); border-right: 1px solid var(--vien); overflow-y: auto; padding: 12px; }
-  #ben button.chinh { width: 100%; margin-bottom: 10px; }
-  .muc { display: flex; align-items: center; border-radius: 8px; padding: 2px 4px 2px 10px; cursor: pointer; font-size: 14px; }
-  .muc:hover { background: var(--nen); } .muc.chon { background: var(--nhan-nhat); }
-  .muc span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 6px 0; }
-  .muc button { border: 0; background: none; color: var(--mo); padding: 4px 8px; visibility: hidden; }
-  .muc:hover button { visibility: visible; }
-  #chinh { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  #khung { flex: 1; overflow-y: auto; padding: 22px 0 10px; }
-  .cua { margin: auto; width: 340px; background: var(--the); border: 1px solid var(--vien); border-radius: 12px; padding: 26px; }
-  .cua h2 { margin: 0 0 4px; font-size: 19px; } .cua form { flex-direction: column; margin-top: 14px; }
-  .cua input { font: inherit; padding: 9px 12px; border: 1px solid var(--vien); border-radius: 8px; }
-  .cua a { color: var(--nhan); cursor: pointer; }
   [hidden] { display: none !important; }
-  @media (max-width: 700px) { #ben { display: none; } }
-  .cot { max-width: 860px; margin: 0 auto; padding: 0 20px; }
-  .tin { margin-bottom: 16px; }
-  .tin.nguoi .bong { background: var(--nhan); color: #fff; margin-left: auto; max-width: 80%; white-space: pre-wrap; }
-  .tin.nguoi { display: flex; }
-  .bong { background: var(--the); border: 1px solid var(--vien); border-radius: 12px; padding: 12px 16px; }
-  .bong h1, .bong h2, .bong h3 { font-size: 16px; margin: 14px 0 6px; } .bong p { margin: 6px 0; }
-  .bong ul, .bong ol { margin: 6px 0; padding-left: 22px; }
-  .buoc { font-size: 13px; color: var(--mo); margin: 2px 0; }
-  .buoc.loi { color: var(--do); }
-  .buoc code { background: #eef1f6; padding: 0 5px; border-radius: 4px; }
-  .file { display: inline-block; margin: 6px 0; padding: 6px 12px; background: var(--xanh-nhat); color: var(--xanh);
-          border-radius: 8px; text-decoration: none; font-weight: 600; }
-  .loi-bong { background: var(--do-nhat); color: var(--do); border-radius: 8px; padding: 10px 14px; }
-  .goi-y { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .goi-y button { text-align: left; }
-  footer { flex: none; background: var(--nen); padding: 10px 0 18px; }
-  form { display: flex; gap: 10px; }
-  textarea { flex: 1; font: inherit; padding: 10px 12px; border: 1px solid var(--vien); border-radius: 10px;
-             resize: none; height: 64px; background: #fff; }
-  button { font: inherit; font-size: 14px; border: 1px solid var(--vien); background: #fff; padding: 6px 14px;
-           border-radius: 8px; cursor: pointer; color: var(--chu); }
-  button.chinh { background: var(--nhan); border-color: var(--nhan); color: #fff; }
-  button:disabled { opacity: .5; cursor: default; }
+  body { margin: 0; height: 100vh; font: 15px/1.65 "Segoe UI", system-ui, sans-serif; background: var(--nen); color: var(--chu); }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  :focus-visible { outline: 2px solid var(--nhan); outline-offset: 2px; }
+  svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chinh { background: var(--nhan); color: #fff; border-radius: 10px; padding: 9px 16px; font-weight: 600; }
+  .chinh:hover:not(:disabled) { background: var(--nhan-dam); }
   .mo { color: var(--mo); font-size: 13px; }
-  a.luat { color: var(--nhan); text-decoration: underline dotted; text-underline-offset: 3px; }
-  a.luat:hover { text-decoration-style: solid; }
+
+  /* đăng nhập, đổi mật khẩu */
+  .cua { height: 100vh; display: grid; place-content: center; background: var(--dam); }
+  .cua > div { width: 360px; max-width: calc(100vw - 32px); background: var(--the); border-radius: 16px; padding: 28px; }
+  .cua h1 { margin: 0; font-size: 22px; } .cua h2 { margin: 20px 0 10px; font-size: 16px; } .cua p { margin: 14px 0 0; }
+  .cua form { display: grid; gap: 10px; }
+  .cua input { padding: 10px 12px; border: 1px solid var(--vien); border-radius: 10px; }
+  .cua p button { color: var(--nhan); font-weight: 600; }
+
+  /* khung chính: thanh bên và cuộc trò chuyện */
+  #than { height: 100vh; display: flex; }
+  #ben { width: 264px; flex: none; display: flex; flex-direction: column; background: var(--dam); color: var(--tren-dam); padding: 18px 12px 12px; }
+  #ben :focus-visible { outline-color: #fff; }
+  #ben h1 { margin: 0 8px; font-size: 18px; color: #fff; } #ben h1 + div { margin: 0 8px 16px; font-size: 13px; }
+  #moi { display: flex; align-items: center; gap: 8px; }
+  #cac-ht { flex: 1; overflow-y: auto; margin: 14px 0; } #cac-ht p { margin: 0 8px; font-size: 13px; }
+  .muc { display: flex; align-items: center; border-radius: 8px; }
+  .muc:hover, .muc.chon { background: var(--dam-2); } .muc.chon { color: #fff; }
+  .muc .ten { flex: 1; min-width: 0; padding: 7px 10px; text-align: left; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .muc .xoa { padding: 6px 8px; opacity: 0; } .muc:hover .xoa, .muc .xoa:focus-visible { opacity: 1; } .muc .xoa svg { width: 15px; height: 15px; display: block; }
+  #tk { border-top: 1px solid var(--dam-2); padding: 12px 8px 0; font-size: 13px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  #tk b { flex-basis: 100%; color: #fff; font-size: 14px; overflow: hidden; text-overflow: ellipsis; } #tk button:hover { color: #fff; }
+  #chinh { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #dau { display: none; }
+  #khung { flex: 1; overflow-y: auto; padding: 28px 0 12px; scrollbar-width: thin; }
+  .cot { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+
+  /* lời chào */
+  #loi-chao { padding-top: 9vh; } #loi-chao h2 { margin: 0 0 6px; font-size: 26px; line-height: 1.3; } #loi-chao > p { margin: 0 0 22px; color: var(--mo); max-width: 62ch; }
+  .goi-y { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .goi-y button { text-align: left; background: var(--the); border: 1px solid var(--vien); border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; justify-content: flex-start; }
+  .goi-y button:hover { border-color: var(--nhan); } .goi-y b { color: var(--nhan); margin-bottom: 2px; }
+
+  /* câu hỏi và câu trả lời */
+  .hoi { width: fit-content; max-width: 78%; margin: 0 0 14px auto; padding: 10px 16px; background: var(--nhan); color: #fff; border-radius: 16px 16px 4px 16px; white-space: pre-wrap; overflow-wrap: anywhere; scroll-margin-top: 20px; }
+  .dap { background: var(--the); border-radius: 16px; padding: 16px 22px 18px; margin-bottom: 26px; overflow-wrap: anywhere; }
+  .tra summary { display: flex; align-items: center; gap: 8px; color: var(--mo); font-size: 14px; cursor: pointer; list-style: none; }
+  .tra summary::-webkit-details-marker { display: none; } .tra summary:hover { color: var(--chu); }
+  .tra summary span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tra .mui { width: 15px; height: 15px; transition: transform .15s; } .tra[open] .mui { transform: rotate(90deg); }
+  .tra .trang { width: 16px; height: 16px; color: var(--nhan); }
+  .dang .tra .trang { border: 2px solid var(--vien); border-top-color: var(--nhan); border-radius: 50%; animation: quay .9s linear infinite; } .dang .tra .trang path { display: none; }
+  @keyframes quay { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) { .dang .tra .trang { animation-duration: 4s; } .tra .mui { transition: none; } }
+  .tra ol { margin: 8px 0 0; padding: 0 0 0 24px; list-style: none; font-size: 13px; color: var(--mo); }
+  .tra li { padding: 2px 0; } .tra li b { font-weight: 600; color: var(--chu); } .tra li.hong, .tra li.hong b { color: var(--do); }
+  .chu { font-size: 15.5px; } .chu > :first-child { margin-top: 14px; } .tra[hidden] + .chu > :first-child { margin-top: 0; } .chu > :last-child { margin-bottom: 0; }
+  .chu h3 { font-size: 17px; line-height: 1.4; margin: 22px 0 6px; color: var(--nhan-dam); } .chu p { margin: 8px 0; }
+  .chu ul, .chu ol { margin: 8px 0; padding-left: 24px; } .chu li { margin: 5px 0; } .chu li::marker { color: var(--nhan); font-weight: 600; }
+  .chu hr { border: 0; border-top: 1px solid var(--vien); margin: 18px 0; }
+  .chu .bang { overflow-x: auto; } .chu table { border-collapse: collapse; font-size: 14px; } .chu td, .chu th { border-bottom: 1px solid var(--vien); padding: 6px 12px 6px 0; text-align: left; vertical-align: top; }
+  a.luat { color: var(--nhan); font-weight: 600; text-decoration: none; } a.luat:hover { text-decoration: underline; }
+  .can-cu { border-top: 1px solid var(--vien); margin-top: 18px; padding-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .can-cu span { margin-right: 4px; } .can-cu a.luat { background: var(--nhat); color: #12473b; font-size: 13px; padding: 2px 11px; border-radius: 12px; }
+  .file { display: inline-flex; align-items: center; gap: 8px; margin: 16px 10px 0 0; text-decoration: none; }
+  .loi { background: var(--do-nhat); color: var(--do); border-radius: 10px; padding: 10px 14px; margin-top: 12px; } .cua .loi { margin: 0; font-size: 14px; }
+
+  /* ô nhập */
+  footer.cot { flex: none; width: 100%; padding-top: 4px; padding-bottom: 14px; } footer .mo { text-align: center; margin-top: 8px; }
+  #f { display: flex; align-items: flex-end; gap: 8px; background: var(--the); border: 1px solid var(--vien); border-radius: 24px; padding: 7px 7px 7px 18px; }
+  #f:focus-within { border-color: var(--nhan); }
+  #o { flex: 1; border: 0; outline: 0; background: none; resize: none; height: 36px; max-height: 180px; padding: 6px 0; line-height: 24px; } #o::placeholder { color: #66756f; }
+  #gui { width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-content: center; flex: none; }
+
+  @media (max-width: 760px) {
+    #dau { display: flex; align-items: center; gap: 12px; background: var(--dam); color: #fff; padding: 10px 16px; font-weight: 600; } #dau button { display: grid; }
+    #ben { position: fixed; inset: 0 auto 0 0; z-index: 1; transform: translateX(-100%); visibility: hidden; } .mo-ben #ben { transform: none; visibility: visible; }
+    .mo-ben #chinh::after { content: ""; position: fixed; inset: 0; background: rgba(10, 25, 22, .5); }
+    .cot { padding-left: 14px; padding-right: 14px; } .hoi { max-width: 90%; } .dap { padding: 14px 16px 16px; } #loi-chao { padding-top: 2vh; } .muc .xoa { opacity: 1; }
+  }
 </style>
 </head>
 <body>
-<header><b>Better Call Saul</b><span>Luật sư AI · Hình sự · Dân sự · Tố tụng</span>
-  <div class="phai" id="tk" hidden><span id="ten"></span><button id="doi-mk">Đổi mật khẩu</button><button id="thoat">Đăng xuất</button></div></header>
-<div id="cua" class="cua" hidden>
+<div id="cua" class="cua" hidden><div>
+  <h1>Better Call Saul</h1>
+  <div class="mo">Luật sư AI về hình sự, dân sự và tố tụng</div>
   <h2 id="cua-ten">Đăng nhập</h2>
-  <div class="mo">Mỗi tài khoản có các cuộc trò chuyện riêng, lưu lại để xem sau.</div>
   <form id="fc">
-    <input id="c-ten" placeholder="Tên đăng nhập" autocomplete="username" required>
-    <input id="c-mk" type="password" placeholder="Mật khẩu (ít nhất 8 ký tự)" autocomplete="current-password" required>
-    <div class="loi-bong" id="c-loi" hidden></div>
+    <input id="c-ten" placeholder="Tên đăng nhập" aria-label="Tên đăng nhập" autocomplete="username" required>
+    <input id="c-mk" type="password" placeholder="Mật khẩu (ít nhất 8 ký tự)" aria-label="Mật khẩu" autocomplete="current-password" required>
+    <div class="loi" id="c-loi" role="alert" hidden></div>
     <button class="chinh" id="c-gui">Đăng nhập</button>
   </form>
-  <p class="mo"><span id="c-hoi">Chưa có tài khoản?</span> <a id="c-doi">Đăng ký</a></p>
-</div>
-<div id="cua-mk" class="cua" hidden>
-  <h2>Đổi mật khẩu</h2>
-  <form id="fm">
-    <input id="m-cu" type="password" placeholder="Mật khẩu hiện tại" autocomplete="current-password" required>
-    <input id="m-moi" type="password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" autocomplete="new-password" required>
-    <div class="loi-bong" id="m-loi" hidden></div>
+  <p class="mo"><span id="c-hoi">Chưa có tài khoản?</span> <button id="c-doi">Đăng ký</button></p>
+</div></div>
+
+<div id="cua-mk" class="cua" hidden><div>
+  <h1>Đổi mật khẩu</h1>
+  <form id="fm" style="margin-top: 16px">
+    <input id="m-cu" type="password" placeholder="Mật khẩu hiện tại" aria-label="Mật khẩu hiện tại" autocomplete="current-password" required>
+    <input id="m-moi" type="password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" aria-label="Mật khẩu mới" autocomplete="new-password" required>
+    <div class="loi" id="m-loi" role="alert" hidden></div>
     <button class="chinh">Đổi mật khẩu</button>
   </form>
-  <p class="mo"><a id="m-huy">Quay lại</a></p>
-</div>
-<div id="than" hidden>
-  <aside id="ben"><button class="chinh" id="moi">Cuộc trò chuyện mới</button><div id="cac-ht"></div></aside>
-  <div id="chinh">
-    <div id="khung"><div class="cot" id="ds"></div></div>
-    <footer><div class="cot">
-      <form id="f"><textarea id="o" placeholder="Nhập câu hỏi... (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
-      <button class="chinh" id="gui">Gửi</button></form>
-      <div class="mo">Tư vấn tham khảo do AI tạo ra, có thể sai sót. Vụ việc quan trọng nên gặp luật sư trực tiếp.</div>
-    </div></footer>
-  </div>
-</div>
-<template id="chao"><div class="tin"><div class="bong">
-  Chào bạn. Hãy kể vụ việc của bạn (ai, làm gì, khi nào, thiệt hại ra sao). Tôi sẽ tra Bộ luật Hình sự, Tố tụng hình
-  sự, Dân sự, Tố tụng dân sự 2015 và các Nghị quyết hướng dẫn, rồi tư vấn kèm căn cứ pháp lý. Tôi cũng có thể tính
-  thời hạn, tiền lãi và soạn đơn từ ra file Word.
-  <div class="goi-y">
-    <button>Em trai tôi 17 tuổi phá khóa lấy chiếc xe máy trị giá 25 triệu nhưng bị bắt ngay. Em tôi sẽ bị xử lý thế nào?</button>
-    <button>Tôi cho bạn vay 200 triệu từ 01/03/2024, hẹn 6 tháng trả, lãi 2%/tháng, đến nay chưa trả. Tôi khởi kiện được không và đòi lãi bao nhiêu?</button>
-    <button>Soạn giúp tôi đơn khởi kiện đòi lại tiền đặt cọc mua nhà 50 triệu mà bên bán không chịu trả.</button>
-  </div>
-</div></div></template>
-<script>
-const TEN = {tim_dieu_luat: "Tìm Điều luật", doc_dieu_luat: "Đọc Điều luật", lich_su_dieu_luat: "Xem lịch sử sửa đổi",
-  dieu_lien_quan: "Xem Điều liên quan", muc_luc: "Xem mục lục", tim_van_ban_huong_dan: "Tìm văn bản hướng dẫn",
-  doc_van_ban_huong_dan: "Đọc văn bản hướng dẫn", tinh_ngay: "Tính ngày", tinh_lai: "Tính lãi",
-  soan_van_ban: "Soạn văn bản", web_search: "Tìm trên web", code_execution: "Lọc kết quả web", dieu_di_kem: "Xem Điều đi kèm", so_sanh_dieu: "So sánh bản cũ và mới"};
-// Trích dẫn trong câu trả lời thành link mở toàn văn trên web kho luật (phần 1, cổng 8001)
-const KHO = "http://127.0.0.1:8001";
-const SO_HIEU = {"blhs": "100/2015/QH13", "bộ luật hình sự": "100/2015/QH13", "bltths": "101/2015/QH13",
-  "bộ luật tố tụng hình sự": "101/2015/QH13", "blds": "91/2015/QH13", "bộ luật dân sự": "91/2015/QH13",
-  "blttds": "92/2015/QH13", "bộ luật tố tụng dân sự": "92/2015/QH13"};
-const NGAN = {"100/2015/QH13": "BLHS", "101/2015/QH13": "BLTTHS", "91/2015/QH13": "BLDS", "92/2015/QH13": "BLTTDS"};
-let ngayDoc = {};   // "BLHS-173" -> ngày mà agent đã đọc bản của Điều đó trong câu trả lời đang hiện
-function lienKet(t) {   // t đã esc
-  return t.replace(/Điều (\d+[a-z]?)(\s+(?:của\s+)?)(BLTTHS|BLTTDS|BLHS|BLDS|Bộ luật Tố tụng hình sự|Bộ luật Tố tụng dân sự|Bộ luật Hình sự|Bộ luật Dân sự)/gi,
-    (m, so, giua, bo) => {
-      const sh = SO_HIEU[bo.toLowerCase()], ngay = ngayDoc[`${NGAN[sh]}-${so}`];
-      const url = `${KHO}/dieu?bo_luat=${encodeURIComponent(sh)}&so=${so}` + (ngay ? `&ngay=${ngay}` : "");
-      return `<a class="luat" target="_blank" href="${url}" title="Mở toàn văn${ngay ? " (bản ngày " + ngay + ")" : ""}">${m}</a>`;
-    })
-    .replace(/\b(\d{1,3}\/\d{4}\/NQ-HĐTP)/g,
-      (m) => `<a class="luat" target="_blank" href="${KHO}/van-ban?so=${encodeURIComponent(m)}">${m}</a>`);
-}
-let hoiThoai = null;   // id cuộc trò chuyện đang mở; null = chưa gửi câu nào
-const ds = document.getElementById("ds"), o = document.getElementById("o"), gui = document.getElementById("gui");
+  <p class="mo"><button id="m-huy">Quay lại</button></p>
+</div></div>
 
-function esc(s) { return s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
-function md(s) {   // markdown tối thiểu: đề mục, danh sách, in đậm, nghiêng
-  const dong = esc(s).split("\n"); let html = "", ds = null;
-  const inl = t => lienKet(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|\W)\*(.+?)\*(?=\W|$)/g, "$1<i>$2</i>");
-  for (const d of dong) {
-    let m;
-    if ((m = d.match(/^\s*[-*]\s+(.*)/)) || (m = d.match(/^\s*\d+[.)]\s+(.*)/))) {
-      const loai = /^\s*\d/.test(d) ? "ol" : "ul";
-      if (ds !== loai) { if (ds) html += `</${ds}>`; html += `<${loai}>`; ds = loai; }
-      html += `<li>${inl(m[1])}</li>`; continue;
-    }
-    if (ds) { html += `</${ds}>`; ds = null; }
-    if ((m = d.match(/^(#{1,4})\s+(.*)/))) html += `<h3>${inl(m[2])}</h3>`;
-    else if (d.trim()) html += `<p>${inl(d)}</p>`;
-  }
-  return html + (ds ? `</${ds}>` : "");
-}
-function them(lop, html) {
-  const t = document.createElement("div"); t.className = "tin " + lop; t.innerHTML = html; ds.appendChild(t);
-  document.getElementById("khung").scrollTop = 1e9; return t;
-}
-function moTa(su) {
-  const v = su.dau_vao || {};
-  if (su.ten === "doc_dieu_luat" || su.ten === "lich_su_dieu_luat" || su.ten === "dieu_lien_quan")
-    return `Điều ${v.so_dieu} ${v.bo_luat}` + (v.ngay ? ` (ngày ${v.ngay})` : "");
-  if (su.ten === "so_sanh_dieu")
-    return `Điều ${v.so_dieu} ${v.bo_luat}: ngày ${v.ngay_cu} → ${v.ngay_moi || "hôm nay"}`;
-  return v.cau_hoi || v.query || v.truy_van || v.so_hieu || v.tieu_de || v.bo_luat || "";
-}
-function ve(khung, su) {   // vẽ một sự kiện của lượt trả lời; dùng cả lúc đang trả lời và lúc mở lại hội thoại cũ
-  if (su.loai === "cong_cu" && su.ten === "doc_dieu_luat" && su.dau_vao && su.dau_vao.ngay)
-    ngayDoc[`${String(su.dau_vao.bo_luat).toUpperCase()}-${String(su.dau_vao.so_dieu).match(/\d+[a-z]?/)}`] = su.dau_vao.ngay;
-  if (su.loai === "cong_cu") khung.insertAdjacentHTML("beforeend",
-    `<div class="buoc">🔎 ${TEN[su.ten] || su.ten}: <code>${lienKet(esc(String(moTa(su)).slice(0, 120)))}</code></div>`);
-  else if (su.loai === "ket_qua" && su.loi) khung.insertAdjacentHTML("beforeend",
-    `<div class="buoc loi">${TEN[su.ten] || su.ten}: không có kết quả</div>`);
-  else if (su.loai === "file") khung.insertAdjacentHTML("beforeend",
-    `<a class="file" href="${su.duong_dan}">📄 Tải văn bản Word</a>`);
-  else if (su.loai === "tra_loi") khung.insertAdjacentHTML("beforeend", md(su.noi_dung));
-  else if (su.loai === "loi") khung.insertAdjacentHTML("beforeend", `<div class="loi-bong">${esc(su.noi_dung)}</div>`);
-}
+<div id="than" hidden>
+  <aside id="ben">
+    <h1>Better Call Saul</h1><div>Luật sư AI</div>
+    <button class="chinh" id="moi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Trò chuyện mới</button>
+    <nav id="cac-ht" aria-label="Các cuộc trò chuyện"></nav>
+    <div id="tk"><b id="ten"></b><button id="doi-mk">Đổi mật khẩu</button><button id="thoat">Đăng xuất</button></div>
+  </aside>
+  <main id="chinh">
+    <div id="dau"><button id="nut-ben" aria-label="Mở danh sách trò chuyện"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>Better Call Saul</div>
+    <div id="khung"><div class="cot" id="ds"></div></div>
+    <footer class="cot">
+      <form id="f"><textarea id="o" rows="1" placeholder="Nhập câu hỏi" aria-label="Câu hỏi"></textarea>
+        <button class="chinh" id="gui" aria-label="Gửi"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+      <div class="mo">Tư vấn tham khảo do AI tạo ra, có thể sai sót. Vụ việc quan trọng nên gặp luật sư trực tiếp.</div>
+    </footer>
+  </main>
+</div>
+
+<template id="chao"><div id="loi-chao">
+  <h2>Kể vụ việc của bạn</h2>
+  <p>Ai, làm gì, khi nào, thiệt hại ra sao. Câu trả lời dựa trên Bộ luật Hình sự, Dân sự, hai Bộ luật Tố tụng 2015 và
+    các nghị quyết hướng dẫn, kèm căn cứ để bạn đối chiếu.</p>
+  <div class="goi-y">
+    <button data-cau="Tôi trộm chiếc xe máy trị giá 25 triệu rồi bán được 8 triệu, sau đó ra đầu thú và trả lại tiền. Tôi bị xử lý thế nào?"><b>Hình sự</b>Trộm xe máy 25 triệu, đã ra đầu thú và trả lại tiền thì bị xử lý thế nào?</button>
+    <button data-cau="Tôi cho bạn vay 200 triệu từ 01/03/2024, hẹn 6 tháng trả, lãi 2%/tháng, đến nay chưa trả. Tôi khởi kiện được không và đòi lãi bao nhiêu?"><b>Dân sự</b>Cho bạn vay 200 triệu quá hạn chưa trả, khởi kiện và đòi lãi được bao nhiêu?</button>
+    <button data-cau="Soạn giúp tôi đơn khởi kiện đòi lại tiền đặt cọc mua nhà 50 triệu mà bên bán không chịu trả."><b>Soạn đơn</b>Viết đơn khởi kiện đòi lại 50 triệu tiền đặt cọc mua nhà, tải về file Word</button>
+  </div>
+</div></template>
+
+<script>
+const $ = id => document.getElementById(id);
+const ds = $("ds"), o = $("o"), gui = $("gui");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const goi = (duong, phuongThuc = "GET", than) => fetch(duong, {method: phuongThuc,
   headers: than ? {"Content-Type": "application/json"} : {}, body: than ? JSON.stringify(than) : undefined});
+let hoiThoai = null;   // id cuộc trò chuyện đang mở; null = chưa gửi câu nào
+
+// ---------- trích dẫn: "Điều 173 BLHS" thành link mở toàn văn trên trang kho luật (law_builder, cổng 8001) ----------
+const KHO = "http://127.0.0.1:8001";
+const SO_HIEU = {BLHS: "100/2015/QH13", BLTTHS: "101/2015/QH13", BLDS: "91/2015/QH13", BLTTDS: "92/2015/QH13"};
+const TEN_DAY_DU = {"bộ luật hình sự": "BLHS", "bộ luật tố tụng hình sự": "BLTTHS", "bộ luật dân sự": "BLDS", "bộ luật tố tụng dân sự": "BLTTDS"};
+const linkDieu = (so, bo, ngay, chu) => `<a class="luat" target="_blank" href="${KHO}/dieu?bo=${encodeURIComponent(SO_HIEU[bo])}&so=${so}${
+  ngay ? "&ngay=" + ngay : ""}" title="Mở toàn văn${ngay ? " (bản ngày " + ngay + ")" : ""}">${chu}</a>`;
+function lienKet(t, ngayDoc = {}) {   // t đã esc; ngayDoc: "BLHS-173" -> ngày của bản mà agent đã đọc
+  return t.replace(/Điều (\d+[a-z]?)\s+(?:của\s+)?(BLTTHS|BLTTDS|BLHS|BLDS|Bộ luật Tố tụng hình sự|Bộ luật Tố tụng dân sự|Bộ luật Hình sự|Bộ luật Dân sự)/gi,
+    (m, so, bo) => { const b = TEN_DAY_DU[bo.toLowerCase()] || bo.toUpperCase(); return linkDieu(so, b, ngayDoc[`${b}-${so}`], m); });
+}
+
+function md(s, ngayDoc) {   // markdown tối thiểu: đề mục, danh sách, bảng, đường kẻ, in đậm, nghiêng
+  let html = "", mo = "";   // mo = thẻ danh sách hoặc bảng đang mở
+  const inl = t => lienKet(t, ngayDoc).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|\W)\*(.+?)\*(?=\W|$)/g, "$1<i>$2</i>");
+  const vao = the => { if (mo === the) return; html += {ul: "</ul>", ol: "</ol>", table: "</table></div>", "": ""}[mo]
+    + {ul: "<ul>", ol: "<ol>", table: '<div class="bang"><table>', "": ""}[the]; mo = the; };
+  for (const d of esc(s).split("\n")) {
+    let m;
+    if (!d.trim()) continue;
+    if (/^\s*([-*_])\s*(\1\s*){2,}$/.test(d)) { vao(""); html += "<hr>"; }
+    else if ((m = d.match(/^\s*[-*]\s+(.*)/))) { vao("ul"); html += `<li>${inl(m[1])}</li>`; }
+    else if ((m = d.match(/^\s*(\d+)[.)]\s+(.*)/))) { vao("ol"); html += `<li value="${m[1]}">${inl(m[2])}</li>`; }
+    else if ((m = d.match(/^\s*\|(.*)\|\s*$/))) {
+      if (/^[\s|:-]+$/.test(m[1])) continue;
+      const o = mo === "table" ? "td" : "th"; vao("table");
+      html += `<tr>${m[1].split("|").map(c => `<${o}>${inl(c.trim())}</${o}>`).join("")}</tr>`;
+    }
+    else if ((m = d.match(/^#{1,6}\s+(.*)/))) { vao(""); html += `<h3>${inl(m[1])}</h3>`; }
+    else { vao(""); html += `<p>${inl(d)}</p>`; }
+  }
+  vao(""); return html;
+}
+
+// ---------- một lượt trả lời ----------
+const TEN = {tim_dieu_luat: "Tìm Điều luật", doc_dieu_luat: "Đọc", lich_su_dieu_luat: "Xem lịch sử sửa đổi",
+  so_sanh_dieu: "So sánh bản cũ và mới", dieu_lien_quan: "Xem Điều dẫn chiếu của", dieu_di_kem: "Xem Điều hay áp dụng cùng", muc_luc: "Xem mục lục",
+  tim_van_ban_huong_dan: "Tìm văn bản hướng dẫn", doc_van_ban_huong_dan: "Đọc văn bản hướng dẫn", tinh_ngay: "Tính ngày",
+  tinh_lai: "Tính lãi", soan_van_ban: "Soạn văn bản", web_search: "Tìm trên web", code_execution: "Lọc kết quả web"};
+const soDieu = v => (String(v.so_dieu).match(/\d+[a-z]?/) || [""])[0];
+function moTa(v) {   // đầu vào của công cụ thành vài chữ
+  if (v.so_dieu) return `Điều ${soDieu(v)} ${String(v.bo_luat || "").toUpperCase()}` + (v.ngay_cu ? `, ngày ${v.ngay_cu} và ${v.ngay_moi || "hôm nay"}` : v.ngay ? `, bản ngày ${v.ngay}` : "");
+  return String(v.cau_hoi || v.query || v.truy_van || v.so_hieu || v.tieu_de || [v.chuong, v.bo_luat].filter(Boolean).join(" ") || "").slice(0, 160);
+}
+
+class LuotTraLoi {   // vẽ các sự kiện của một lượt; dùng cả lúc đang trả lời và lúc mở lại cuộc trò chuyện cũ
+  constructor(dangChay) {
+    this.o = document.createElement("div"); this.o.className = "dap" + (dangChay ? " dang" : "");
+    this.o.innerHTML = `<details class="tra"><summary><svg class="trang" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><span></span>
+      <svg class="mui" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></summary><ol></ol></details><div class="chu"></div>`;
+    ds.appendChild(this.o);
+    [this.tom, this.buoc, this.chu] = ["summary span", "ol", ".chu"].map(x => this.o.querySelector(x));
+    this.cho = new Map(); this.doc = new Map(); this.ngayDoc = {}; this.file = []; this.soBuoc = 0;
+    if (dangChay) { this.luc = Date.now(); this.viec = "Đang suy nghĩ"; this.dem = setInterval(() => this.dangLam(), 1000); this.dangLam(); }
+  }
+  dangLam(viec) { if (viec) this.viec = viec; if (this.dem) this.tom.textContent = `${Math.round((Date.now() - this.luc) / 1000)} giây · ${this.viec}`; }
+  them(su) {
+    if (su.loai === "cong_cu") {
+      const v = su.dau_vao || {}, ten = TEN[su.ten] || su.ten, li = document.createElement("li");
+      li.innerHTML = `<b>${esc(ten)}</b> ${lienKet(esc(moTa(v)))}`; this.buoc.appendChild(li); this.soBuoc++;
+      if (su.id) this.cho.set(su.id, li);
+      if (su.id && su.ten === "doc_dieu_luat" && SO_HIEU[String(v.bo_luat).toUpperCase()]) {
+        const ma = `${String(v.bo_luat).toUpperCase()}-${soDieu(v)}`;
+        this.doc.set(su.id, ma); if (v.ngay) this.ngayDoc[ma] = v.ngay;
+      }
+      this.dangLam(`${ten} ${moTa(v)}`);
+    } else if (su.loai === "ket_qua") {
+      if (su.loi) { const li = this.cho.get(su.id) || this.buoc.lastChild; this.doc.delete(su.id);
+        if (li) { li.classList.add("hong"); li.append(" (không có kết quả)"); } }
+      this.cho.delete(su.id); if (!this.cho.size) this.dangLam("Đang suy nghĩ");
+    }
+    else if (su.loai === "tra_loi") this.chu.insertAdjacentHTML("beforeend", md(su.noi_dung, this.ngayDoc));
+    else if (su.loai === "file") this.file.push(su.duong_dan);
+    else if (su.loai === "loi") this.chu.insertAdjacentHTML("beforeend", `<div class="loi" role="alert">${esc(su.noi_dung)}</div>`);
+  }
+  xong() {   // file chỉ tải được sau khi lượt trả lời đã lưu, nên nút tải hiện ở đây
+    clearInterval(this.dem); this.o.classList.remove("dang");
+    const cac = [...new Set(this.doc.values())];
+    this.o.querySelector(".tra").hidden = !this.soBuoc;
+    this.tom.textContent = `Đã tra cứu ${this.soBuoc} bước` + (cac.length ? `, đọc ${cac.length} Điều luật` : "");
+    if (cac.length) this.o.insertAdjacentHTML("beforeend", `<div class="can-cu"><span class="mo">Các Điều đã đọc</span>${
+      cac.map(ma => { const [bo, so] = ma.split("-"); return linkDieu(so, bo, this.ngayDoc[ma], `Điều ${so} ${bo}`); }).join("")}</div>`);
+    for (const f of this.file) this.o.insertAdjacentHTML("beforeend",
+      `<a class="chinh file" href="${esc(f)}"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Tải văn bản Word</a>`);
+  }
+}
+function themCauHoi(cau) {
+  const t = document.createElement("div"); t.className = "hoi"; t.textContent = cau; ds.appendChild(t); return t;
+}
+
 async function hoi(cau) {
   if (!hoiThoai) ds.innerHTML = "";
-  them("nguoi", `<div class="bong">${esc(cau)}</div>`);
-  const khung = them("", `<div class="bong"><div class="buoc">Đang suy nghĩ...</div></div>`).firstChild;
-  gui.disabled = true; ngayDoc = {};
+  const cauHoi = themCauHoi(cau), luot = new LuotTraLoi(true);
+  luot.o.scrollIntoView({block: "end"}); gui.disabled = true;
   try {
     const r = await goi("/api/chat", "POST", {hoi_thoai: hoiThoai, cau_hoi: cau});
     if (r.status === 401) return location.reload();
+    if (!r.ok) throw new Error((await r.json()).detail || r.status);
     const doc = r.body.getReader(), giai = new TextDecoder(); let du = "";
-    khung.innerHTML = "";
     while (true) {
       const {value, done} = await doc.read(); if (done) break;
       du += giai.decode(value, {stream: true});
       let i; while ((i = du.indexOf("\n")) >= 0) {
         const su = JSON.parse(du.slice(0, i)); du = du.slice(i + 1);
         if (su.loai === "hoi_thoai") { if (!hoiThoai) { hoiThoai = su.id; taiDanhSach(); } }
-        else ve(khung, su);
-        document.getElementById("khung").scrollTop = 1e9;
+        else luot.them(su);
       }
     }
-  } catch (e) { khung.insertAdjacentHTML("beforeend", `<div class="loi-bong">Mất kết nối: ${esc(String(e))}</div>`); }
-  gui.disabled = false; o.focus();
+  } catch (e) { luot.them({loai: "loi", noi_dung: "Mất kết nối với máy chủ: " + e.message}); }
+  luot.xong(); cauHoi.scrollIntoView({block: "start"}); gui.disabled = false; o.focus();
 }
+
+// ---------- các cuộc trò chuyện ----------
+const dongBen = () => $("than").classList.remove("mo-ben");
 function moMoi() {
-  hoiThoai = null; ds.innerHTML = ""; ds.appendChild(document.getElementById("chao").content.cloneNode(true));
-  ds.querySelectorAll(".goi-y button").forEach(b => b.onclick = () => { if (!gui.disabled) hoi(b.textContent); });
-  document.querySelectorAll(".muc").forEach(m => m.classList.remove("chon")); o.focus();
+  hoiThoai = null; ds.innerHTML = ""; ds.appendChild($("chao").content.cloneNode(true));
+  ds.querySelectorAll(".goi-y button").forEach(b => b.onclick = () => { if (!gui.disabled) hoi(b.dataset.cau); });
+  document.querySelectorAll(".muc").forEach(m => m.classList.remove("chon")); dongBen(); o.focus();
 }
 async function mo(id) {   // mở lại một cuộc trò chuyện đã lưu
   if (gui.disabled) return;
-  const tin = await (await goi(`/api/hoi-thoai/${id}`)).json();
+  const tin = await (await goi(`/api/hoi-thoai/${id}`)).json(); let cauCuoi;
   hoiThoai = id; ds.innerHTML = "";
   for (const t of tin) {
-    if (t.vai === "nguoi") { them("nguoi", `<div class="bong">${esc(t.noi_dung)}</div>`); continue; }
-    const khung = them("", `<div class="bong"></div>`).firstChild; ngayDoc = {};
-    t.noi_dung.forEach(su => ve(khung, su));
+    if (t.vai === "nguoi") { cauCuoi = themCauHoi(t.noi_dung); continue; }
+    const luot = new LuotTraLoi(false); t.noi_dung.forEach(su => luot.them(su)); luot.xong();
   }
   document.querySelectorAll(".muc").forEach(m => m.classList.toggle("chon", +m.dataset.id === id));
+  dongBen(); if (cauCuoi) cauCuoi.scrollIntoView({block: "start"});
 }
 async function taiDanhSach() {
-  const cac = await (await goi("/api/hoi-thoai")).json(), hop = document.getElementById("cac-ht");
+  const cac = await (await goi("/api/hoi-thoai")).json(), hop = $("cac-ht");
   hop.innerHTML = cac.map(h => `<div class="muc${h.id === hoiThoai ? " chon" : ""}" data-id="${h.id}">
-    <span title="${esc(h.tieu_de)}">${esc(h.tieu_de)}</span><button title="Xóa cuộc trò chuyện">✕</button></div>`).join("")
-    || `<div class="mo">Chưa có cuộc trò chuyện nào.</div>`;
+    <button class="ten" title="${esc(h.tieu_de)}">${esc(h.tieu_de)}</button><button class="xoa" aria-label="Xóa cuộc trò chuyện">
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("") || "<p>Các câu bạn hỏi sẽ nằm ở đây.</p>";
   hop.querySelectorAll(".muc").forEach(m => {
     const id = +m.dataset.id;
-    m.querySelector("span").onclick = () => mo(id);
-    m.querySelector("button").onclick = async () => {
+    m.querySelector(".ten").onclick = () => mo(id);
+    m.querySelector(".xoa").onclick = async () => {
       if (gui.disabled || !confirm("Xóa cuộc trò chuyện này? Không khôi phục được.")) return;
       await goi(`/api/hoi-thoai/${id}`, "DELETE");
       if (hoiThoai === id) moMoi();
@@ -225,49 +297,48 @@ async function taiDanhSach() {
     };
   });
 }
-// ---------- đăng nhập ----------
+$("moi").onclick = () => { if (!gui.disabled) moMoi(); };
+$("nut-ben").onclick = e => { e.stopPropagation(); $("than").classList.add("mo-ben"); };
+$("chinh").onclick = dongBen;
+
+// ---------- ô nhập: Enter để gửi, Shift+Enter xuống dòng ----------
+const chinhCao = () => { o.style.height = "36px"; o.style.height = Math.min(o.scrollHeight, 180) + "px"; };
+o.oninput = chinhCao;
+o.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("f").requestSubmit(); } };
+$("f").onsubmit = e => { e.preventDefault(); const c = o.value.trim(); if (c && !gui.disabled) { o.value = ""; chinhCao(); hoi(c); } };
+
+// ---------- tài khoản ----------
 let dangKy = false;
-function doiCua() {
-  document.getElementById("cua-ten").textContent = document.getElementById("c-gui").textContent = dangKy ? "Đăng ký" : "Đăng nhập";
-  document.getElementById("c-hoi").textContent = dangKy ? "Đã có tài khoản?" : "Chưa có tài khoản?";
-  document.getElementById("c-doi").textContent = dangKy ? "Đăng nhập" : "Đăng ký";
-  document.getElementById("c-mk").autocomplete = dangKy ? "new-password" : "current-password";
-  document.getElementById("c-loi").hidden = true;
+async function guiCua(duong, than, oLoi) {   // trả JSON, hoặc null và hiện lỗi ở oLoi
+  const r = await goi(duong, "POST", than), kq = await r.json();
+  oLoi.hidden = r.ok; if (r.ok) return kq;
+  oLoi.textContent = typeof kq.detail === "string" ? kq.detail : "Không thực hiện được"; return null;
 }
-document.getElementById("c-doi").onclick = () => { dangKy = !dangKy; doiCua(); };
-document.getElementById("fc").onsubmit = async e => {
+$("c-doi").onclick = () => {
+  dangKy = !dangKy;
+  $("cua-ten").textContent = $("c-gui").textContent = dangKy ? "Đăng ký" : "Đăng nhập";
+  $("c-hoi").textContent = dangKy ? "Đã có tài khoản?" : "Chưa có tài khoản?";
+  $("c-doi").textContent = dangKy ? "Đăng nhập" : "Đăng ký";
+  $("c-mk").autocomplete = dangKy ? "new-password" : "current-password"; $("c-loi").hidden = true;
+};
+$("fc").onsubmit = async e => {
   e.preventDefault();
-  const r = await goi(dangKy ? "/api/dang-ky" : "/api/dang-nhap", "POST",
-    {ten: document.getElementById("c-ten").value.trim(), mat_khau: document.getElementById("c-mk").value});
-  if (r.ok) return vao((await r.json()).ten);
-  const loi = document.getElementById("c-loi");
-  loi.textContent = (await r.json()).detail || "Không thực hiện được"; loi.hidden = false;
+  const kq = await guiCua(dangKy ? "/api/dang-ky" : "/api/dang-nhap", {ten: $("c-ten").value.trim(), mat_khau: $("c-mk").value}, $("c-loi"));
+  if (kq) vao(kq.ten);
 };
 function vao(ten) {
-  document.getElementById("cua").hidden = true; document.getElementById("than").hidden = false;
-  document.getElementById("tk").hidden = false; document.getElementById("ten").textContent = ten;
-  document.getElementById("c-mk").value = "";
+  $("cua").hidden = true; $("than").hidden = false; $("ten").textContent = ten; $("c-mk").value = "";
   moMoi(); taiDanhSach();
 }
-function hienDoiMk(mo) {
-  document.getElementById("cua-mk").hidden = !mo; document.getElementById("than").hidden = mo;
-  document.getElementById("m-loi").hidden = true; document.getElementById("fm").reset();
-}
-document.getElementById("doi-mk").onclick = () => { if (!gui.disabled) hienDoiMk(true); };
-document.getElementById("m-huy").onclick = () => hienDoiMk(false);
-document.getElementById("fm").onsubmit = async e => {
+function hienDoiMk(mo) { $("cua-mk").hidden = !mo; $("than").hidden = mo; $("m-loi").hidden = true; $("fm").reset(); }
+$("doi-mk").onclick = () => { if (!gui.disabled) hienDoiMk(true); };
+$("m-huy").onclick = () => hienDoiMk(false);
+$("fm").onsubmit = async e => {
   e.preventDefault();
-  const r = await goi("/api/doi-mat-khau", "POST",
-    {mat_khau_cu: document.getElementById("m-cu").value, mat_khau_moi: document.getElementById("m-moi").value});
-  if (r.ok) return hienDoiMk(false);
-  const loi = document.getElementById("m-loi");
-  loi.textContent = (await r.json()).detail || "Không đổi được"; loi.hidden = false;
+  if (await guiCua("/api/doi-mat-khau", {mat_khau_cu: $("m-cu").value, mat_khau_moi: $("m-moi").value}, $("m-loi"))) hienDoiMk(false);
 };
-document.getElementById("thoat").onclick = async () => { await goi("/api/dang-xuat", "POST"); location.reload(); };
-document.getElementById("f").onsubmit = e => { e.preventDefault(); const c = o.value.trim(); if (c && !gui.disabled) { o.value = ""; hoi(c); } };
-o.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("f").requestSubmit(); } };
-document.getElementById("moi").onclick = () => { if (!gui.disabled) moMoi(); };
-goi("/api/toi").then(async r => r.ok ? vao((await r.json()).ten) : (document.getElementById("cua").hidden = false));
+$("thoat").onclick = async () => { await goi("/api/dang-xuat", "POST"); location.reload(); };
+goi("/api/toi").then(async r => r.ok ? vao((await r.json()).ten) : ($("cua").hidden = false));
 </script>
 </body>
 </html>

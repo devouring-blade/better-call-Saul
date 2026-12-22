@@ -22,6 +22,7 @@ def test_goi_cong_cu_roi_tra_loi_va_nho(tmp_path, monkeypatch):
                                          AIMessage("Như đã nói ở trên.")])
     su = list(ls.tra_loi(1, "Ba tháng sau ngày 01/01/2026 là ngày nào?"))
     assert [s["loai"] for s in su] == ["cong_cu", "ket_qua", "tra_loi"]
+    assert su[0]["id"] == su[1]["id"] == "g1"                                                  # giao diện ghép kết quả với lần gọi
     assert su[0]["ten"] == "tinh_ngay" and su[1]["loi"] is False and su[2]["noi_dung"] == "Hạn là 01/04/2026."
 
     list(ls.tra_loi(1, "Nhắc lại giúp tôi", truoc=[("user", "không được dùng vì thread đã có trí nhớ")]))
