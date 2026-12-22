@@ -1,4 +1,4 @@
-"""Bước 1 - cắt chunk: lấy bản hiện hành của mọi Điều từ kho luật rồi cắt thành chunk để lập chỉ mục.
+"""Cắt chunk: lấy bản hiện hành của mọi Điều từ kho luật rồi cắt thành chunk để lập chỉ mục.
 
 Mỗi Điều (độ dài = số âm tiết của tên Điều + nội dung, không tính ký hiệu "1.", "a)"):
   - không có khoản, hoặc dài không quá TAU  -> cả Điều là 1 chunk
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from law_builder import store
 
-DATA = Path(__file__).resolve().parent / "data"
+DATA = Path(__file__).resolve().parents[1] / "data"
 TAU = 300  # âm tiết
 TEN_TAT = {"100/2015/QH13": "BLHS", "101/2015/QH13": "BLTTHS", "91/2015/QH13": "BLDS", "92/2015/QH13": "BLTTDS"}
 TEN_BO = {"BLHS": "Bộ luật Hình sự", "BLTTHS": "Bộ luật Tố tụng hình sự", "BLDS": "Bộ luật Dân sự",

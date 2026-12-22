@@ -1,4 +1,4 @@
-"""Tìm theo chữ: comBM25 = λ · BM25 trên âm tiết + (1 − λ) · BM25 trên cặp âm tiết liền nhau.
+"""Khớp chữ: comBM25 = λ · BM25 trên âm tiết + (1 − λ) · BM25 trên cặp âm tiết liền nhau.
 
 Theo bài "Tối ưu hóa các chiến lược truy xuất cho các hệ thống RAG pháp lý tiếng Việt" (N. T. Giang và cộng sự).
 Âm tiết đơn bắt được từ đơn và câu hỏi ngắn; cặp âm tiết gần với từ ghép hơn ("tài sản" khác "sản xuất").

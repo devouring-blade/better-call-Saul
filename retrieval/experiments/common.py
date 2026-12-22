@@ -1,8 +1,8 @@
 """Phần dùng chung của các thí nghiệm: nạp bộ tìm và câu hỏi, chấm các cách xếp hạng, in và cất bảng kết quả.
 
 Mỗi thí nghiệm là một file chạy riêng (python -m retrieval.experiments.<tên>): nó so vài phương án của MỘT thành phần
-trên cùng bộ câu hỏi, in bảng và cất vào results/<tên>.json. Không thí nghiệm nào gọi LLM: khái niệm, đoạn giả,
-doc2query và câu trả lời của bước lọc đều đọc từ phần đã cất trong retrieval/data.
+trên cùng bộ câu hỏi, in bảng và cất vào results/<tên>.json. Không thí nghiệm nào gọi LLM (trừ llm_filter và signal_pruning khi có --goi):
+khái niệm, đoạn giả, doc2query và câu trả lời của bước lọc đều đọc từ phần đã cất trong retrieval/data.
 
 Tín hiệu của bộ tìm cho cả bộ câu hỏi tính một lần rồi cất ở data/signals.json (vài phút lần đầu); file tự tính lại
 khi chỉ mục hoặc phần LLM đã cất thay đổi.
@@ -15,18 +15,20 @@ from functools import cache
 from pathlib import Path
 from typing import Callable
 
-from retrieval import evaluate, llm
-from retrieval.chunk import DATA
-from retrieval.embedding import ma_hoa
-from retrieval.search import TimKiem
+from retrieval import evaluate
+from retrieval.experiments.extra_signals import DEK21, TimKiem9, hyde
+from retrieval.index.chunk import DATA
+from retrieval.search.concepts import khai_niem
+from retrieval.search.embedding import VN_LAW
 
 KET_QUA = Path(__file__).resolve().parent / "results"
 NGUON = ["chunks.jsonl", "khai_niem.json", "hyde.json", "doc2query.json"]     # tín hiệu phụ thuộc các file này
 
 
 @cache
-def bo_tim() -> TimKiem:
-    return TimKiem()
+def bo_tim() -> TimKiem9:
+    """Bộ tìm đủ 9 tín hiệu: 5 tín hiệu của hệ thống và 4 tín hiệu đã bỏ (extra_signals.py)."""
+    return TimKiem9()
 
 
 @cache
@@ -44,7 +46,7 @@ def dieu_chung() -> dict[str, list[str]]:
 @cache
 def khai_niem_va_doan() -> tuple[dict, dict]:
     hoi = {q["id"]: q["cau_hoi"] for q in cau_hoi()}
-    return llm.khai_niem(hoi), llm.hyde(hoi)
+    return khai_niem(hoi), hyde(hoi)
 
 
 @cache
@@ -58,9 +60,9 @@ def tin_hieu() -> dict[str, dict[str, list[int]]]:
             return da_cat["tin_hieu"]
     ts, cau = bo_tim(), cau_hoi()
     kn, doan = khai_niem_va_doan()
-    for model in ("vn_law", "dek21"):                                         # mã hóa cả lô một lần, cất lại
-        ma_hoa(model, [q["cau_hoi"] for q in cau])
-    ma_hoa("vn_law", [k for q in cau for k in kn.get(q["id"], [])] + [d for d in doan.values() if d])
+    for model in (VN_LAW, DEK21):                                             # mã hóa cả lô một lần, cất lại
+        model.ma_hoa([q["cau_hoi"] for q in cau])
+    VN_LAW.ma_hoa([k for q in cau for k in kn.get(q["id"], [])] + [d for d in doan.values() if d])
     ket = {}
     for i, q in enumerate(cau):
         ket[q["id"]] = ts.tin_hieu(q["cau_hoi"], kn.get(q["id"]), doan.get(q["id"], ""))
@@ -100,9 +102,11 @@ def bao_cao(ten: str, cac_bang: dict[str, dict], ghi_chu: str = "") -> None:
     for tieu_de, bang in cac_bang.items():
         rong = max(len(p) for p in bang) + 2
         cot = list(next(iter(bang.values())))                     # tên các chỉ số
-        print(f"\n{tieu_de}\n{'':{rong}}" + "".join(f"{c:>8}" for c in cot))
+        o = max([8] + [len(c) + 2 for c in cot] + [len(x) + 2 for so in bang.values() for x in so.values() if isinstance(x, str)])
+        print(f"\n{tieu_de}\n{'':{rong}}" + "".join(f"{c:>{o}}" for c in cot))
         for phuong_an, so in bang.items():
-            print(f"{phuong_an:{rong}}" + "".join(f"{so[c]:>8.4f}" for c in cot))
+            print(f"{phuong_an:{rong}}" + "".join(f"{so[c]:>{o}}" if isinstance(so[c], str) else f"{so[c]:>{o}.4f}"
+                                                  for c in cot))
     if ghi_chu:
         print("\n" + ghi_chu)
     KET_QUA.mkdir(exist_ok=True)

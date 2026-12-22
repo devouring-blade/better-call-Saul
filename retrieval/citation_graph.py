@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 
-from retrieval.chunk import ma
+from retrieval.index.chunk import ma
 
 CAU = re.compile(r"[.;\n]")
 NHAC = re.compile(r"(?i)\bđiều\s+(\d+[a-z]?(?:\s*(?:,|và|hoặc|đến)\s*(?:điều\s+)?\d+[a-z]?)*)")

@@ -4,8 +4,9 @@ import secrets
 import pytest
 from fastapi.testclient import TestClient
 
-import agent.__main__ as ung_dung
-from agent import db
+from agent import db, lawyer
+from agent.tools import document
+from agent.web.app import app
 
 
 class LuatSuGia:
@@ -23,8 +24,9 @@ class LuatSuGia:
 @pytest.fixture
 def may(tmp_path, monkeypatch):
     monkeypatch.setattr(db, "DUONG_DAN", tmp_path / "app.db")
-    monkeypatch.setattr(ung_dung, "luat_su", lambda: LuatSuGia())
-    return lambda: TestClient(ung_dung.app)
+    monkeypatch.setattr(document, "DATA", tmp_path)
+    monkeypatch.setattr(lawyer, "luat_su", lambda: LuatSuGia())
+    return lambda: TestClient(app)
 
 
 def tai_khoan(ten):
@@ -105,3 +107,16 @@ def test_khong_xem_duoc_hoi_thoai_cua_nguoi_khac(may):
     assert binh.delete(f"/api/hoi-thoai/{id_}").status_code == 404
     assert binh.post("/api/chat", json={"hoi_thoai": id_, "cau_hoi": "xem trộm"}).status_code == 404
     assert len(an.get(f"/api/hoi-thoai/{id_}").json()) == 2
+
+
+def test_chi_chu_hoi_thoai_tai_duoc_file_word(may, monkeypatch):
+    an, binh = may(), may()
+    an.post("/api/dang-ky", json=tai_khoan("an_nguyen"))
+    binh.post("/api/dang-ky", json=tai_khoan("binh_tran"))
+    file = document.soan_van_ban.invoke({"tieu_de": "Đơn khởi kiện", "noi_dung": "# Kính gửi\nTòa án nhân dân"})
+    monkeypatch.setattr(LuatSuGia, "tra_loi", lambda self, *a: iter([{"loai": "file", "duong_dan": file["duong_dan_tai"]}]))
+    assert an.get(file["duong_dan_tai"]).status_code == 404                                    # chưa nằm trong hội thoại nào
+    hoi(an, "Soạn đơn giúp tôi")
+    assert an.get(file["duong_dan_tai"]).content[:2] == b"PK"                                  # .docx là một file zip
+    assert binh.get(file["duong_dan_tai"]).status_code == 404
+    assert an.get("/tai/app.db").status_code == 404                                            # file khác trong data/ thì không

@@ -1,14 +1,12 @@
 """Đo bộ tìm trên bộ câu hỏi thật (data/benchmark/real_questions.csv). Nhãn của mỗi câu là các Điều được viện dẫn trong câu trả lời.
 
-Nhãn trỏ tới Điều không còn trong kho hiện hành thì bỏ; câu không còn nhãn nào thì bỏ. Khái niệm và đoạn giả đọc từ
-phần đã cất (llm.py), không gọi LLM.
+Nhãn trỏ tới Điều không còn trong kho hiện hành thì bỏ; câu không còn nhãn nào thì bỏ. Không gọi LLM: khái niệm và câu
+trả lời của bước lọc đọc từ phần đã cất.
 
-Các dòng cộng dồn tín hiệu (trọng số bằng nhau), rồi tới trọng số đã chốt, rồi các cách dùng bảng Điều đi kèm:
-  comBM25 -> + embedding -> + khái niệm -> + HyDE -> + doc2query -> trọng số đã chốt
+Mỗi dòng của bảng thêm một thứ vào dòng trước:
+  comBM25 -> + embedding -> + khái niệm -> + doc2query (tới đây trọng số bằng nhau) -> trọng số đã chốt
   đi kèm: chèn hạng 11-20   không LLM: giữ 10 Điều đầu, phần sau xếp lại theo điểm có cộng điểm đi kèm
-  LLM lọc, không đi kèm     LLM chọn trong 35 Điều đầu của bộ tìm, Điều được chọn xếp lên đầu (dòng đối chứng)
-  đi kèm đề cử + LLM lọc    LLM chọn trong 35 Điều đầu + 15 Điều bảng tra đề cử (cách hệ thống dùng)
-Hai dòng LLM chỉ khác nhau ở 15 Điều bảng tra đề cử. Câu trả lời của LLM đọc từ phần đã cất.
+  đi kèm đề cử + LLM lọc    LLM chọn trong 35 Điều đầu + 15 Điều bảng tra đề cử; đây là cách hệ thống dùng
 Đo thêm trên tập câu "Điều đi kèm" (data/benchmark/real_questions_extra_labels.csv), chỉ chấm các Điều chung của câu (BLHS 51, 38 ...).
 Chỉ số (trung bình trên các câu):  MRR = 1 / hạng của nhãn đúng đầu tiên;  P@1;  R@k = số nhãn trong k Điều đầu / số nhãn.
 """
@@ -18,20 +16,18 @@ import csv
 import json
 from pathlib import Path
 
-from retrieval import companion, llm
-from retrieval.chunk import DATA, doc_dieu, ma
-from retrieval.embedding import ma_hoa
-from retrieval.search import W, TimKiem, rrf
+from retrieval import companion, filter, pipeline
+from retrieval.index.chunk import DATA
+from retrieval.search.concepts import khai_niem
+from retrieval.search.embedding import VN_LAW
+from retrieval.search.searcher import TimKiem
 
 BENCHMARK = Path(__file__).resolve().parent.parent / "data" / "benchmark" / "real_questions.csv"
 DI_KEM = BENCHMARK.with_name("real_questions_extra_labels.csv")
 COT = ["MRR", "P@1", "R@5", "R@10", "R@20", "R@25"]
-BUOC = [("comBM25", ["q_bm25"]), ("+ embedding", ["q_vn_law", "q_dek21"]),
-        ("+ khái niệm", ["kn_bm25", "kn_bm25_rieng", "kn_emb_rieng"]), ("+ HyDE", ["hyde_bm25", "hyde_emb"]),
+BUOC = [("comBM25", ["q_bm25"]), ("+ embedding", ["q_vn_law"]), ("+ khái niệm", ["kn_bm25", "kn_emb_rieng"]),
         ("+ doc2query", ["dq_emb"])]
-
-
-LOC = [("loc_khong_di_kem", "LLM lọc, không đi kèm"), ("loc", "đi kèm đề cử + LLM lọc")]   # (file cất, tên dòng)
+FILE_LOC = "loc_5_tin_hieu"          # câu trả lời của LLM lọc, đã cất trong data/
 
 
 def doc_cau_hoi(co_trong_kho: set[str]) -> list[dict]:
@@ -72,63 +68,51 @@ def trung_binh(bang: dict[str, list[dict]]) -> dict[str, dict]:
     return ket
 
 
-def xep_khong_llm(ts: TimKiem, xep: dict[str, list[int]]) -> tuple[dict[str, list[str]], list[tuple[str, float]]]:
-    """Các dòng không cần LLM lọc của một câu: {tên dòng: danh sách Điều}, và 50 ứng viên của trọng số đã chốt."""
+def cac_cach_xep(ts: TimKiem, tin_hieu: dict[str, list[int]], tim: list[tuple[str, float]]) -> dict[str, list[str]]:
+    """Các dòng không cần LLM lọc của một câu: {tên dòng: danh sách Điều}. tim: 50 Điều của trọng số đã chốt."""
     ket, dung = {}, []
     for ten, them in BUOC:                                                    # cộng dồn từng nhóm tín hiệu
         dung += them
-        ket[ten] = [ts.ten_dieu[i] for i in ts.gop(xep, dict.fromkeys(dung, 1.0))]
-    diem = rrf(xep, W, len(ts.ten_dieu))
-    ung_vien = [(ts.ten_dieu[i], float(diem[i])) for i in ts.gop(xep, W)[:50]]
-    ket["trọng số đã chốt"] = [m for m, _ in ung_vien]
-    ket["đi kèm: chèn hạng 11-20"] = [x["ma"] for x in companion.ap_dung(ung_vien, giu=10, k=50)]
-    return ket, ung_vien
+        ket[ten] = [ts.ten_dieu[i] for i in ts.gop(tin_hieu, dict.fromkeys(dung, 1.0))]
+    ket["trọng số đã chốt"] = [m for m, _ in tim]
+    ket["đi kèm: chèn hạng 11-20"] = [x["ma"] for x in companion.ap_dung(tim, giu=10, k=50)]
+    return ket
 
 
 def danh_gia() -> dict:
-    ts = TimKiem()
+    ts = pipeline.bo_tim()
     cau = doc_cau_hoi(set(ts.ten_dieu))
-    hoi = {q["id"]: q["cau_hoi"] for q in cau}
-    kn, doan = llm.khai_niem(hoi), llm.hyde(hoi)
     chung = doc_dieu_chung(set(ts.ten_dieu))
-    dieu = {ma(d): d for d in doc_dieu()}
+    kn = khai_niem({q["id"]: q["cau_hoi"] for q in cau})
+    VN_LAW.ma_hoa([q["cau_hoi"] for q in cau] + [k for ds in kn.values() for k in ds])        # mã hóa cả lô một lần
 
-    for model in ("vn_law", "dek21"):                                         # mã hóa cả lô một lần, cất lại
-        ma_hoa(model, [q["cau_hoi"] for q in cau])
-    cac_khai_niem = [k for q in cau for k in kn.get(q["id"], [])]
-    ma_hoa("vn_law", cac_khai_niem + [d for d in doan.values() if d])
-
-    # 1. các dòng không cần LLM lọc, và danh sách ứng viên đưa cho LLM lọc
-    cac_ket = {}                                                              # {id câu: {tên dòng: danh sách Điều}}
-    ung_vien_loc = {"loc": {}, "loc_khong_di_kem": {}}                        # {file cất: {id câu: [mã Điều]}}
+    # 1. tìm và đề cử: các dòng không cần LLM, và 50 ứng viên đưa cho LLM lọc
+    ket, ung_vien = {}, {}                                                    # {id câu: {tên dòng: danh sách Điều}}, {id câu: [mã]}
     for q in cau:
-        xep = ts.tin_hieu(q["cau_hoi"], kn.get(q["id"]), doan.get(q["id"], ""))
-        cac_ket[q["id"]], ung_vien = xep_khong_llm(ts, xep)
-        ung_vien_loc["loc"][q["id"]] = [x["ma"] for x in companion.de_cu(ung_vien)]
-        ung_vien_loc["loc_khong_di_kem"][q["id"]] = [m for m, _ in ung_vien[:35]]
+        tin_hieu = ts.tin_hieu(q["cau_hoi"], kn.get(q["id"]))
+        tim = ts.xep_hang(tin_hieu)
+        ket[q["id"]] = cac_cach_xep(ts, tin_hieu, tim)
+        ung_vien[q["id"]] = [x["ma"] for x in companion.de_cu(tim)]
 
-    # 2. câu trả lời của LLM lọc (đọc từ phần đã cất)
-    tra_loi = {}                                                              # {file cất: {id câu: JSON LLM trả}}
-    for ten, ung_vien in ung_vien_loc.items():
-        de = {q["id"]: llm.de_loc(q["cau_hoi"], ung_vien[q["id"]], dieu) for q in cau}
-        tra_loi[ten] = llm.loc(ten, de)
+    # 2. lọc: đọc câu trả lời đã cất; Điều được chọn lên đầu, phần còn lại của bộ tìm theo sau
+    de = {q["id"]: filter.de_bai(q["cau_hoi"], ung_vien[q["id"]], pipeline.dieu_hien_hanh()) for q in cau}
+    tra_loi = filter.loc_ca_bo(FILE_LOC, de)
+    so_chon = []
+    for id_, dong in ket.items():
+        chon = filter.duoc_chon(ung_vien[id_], tra_loi.get(id_))
+        dong["đi kèm đề cử + LLM lọc"] = chon + [m for m in dong["trọng số đã chốt"] if m not in chon]
+        so_chon.append(len(chon))
 
     # 3. chấm
-    diem, diem_chung, so_chon = {}, {}, {}
+    diem, diem_chung = {}, {}
     for q in cau:
-        ket = cac_ket[q["id"]]
-        for ten, dong in LOC:                                                 # Điều LLM chọn lên đầu, phần còn lại theo sau
-            chon = llm.chon_loc(ung_vien_loc[ten][q["id"]], tra_loi[ten].get(q["id"]))
-            ket[dong] = chon + [m for m in ket["trọng số đã chốt"] if m not in chon]
-            so_chon.setdefault(dong, []).append(len(chon))
-        for dong, ds in ket.items():
-            diem.setdefault(dong, []).append(cham(ds, q["nhan"]))
+        for ten, ds in ket[q["id"]].items():
+            diem.setdefault(ten, []).append(cham(ds, q["nhan"]))
             if q["id"] in chung:
-                diem_chung.setdefault(dong, []).append(cham(ds, chung[q["id"]]))
+                diem_chung.setdefault(ten, []).append(cham(ds, chung[q["id"]]))
 
     kq = {"so_cau": len(cau), "ket_qua": trung_binh(diem),
           "so_cau_dieu_chung": len(next(iter(diem_chung.values()))), "ket_qua_dieu_chung": trung_binh(diem_chung),
-          "so_dieu_llm_chon": {dong: round(sum(x) / len(x), 2) for dong, x in so_chon.items()},
-          "so_cau_co_llm_loc": {ten: len(x) for ten, x in tra_loi.items()}}
+          "so_dieu_llm_chon": round(sum(so_chon) / len(so_chon), 2), "so_cau_co_llm_loc": len(tra_loi)}
     (DATA / "evaluate.json").write_text(json.dumps(kq, ensure_ascii=False, indent=1), encoding="utf-8")
     return kq

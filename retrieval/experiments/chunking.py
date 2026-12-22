@@ -5,9 +5,9 @@ mỗi ngưỡng (chạy CPU rất lâu). Hệ thống dùng TAU = 300 (chunk.TAU
 """
 import numpy as np
 
-from retrieval import chunk
-from retrieval.bm25 import ComBM25
 from retrieval.experiments import common
+from retrieval.index import chunk
+from retrieval.search.bm25 import ComBM25
 
 CAC_TAU = [150, 300, 600, float("inf")]         # inf = không cắt, mỗi Điều một chunk
 

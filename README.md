@@ -16,5 +16,5 @@ Phần sau chỉ đọc kết quả của phần trước: truy xuất đọc kh
 | Thư mục | Nội dung |
 |---|---|
 | `data/` | dữ liệu dùng chung: `input/` là file Word tải về (bộ luật, văn bản sửa đổi, hướng dẫn, hợp nhất), `law_store/` là kho luật do phần 1 dựng ra |
-| `data/benchmark/` | ba bộ câu hỏi để đo, mỗi câu kèm Điều luật đúng: `real_questions.csv` 1.124 câu hỏi thực tế (`real_questions_extra_labels.csv` là nhãn bổ sung đã kiểm tay của bộ này), `ai_questions.csv` 5.421 câu do AI sinh, `judgment_questions.csv` 500 câu từ bản án |
+| `data/benchmark/` | ba bộ câu hỏi để đo, mỗi câu kèm Điều luật đúng: `real_questions.csv` 1.045 câu hỏi thực tế (`real_questions_extra_labels.csv` là nhãn bổ sung đã kiểm tay của bộ này; `leaked_questions.csv` là 64 câu đã loại vì trùng với dữ liệu huấn luyện của vn-law-embedding; `real_questions_removed_labels.csv` là 304 nhãn đã bỏ vì nằm trong câu hỏi phụ do trang nguồn tự thêm), `ai_questions.csv` 5.421 câu do AI sinh, `judgment_questions.csv` 500 câu từ bản án |
 | `tests/` | kiểm thử |

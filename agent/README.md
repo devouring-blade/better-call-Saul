@@ -16,13 +16,47 @@ model Claude) tra kho luật
 
 ## Các file
 
-| File | Loại | Nội dung |
-|---|---|---|
-| `tools.py` | công cụ | 12 công cụ LangChain (hàm gắn `@cong_cu`, tức `@tool` có thêm bắt lỗi đầu vào; docstring là lời tả, kiểu tham số thành schema), cộng công cụ tìm web chạy phía Anthropic: tìm và đọc Điều luật, lịch sử và so sánh phiên bản, Điều liên quan, Điều đi kèm, mục lục, văn bản hướng dẫn, tính ngày, tính lãi, soạn văn bản |
-| `lawyer.py` | agent | lời nhắc hệ thống; agent ReAct của LangGraph (`create_agent`), model lấy bằng `init_chat_model`, trí nhớ là checkpointer SQLite |
-| `db.py` | lưu trữ | cơ sở dữ liệu SQLite: tài khoản, phiên đăng nhập, phần hiển thị của hội thoại |
-| `__main__.py` | vận hành | server web: đăng ký, đăng nhập, đổi mật khẩu, chat, lịch sử hội thoại, tải file |
-| `index.html` | giao diện | trang chat duy nhất |
+`lawyer.py` là nơi dựng agent và chạy một lượt trả lời; đọc file này trước.
+
+| File | Việc |
+|---|---|
+| `lawyer.py` | agent ReAct của LangGraph (`create_agent`): model, công cụ, trí nhớ (checkpointer SQLite); đổi tin nhắn của agent thành sự kiện cho giao diện |
+| `prompt.py` | lời nhắc hệ thống |
+| `tools/` | công cụ của agent |
+| `web/` | ứng dụng web |
+| `db.py` | cơ sở dữ liệu SQLite: tài khoản, phiên đăng nhập, phần hiển thị của hội thoại |
+| `__main__.py` | khởi động server |
+
+### Công cụ (`tools/`)
+
+Mỗi công cụ là một hàm gắn `@tool` của LangChain. Tên hàm và docstring là thứ model đọc để biết khi nào nên gọi.
+
+| File | Công cụ |
+|---|---|
+| `search.py` | `tim_dieu_luat`: tìm Điều luật cho một vấn đề |
+| `articles.py` | `doc_dieu_luat`, `lich_su_dieu_luat`, `so_sanh_dieu`, `muc_luc`: đọc kho luật theo thời gian |
+| `related.py` | `dieu_lien_quan` (theo dẫn chiếu trong luật), `dieu_di_kem` (theo thống kê bản án) |
+| `guidance.py` | `tim_van_ban_huong_dan`, `doc_van_ban_huong_dan`: nghị quyết hướng dẫn |
+| `calculate.py` | `tinh_ngay`, `tinh_lai` |
+| `document.py` | `soan_van_ban`: xuất file Word |
+| `schemas.py` | đầu vào của cả 12 công cụ |
+| `shared.py` | tên bộ luật, đồ thị dẫn chiếu, hàm cắt chữ |
+| `__init__.py` | danh sách công cụ đưa cho agent, thêm công cụ tìm web chạy phía Anthropic |
+
+Đầu vào của mỗi công cụ là một schema pydantic trong `schemas.py`. Schema được gửi cho model để biết phải điền gì, và được
+dùng để kiểm trước khi công cụ chạy: `"Điều 173"` được đọc thành `173`, còn mã bộ luật lạ, ngày sai dạng hay ngày không có
+thật thì model nhận câu báo lỗi và tự gọi lại.
+
+### Ứng dụng web (`web/`)
+
+| File | Việc |
+|---|---|
+| `app.py` | ghép các phần dưới thành một ứng dụng, trả trang chủ |
+| `accounts.py` | đăng ký, đăng nhập, đổi mật khẩu; kiểm người gọi đã đăng nhập chưa |
+| `conversations.py` | xem, xóa hội thoại; tải file Word |
+| `chat.py` | nhận câu hỏi, gửi từng bước của câu trả lời về trình duyệt, rồi lưu cả lượt |
+| `schemas.py` | dữ liệu trình duyệt gửi lên |
+| `index.html` | giao diện |
 
 ## Dữ liệu (`data/`)
 

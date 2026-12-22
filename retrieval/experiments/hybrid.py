@@ -1,10 +1,10 @@
 """Thí nghiệm 4 - tìm lai: gộp tìm theo chữ và tìm theo nghĩa bằng RRF, và hằng số k của RRF.
 
     điểm(Điều) = Σ tín hiệu  1 / (k + hạng của Điều trong tín hiệu đó)
-Hệ thống dùng k = 60 (search.K_RRF).
+Hệ thống dùng k = 60 (searcher.K_RRF).
 """
 from retrieval.experiments import common
-from retrieval.search import rrf
+from retrieval.search.searcher import rrf
 
 GOP = {"comBM25": ["q_bm25"],
        "vn_law": ["q_vn_law"],

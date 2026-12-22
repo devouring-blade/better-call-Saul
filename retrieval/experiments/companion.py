@@ -1,6 +1,6 @@
 """Thí nghiệm 7 - bảng Điều đi kèm, chưa có LLM: bảng tra đưa được thêm bao nhiêu Điều đúng vào danh sách.
 
-  bộ tìm                    50 Điều đầu của bộ tìm (trọng số đã chốt)
+  bộ tìm                    50 Điều đầu của bộ tìm 9 tín hiệu (trọng số đã chốt)
   chèn hạng 11-20           companion.ap_dung: giữ 10 Điều đầu, phần sau xếp lại theo điểm có cộng điểm kéo
   đề cử 35 + 15             companion.de_cu: 35 Điều đầu của bộ tìm + 15 Điều ngoài được kéo mạnh nhất (chưa lọc)
 Với dòng đề cử chỉ nên đọc R@50: đó là danh sách ứng viên đưa cho bước lọc, thứ tự bên trong chưa có nghĩa.
@@ -8,7 +8,7 @@ Với dòng đề cử chỉ nên đọc R@50: đó là danh sách ứng viên �
 """
 from retrieval import companion
 from retrieval.experiments import common
-from retrieval.search import W, rrf
+from retrieval.experiments.extra_signals import W9
 
 
 def main() -> None:
@@ -16,9 +16,7 @@ def main() -> None:
     cac_k = (10, 20, 35, 50)                                                  # bảng này cần nhìn sâu tới 50
 
     def xep_hang(q: dict) -> dict[str, list[str]]:
-        xep = tin_hieu[q["id"]]
-        diem = rrf(xep, W, len(ts.ten_dieu))
-        ung_vien = [(ts.ten_dieu[i], float(diem[i])) for i in ts.gop(xep, W)[:50]]
+        ung_vien = ts.xep_hang(tin_hieu[q["id"]], W9)
         return {"bộ tìm": [m for m, _ in ung_vien],
                 "chèn hạng 11-20": [x["ma"] for x in companion.ap_dung(ung_vien, giu=10, k=50)],
                 "đề cử 35 + 15": [x["ma"] for x in companion.de_cu(ung_vien)]}

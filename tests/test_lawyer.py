@@ -47,3 +47,10 @@ def test_dau_vao_sai_thi_model_duoc_bao_loi_de_sua(tmp_path, monkeypatch):
     ket_qua = sorted((s["ten"], s["loi"]) for s in su if s["loai"] == "ket_qua")               # hai công cụ chạy song song
     assert ket_qua == [("muc_luc", True), ("tinh_ngay", True)]
     assert su[-1] == {"loai": "tra_loi", "noi_dung": "Xin lỗi, tôi gọi lại."}                  # lượt trả lời không bị hỏng
+
+
+def test_claude_khong_tra_loi_thi_bao_loi_thay_vi_cho_mai(tmp_path, monkeypatch, claude_im_lang):
+    monkeypatch.setattr(db, "DUONG_DAN", tmp_path / "app.db")
+    monkeypatch.setattr(lawyer, "CHO", 1, raising=False)
+    su = claude_im_lang(lambda: list(lawyer.LuatSu().tra_loi(5, "Tôi hỏi")))
+    assert [s["loai"] for s in su] == ["loi"] and "chưa trả lời" in su[0]["noi_dung"]

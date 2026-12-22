@@ -109,4 +109,4 @@ và 16 Điều BLDS đã hết bị lẫn dòng "Tiểu mục".
 
 Văn bản hướng dẫn: 26 nghị quyết HĐTP, gắn vào 182 Điều. Tham chiếu tới bộ luật cũ ("Bộ luật Dân sự năm 2005") không được gắn.
 
-Tầng truy xuất (`retrieval/chunk.py`), agent trả lời (`agent/tools.py`) và benchmark đều đọc kho này.
+Tầng truy xuất (`retrieval/index/chunk.py`), agent trả lời (`agent/tools/`) và benchmark đều đọc kho này.
